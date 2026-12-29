@@ -30,10 +30,10 @@ Each check gets one state:
 - not runnable: no recorded arguments, `broken: none`, nothing to run, or break.py refused to run;
 - live only: `broken: none` under a criterion that names a variable ending in LIVE_CLI (the driver's
   DRIVER_LIVE_CLI), a check on an installed program that has no replay;
-- not yet in force: a merge before the day's close, where the named test or the edited code is not there yet.
+- not yet in force: a merge before the day's close, where a check would get one of the failing states above.
 
-A check is keyed by a hash of what it reads at the merge: the trees and files of READS (tests/ and
-dashboard/ here; a project adds the folders its code is in), the file a break edits and the files the named test modules name under scripts/
+A check is keyed by a hash of what it reads at the merge: the trees and files of READS (the
+tests, the app and what else they read), the file a break edits and the files the named test modules name under scripts/
 or the root, the entry, break.py, the platform and Python. A key already measured is copied, with
 `reused_from`, not run again. Rows are written in a fixed order, one a line, with no times.
 
@@ -71,6 +71,7 @@ def load(name, file):
 ev = load("evidence", "close/evidence.py")
 bi = load("behaviour_index", "start/behaviour-index.py")
 break_ = load("break_", "breaks/break.py")
+pins = load("pins", "counts/pins.py")
 pm = ev.path_map
 git = ev.git
 
@@ -85,9 +86,8 @@ def upgrade(row):
     if row.get("state") == "holds" and (row.get("detail") or "").startswith("teeth unchecked"):
         return dict(row, state=NEVER_BROKEN)
     return row
-# What every check's key reads beside its own files. A change under a folder that is not here measures nothing
-# again: a project adds the folders its code is in (the driver's were "driver", "hooks", "rules", "run-steps.py").
-READS = ["tests", "dashboard", ".gitignore", "pyproject.toml", "requirements.txt"]
+# What every check's key reads beside its own files: a change to anything not here measures nothing again. What the tests and style check read.
+READS = ["tests", "app", "strategies", "planted", "ideas", "checks", "dashboard", ".gitignore", "pyproject.toml", "requirements.txt"]
 # The variable a criterion names when its check runs on an installed program and has no replay.
 LIVE = re.compile(r"\b\w*LIVE_CLI\b")
 DAY_BRANCH = re.compile(r"^Merge pull request #\d+ from \S+?/day-(\d{2})/|^Day (\d{2}) ")
@@ -221,49 +221,33 @@ def text_at(sha, path):
     return git("show", f"{sha}:{path}", check=False)
 
 
-def pinned_away(sha, entry):
-    """Whether a recorded break is pinned to a commit (`at`) and its line is gone at sha: the close's
-    replay runs it at its pin (evidence.py), and no later code can say more of it (C10.29, #201)."""
-    return "at" in entry and text_at(sha, entry["file"]).count(entry["find"]) != 1
-
-
-def pinned(specs):
-    """(day, what) of each recorded break pinned to a commit."""
-    folder, out = os.path.join(specs, "breaks"), set()
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if m := re.fullmatch(r"day-(\d{2})\.json", name):
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
-                out |= {(m.group(1), e["what"]) for e in json.load(f) if "at" in e}
-    return out
-
-
 def classify(entry, tests, report, worktree, sha, pre, env):
     """(state, detail) of one check at the worktree of sha; pre: the merge comes before the day's close.
     A check that holds has a detail only when it reported other than the spec's `broken:` line."""
-    missing = lambda why: ("not yet in force", why) if pre else ("test weakened", why)
+    unmet = lambda state, why: ("not yet in force" if pre else state, why)
     if entry is None and not tests:
         return "not runnable", "no test or break to replay"
     if entry is None:
         for cls, name in tests:
             if not ev.test_exists(sha, cls, name):
-                return missing(f"{cls}.{name} not defined")
+                return unmet("test weakened", f"{cls}.{name} not defined")
         names = [f"{test_module(sha, cls)}.{cls}.{name}" for cls, name in tests]
         run = subprocess.run([sys.executable, "-m", "unittest", *names], cwd=worktree, env=env,
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode == 0:
             return NEVER_BROKEN, "teeth unchecked: no broken: line"
-        return "code broken", ev.normal(run.stderr.strip().splitlines()[-1] if run.stderr.strip() else "failed")
+        return unmet("code broken", ev.normal(run.stderr.strip().splitlines()[-1] if run.stderr.strip() else "failed"))
     for arg in entry["command"]:
         m = DOTTED.match(arg)
         if m and not ev.test_exists(sha, m.group(3), m.group(4)):
-            return missing(f"{m.group(3)}.{m.group(4)} not defined")
+            return unmet("test weakened", f"{m.group(3)}.{m.group(4)} not defined")
     path = os.path.join(worktree, entry["file"])
     if not os.path.isfile(path):
-        return ("not yet in force" if pre else "break no longer applies"), f"{entry['file']} is gone"
+        return unmet("break no longer applies", f"{entry['file']} is gone")
     with open(path, "rb") as f:
         count = break_.occurrences(entry["find"], f.read())  # in the file's own line endings, as break.py runs it
     if count != 1:
-        return ("not yet in force" if pre else "break no longer applies"), f"the find text occurs {count} times"
+        return unmet("break no longer applies", f"the find text occurs {count} times")
     if entry.get("posix_only") and os.name == "nt":
         return "not applicable on this platform", "a POSIX-only break"
     command = [ev.bash(), *entry["command"][1:]] if entry["command"][0] == "bash" else entry["command"]
@@ -274,13 +258,13 @@ def classify(entry, tests, report, worktree, sha, pre, env):
     lines = (run.stdout + run.stderr).strip().splitlines() or [f"break.py exited {run.returncode}"]
     said = ev.normal(lines[-1].split(" → ", 1)[-1] if run.returncode == 0 else lines[0])
     if run.returncode == 1 and lines[0].startswith(ev.PASSED):
-        return ("holds", None) if entry.get("passes") else ("test weakened", said)
+        return ("holds", None) if entry.get("passes") else unmet("test weakened", said)
     if run.returncode == 0:
         if entry.get("passes"):
-            return "code broken", "the near miss now fails"
+            return unmet("code broken", "the near miss now fails")
         return "holds", None if report is None or said == ev.normal(report) else f"reported {said}"
     if "the check fails without the break" in lines[0]:
-        return "code broken", said
+        return unmet("code broken", said)
     return "not runnable", said
 
 
@@ -317,9 +301,9 @@ def measure(todo, sha, env, jobs):
         shutil.rmtree(root, ignore_errors=True)
 
 
-def sample(n, sha, subject, mode, items, known, pre_of, jobs=1, moves=None, splits=None):
+def sample(n, sha, subject, mode, items, known, pre_of, jobs=1, moves=None, splits=None, again=()):
     """The rows of one merge: each check classified, or copied from a row with the same key. moves and
-    splits: the path map's, read from the current folder when not given."""
+    splits: the path map's, read from the current folder when not given; again: pins.recorded_again's."""
     rows, todo, env = [], {}, dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     moves, splits = pm.load() if moves is None else moves, pm.load_splits() if splits is None else splits
     exists = lambda p: bool(object_at(sha, p))  # noqa: E731
@@ -331,13 +315,13 @@ def sample(n, sha, subject, mode, items, known, pre_of, jobs=1, moves=None, spli
         if entry and not moved:
             entry = pm.translate_entry(entry, moves, exists)
             entry = entry if "at" in entry else pm.follow_split(entry, splits, lambda p, f: text_at(sha, p).count(f))
-        if entry and not moved and not pre and pinned_away(sha, entry):
+        if entry and not moved and not pre and pins.pinned_away(sha, entry, text_at, again):
             continue
         row = {"n": n, "merge": sha[:12], "pr": int(m.group(1)) if (m := PR.search(subject)) else None,
                "sample": mode, "day": day, "criterion": cid, "check": what, "platform": PLATFORM}
         rows.append(row)
         if moved:
-            row.update(state="break no longer applies", detail="its paths moved: " + ", ".join(moved))
+            row.update(state="not yet in force" if pre else "break no longer applies", detail=f"its paths moved: {', '.join(moved)}")
         elif entry is None and what == "none" and live:
             row.update(state="live only", detail=f"broken: none; the criterion names {live}")
         elif entry is None and what != "tests":
@@ -385,9 +369,9 @@ def main(argv=None):
     if not since:
         p.error("--since is needed until --out exists")
     since = git("rev-parse", since).strip()[:12]
-    pins = pinned(a.specs)  # a row an older run wrote of a pinned break's missing line goes: it was no failure
-    rows = [upgrade(r) for r in old["rows"]
-            if not (r.get("state") == "break no longer applies" and (r["day"], r["check"]) in pins)]
+    entries = pins.recorded(a.specs)
+    again = pins.recorded_again(entries)  # a row an older run wrote of a pinned break that was gone goes: it was no failure
+    rows = [upgrade(r) for r in old["rows"] if not pins.no_failure(r, entries, text_at, again)]
     known = {r["key"]: r for r in rows if "key" in r and "reused_from" not in r}
     done = {}
     for r in rows:
@@ -399,7 +383,7 @@ def main(argv=None):
         todo = days and still_to_sample(days[0], days[1], done.get((n, PLATFORM), set()))
         if not todo:
             continue
-        new = sample(n, sha, subject, days[1], checks(a.specs, todo), known, closed, a.jobs, moves, splits)
+        new = sample(n, sha, subject, days[1], checks(a.specs, todo), known, closed, a.jobs, moves, splits, again)
         print(f"{sha[:7]} {days[1]} {len(new)} checks: " + ", ".join(
             f"{s} {c}" for s in STATES if (c := sum(r["state"] == s for r in new))), flush=True)
         rows += new

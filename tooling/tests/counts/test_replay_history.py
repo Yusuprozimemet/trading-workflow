@@ -76,12 +76,32 @@ class Classify(unittest.TestCase):
         self.assertEqual(self.state(gone), ("test weakened", "CliTest.test_gone not defined"))
         self.assertEqual(self.state(gone, pre=True), ("not yet in force", "CliTest.test_gone not defined"))
         self.assertEqual(self.state(None, [("CliTest", "test_gone")])[0], "test weakened")
+        self.assertEqual(self.state(None, [("CliTest", "test_gone")], pre=True)[0], "not yet in force")
+
+    def test_a_check_that_fails_clean_before_the_close_is_not_yet_in_force(self):
+        # woordjes #57: Day 6's checks run a test file that #58 added, and six were called broken code
+        self.commit({"app.txt": "broken\nkeep\n"})
+        self.assertEqual(self.state(BREAK, pre=True)[0], "not yet in force")
+        self.commit({"tests/test_cli.py": "import unittest\n" + TEST.replace("pass", "self.fail()")})
+        self.assertEqual(self.state(None, [("CliTest", "test_a")])[0], "code broken")
+        self.assertEqual(self.state(None, [("CliTest", "test_a")], pre=True)[0], "not yet in force")
+
+    def test_a_check_that_cannot_see_its_break_before_the_close_is_not_yet_in_force(self):
+        # woordjes #45 to #50: five checks of Day 5, on fifteen rows, were called weakened before
+        # the tests that see their breaks were there
+        blind = dict(BREAK, command=[sys.executable, "-c", "pass"])
+        self.assertEqual(self.state(blind, pre=True)[0], "not yet in force")
+
+    def test_a_near_miss_that_fails_before_the_close_is_not_yet_in_force(self):
+        self.assertEqual(self.state(dict(BREAK, passes=True)), ("code broken", "the near miss now fails"))
+        self.assertEqual(self.state(dict(BREAK, passes=True), pre=True), ("not yet in force", "the near miss now fails"))
 
     def test_edited_code_that_is_gone_no_longer_applies_and_before_the_close_is_not_yet_in_force(self):
         self.assertEqual(self.state(dict(BREAK, find="absent")), ("break no longer applies", "the find text occurs 0 times"))
         self.assertEqual(self.state(dict(BREAK, find="\n")), ("break no longer applies", "the find text occurs 2 times"))
         self.assertEqual(self.state(dict(BREAK, file="gone.txt")), ("break no longer applies", "gone.txt is gone"))
         self.assertEqual(self.state(dict(BREAK, find="absent"), pre=True)[0], "not yet in force")
+        self.assertEqual(self.state(dict(BREAK, file="gone.txt"), pre=True)[0], "not yet in force")
 
     def test_a_posix_only_break_is_not_applicable_on_windows_and_runs_elsewhere(self):
         want = "not applicable on this platform" if os.name == "nt" else "holds"
@@ -163,6 +183,42 @@ class Classify(unittest.TestCase):
         self.assertEqual([r["state"] for r in rows], ["holds", "break no longer applies"])
         self.assertEqual(rows[0].get("detail"), None)
         self.assertEqual(rows[1].get("detail"), "its paths moved: app.txt -> driver/app.txt")
+        early = rh.sample(5, sha, "Merge pull request #9 from me/x", "day", items[1:], {}, {"01": 6})
+        self.assertEqual(early[0]["state"], "not yet in force")  # the day closes at 6, after this merge
+
+    def renamed_test(self):
+        """A break pinned where its named test still had its title, and the merge that gave the title away: the
+        pattern now finds only another test, which passes with the break in."""
+        named = lambda title: f'test("{title}", () => {{}});\ntest("C01.15: the usage", () => {{}});\n'  # noqa: E731
+        pin = self.commit({"tests/site.test.js": named("C01.15: the copy")})
+        blind = [sys.executable, "-c", "pass", "--test-name-pattern", "C01.15:", "tests/site.test.js"]
+        return dict(BREAK, command=blind, at=pin), self.commit({"tests/site.test.js": named("C10.19: the copy")})
+
+    def test_a_pinned_break_whose_named_test_was_renamed_is_left_to_the_close_s_replay(self):
+        entry, sha = self.renamed_test()
+        states = lambda at, e, **kw: [r["state"] for r in rh.sample(  # noqa: E731
+            5, at, "Merge pull request #9 from me/x", "day", [("01", "C01.1", "keep broken", e, [], None, False)], {}, {"01": 1}, **kw)]
+        again = {("app.txt", "keep", "broken")}
+        self.assertEqual(states(sha, entry, again=again), [])
+        # recorded nowhere else, the test may only be weaker (skipped, deleted): the break says so
+        self.assertEqual(states(sha, entry), ["test weakened"])
+        # where the title still stands the break is re-checked as any other, and so is one with no pin
+        self.assertEqual(states(entry["at"], entry, again=again), ["test weakened"])
+        self.assertEqual(states(sha, {k: v for k, v in entry.items() if k != "at"}, again=again), ["test weakened"])
+
+    def test_an_old_test_weakened_row_goes_only_where_the_named_test_was_renamed(self):
+        entry, sha = self.renamed_test()
+        os.makedirs("specs/breaks")
+        with open("specs/breaks/day-01.json", "w", encoding="utf-8") as f:
+            json.dump([entry, dict(BREAK, what="recorded again")], f)
+        row = lambda n, merge: dict(n=n, merge=merge[:12], platform=rh.PLATFORM, day="01", criterion="C01.1",  # noqa: E731
+                                    check="keep broken", state="test weakened")
+        with open("h.json", "w", encoding="utf-8") as f:
+            json.dump({"since": sha[:12], "rows": [row(1, entry["at"]), row(2, sha), row(3, "f" * 40)]}, f)
+        with mock.patch.object(rh, "merges", lambda ref, since: []):
+            self.assertEqual(rh.main(["--out", "h.json", "--specs", "specs"]), 0)
+        with open("h.json", encoding="utf-8") as f:
+            self.assertEqual([r["n"] for r in json.load(f)["rows"]], [1, 3])  # 3: a merge this clone lacks says nothing
 
     def test_a_pinned_freeze_whose_paths_moved_is_left_to_the_close_s_replay(self):
         # pinned (`at`) first, as track-breaks.py reads it: its own commit says more than a later one
@@ -205,6 +261,10 @@ class Classify(unittest.TestCase):
         self.assertEqual((row["state"], row["reused_from"], row["pr"]), ("code broken", "abc", 9))
         other = self.commit({"tests/x.py": "x = 1\n"})
         self.assertNotIn(rh.key(other, BREAK, [], False), known)
+        # the app's code, its strategies, its planted ideas, its idea cards and the pass mark's trials: a change to one is a change to what the checks run on
+        for path in ("app/x.py", "strategies/x.py", "planted/x.py", "ideas/x.json", "checks/x.py"):
+            before = rh.key(rh.git("rev-parse", "HEAD").strip(), BREAK, [], False)
+            self.assertFalse(rh.key(self.commit({path: "x"}), BREAK, [], False) == before, path)
 
     def sample(self, count, jobs):
         """The rows of one merge of `count` checks, each a break of its own name."""
@@ -331,6 +391,14 @@ class Sampling(unittest.TestCase):
         self.assertEqual(page.count("recheck.yml: after every merge, re-checks"), 1)
 
 
+    def test_a_title_is_read_as_the_dashboard_reads_it(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "dashboard", "build"))
+        import pipeline  # noqa: F401
+        from spec_drift_tests import NODE_TEST
+
+        self.assertEqual(rh.pins.TITLE.pattern, NODE_TEST.pattern)
+
+
 class Order(unittest.TestCase):
     def test_the_file_is_the_same_whatever_order_the_rows_come_in(self):
         rows = [{"n": n, "platform": p, "day": d, "criterion": c, "check": k, "state": "holds", "merge": "m"}
@@ -350,6 +418,15 @@ class Order(unittest.TestCase):
         first = json.loads(lines[1].rstrip(","))
         self.assertEqual((first["n"], first["platform"], first["criterion"], first["check"]), (1, "linux", "C05.2", "a"))
         self.assertEqual(json.loads(texts[0])["rows"][-1]["criterion"], "C05.10")
+
+    def test_every_folder_the_tests_read_is_part_of_a_checks_key(self):
+        # In woordjes fonts/ came with Day 11 and READS did not name it: a changed font measured nothing again (H11.4).
+        # One file of each of the app's four folders in the specs of Days 1 to 8, and of checks/, which is not the app
+        # but which the tests read: a Day that adds a folder adds it here and to READS.
+        named = ["app/tester.py", "strategies/bbrsi.py", "planted/tomorrow.py", "ideas/bbrsi.json", "checks/pass_mark.py"]
+        for path in named:
+            with self.subTest(path=path):
+                self.assertTrue(any(path == p or path.startswith(p + "/") for p in rh.READS), f"READS leaves out {path}")
 
 
 if __name__ == "__main__":

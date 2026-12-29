@@ -117,7 +117,11 @@ class SaveLoadTest(unittest.TestCase):
         for i, share in enumerate(p.shares):
             self.assertIn(share, loaded)
             days, closes = loaded[share]
-            self.assertEqual(days, p.days)
+            self.assertEqual(
+                (share, len(days), days[0], days[-1]),
+                (share, len(p.days), p.days[0], p.days[-1]),
+            )
+            self.assertTrue(days == p.days)
             self.assertTrue(np.array_equal(closes, p.closes[:, i]))
 
     def test_bytes_and_line_ends(self):
@@ -137,7 +141,7 @@ class SaveLoadTest(unittest.TestCase):
         self.assertEqual(sorted(after), sorted(before))
         for share in before:
             self.assertIn(share, after)
-            self.assertEqual(after[share][0], before[share][0])
+            self.assertTrue(after[share][0] == before[share][0])
             self.assertTrue(np.array_equal(after[share][1], before[share][1]))
 
 

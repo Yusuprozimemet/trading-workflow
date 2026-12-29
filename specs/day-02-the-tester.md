@@ -37,11 +37,23 @@ def sell(close, ind, settings): ...
 CHART = ["lower", "upper"]           # may be left out: the indicators a chart draws (Day 8)
 ```
 
-`load(path)` refuses a file that lacks `SETTINGS` or one of the three functions
-(`<file> has no sell`), that imports anything but `numpy` and `math`
-(`<file> imports os: a strategy file may import numpy and math only`), or that uses one of the names
-`open`, `eval`, `exec`, `compile`, `__import__`, `globals`, `getattr` (`<file> uses open`). It
-reads the file's text for this and does not run it first.
+`load(path)` gives a `Strategy` with `name` (`<file>`: the path exactly as it was given, as text),
+`settings` (the file's `SETTINGS`), `indicators`, `buy`, `sell` and `chart` (the file's `CHART`, or
+`[]` when the file leaves it out). It refuses a file that lacks `SETTINGS` or one of the three
+functions (`<file> has no sell`), that imports anything but `numpy` and `math`
+(`<file> imports os: a strategy file may import numpy and math only`; `from pathlib import Path`
+gives `<file> imports pathlib: …` the same way), that
+uses one of the names `open`, `eval`, `exec`, `compile`, `__import__`, `globals`, `getattr`
+(`<file> uses open`), or that does not parse (`<file> does not parse: line 3`). It reads the file's
+text for this and does not run it first. A file with several faults is refused with the first:
+a file that does not parse first, then the imports and names in the order of their lines (on
+one line, an import before a name), then
+the missing parts in the order `SETTINGS`, `indicators`, `buy`, `sell`.
+
+**`listed.py`.** `SETTINGS = {"buy": [[1, 1], [5, 1], [4, 2]], "sell": [[3, 1], [6, 1]]}`: each pair
+is a day and a share, both counted from 1 in the order of the closes handed to it (the day of the
+table, and the column: `AAA` is 1, `BBB` 2). A pair past the last day or share decides nothing.
+On any prices of eight days or more and two shares or more these settings make three trades, as in the table.
 
 **BBRSI.** The bands: the average and the standard deviation of the last 20 closes, that day
 included, the deviation divided by 20 and not by 19; lower = average − 2 deviations, upper =
@@ -54,7 +66,10 @@ or the close is above the upper band. A comparison with a band or an RSI that ha
 
 ## The tester, exactly
 
-`run(strategy, prices, settings=None, first=None, amount=1000, cost_rate="0.001")`. Money is
+`run(strategy, prices, settings=None, first=None, amount=1000, cost_rate="0.001")`: `strategy` is
+what `load` gives, and the record takes the file name from its `name`; `prices` is
+`app.prices.Prices`, of which `run` reads `days`, `shares` and `closes`; `settings`, when given,
+replaces the file's `SETTINGS` whole and is not merged into it. Money is
 `decimal.Decimal`, rounded half up to the cent where it is booked; the number of shares of a trade
 is never rounded.
 
@@ -66,6 +81,8 @@ is never rounded.
 - A decision on the last day is not traded, nor a buy decision on the last day but one: it would
   be bought and closed at the same close. A trade still open on the last day is sold at that
   day's close and marked "closed at the end".
+- In the market at a close: `amount` for each trade still open after that day's trades (the
+  amount bought, not the trade's value).
 - The account starts with `amount` × the number of shares in cash. Its value on a day is the cash
   plus each open trade's shares × close, to the cent.
 - With `first`, decisions before that day are not traded, and the days of the test start there. The
@@ -101,16 +118,23 @@ Profit 39.42, costs 6.05, with costs doubled 33.37.
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 - [ ] C02.1 **new** — `load` reads `tests/strategies/listed.py` and `strategies/bbrsi.py`, and gives
-      the file's `SETTINGS` and its three functions. A file without `sell` is refused with
-      `<file> has no sell`; without `SETTINGS`, `<file> has no SETTINGS`. Red today: there is no
-      `app/strategy.py`.
+      the file's `SETTINGS`, its three functions and its `chart`: `["lower", "upper"]` for
+      `bbrsi.py`, `[]` for `listed.py`, which leaves `CHART` out. BBRSI's `indicators` gives the keys
+      `lower`, `upper` and `rsi` and no other. A file without `sell` is refused with
+      `<file> has no sell`; without `SETTINGS`, `<file> has no SETTINGS`. The tests compare each
+      message with the path written as `<file>`, so no failure message holds a temporary path
+      (`specs/README.md`, a break's report). Red today: there is no `app/strategy.py`.
       Test: `StrategyFileTest.test_loads_the_three_parts` and `StrategyFileTest.test_missing_part`
       Plan: P24 "the indicators it needs, when to buy, and when to sell"
 - [ ] C02.2 **new** — `load` refuses a file with `import os`, with `from pathlib import Path`, and
       with a call of `open`, each with the line given above, and does not run the file: a file whose
       first line would write a file, and whose second imports `os`, writes nothing. A file that
-      imports `numpy` and `math` is read. Red today: there is no `load`.
-      Test: `StrategyFileTest.test_refuses_other_imports` and `StrategyFileTest.test_refuses_open`
+      imports `numpy` and `math` is read, and so is one with `import numpy.linalg`. A file with
+      `import os; open("x")` on one line is refused with its import. A file with `open` on line 1 and `import os` on line 2 is
+      refused with `<file> uses open`; one with a syntax error on line 3, with
+      `<file> does not parse: line 3`. Red today: there is no `app/strategy.py`.
+      Test: `StrategyFileTest.test_refuses_other_imports`, `StrategyFileTest.test_refuses_open` and
+      `StrategyFileTest.test_first_fault_and_syntax`
       Plan: P12 "stay on this computer"
 - [ ] C02.3 **new** — On the twenty closes below, BBRSI's RSI from the 15th day on is 70.46, 66.25,
       66.48, 69.35, 66.29, 57.92 (two decimals), and on the 20th day the lower band is 43.7027 and
@@ -127,55 +151,67 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P26 "Sell when the RSI is over 70"
 - [ ] C02.5 **new** — `run` on the eight days above gives the three trades of the table: the day
       decided, the day and close bought, the day and close sold, the proceeds, the two costs and
-      the profit, each to the cent; the last one marked closed at the end. Red today: there is no
-      `app/tester.py`.
-      Test: `HandTradesTest.test_three_trades_to_the_cent`
+      the profit, each to the cent; the last one marked closed at the end. On one share with the
+      closes 20.00, 20.00, 20.10 and a buy decision on day 1 and a sell on day 2, the trade's costs
+      are 1.00 + 1.01 (1.005 rounded half up; half to even would give 1.00) and its profit 2.99; with
+      the closes 7.00, 7.00, 7,000.00, its proceeds are 1,000,000.00 (shares rounded to four
+      decimals would give 999,999.70), its costs 1.00 + 1,000.00 and its profit 997,999.00. Red
+      today: there is no `app/tester.py`.
+      Test: `HandTradesTest.test_three_trades_to_the_cent` and `HandTradesTest.test_rounding`
       Plan: P15 "Small trades worked out by hand match to the cent"; P27 "at the next day's closing price"
 - [ ] C02.6 **new** — The same run gives the eight values at the close and the eight amounts in the
       market of the table, the profit 39.42, the costs 6.05 and the profit with costs doubled 33.37.
-      Red today: there is no `run`.
+      Red today: there is no `app/tester.py`.
       Test: `HandTradesTest.test_values_day_by_day`
       Plan: P09 "Every number comes from tested code"; P32 "0.1% of each order"
 - [ ] C02.7 **new** — On the same prices: a buy decision on day 8 trades nothing. Buy decisions for
       `AAA` on days 1 and 2 and a sell decision on day 2 give one trade, bought on day 2 at 21.37
       and sold on day 3 at 22.10: proceeds 1,034.16, costs 1.00 + 1.03, profit 32.13. A sell
       decision for a share not held trades nothing. A buy and a sell decision on day 1 for a share
-      not held buy it on day 2. Red today: there is no `run`.
+      not held buy it on day 2. Red today: there is no `app/tester.py`.
       Test: `HandTradesTest.test_decisions_that_do_nothing` and `HandTradesTest.test_both_on_one_day`
       Plan: P27 "with the same amount of money for each trade"
 - [ ] C02.8 **new** — With `first` 2024-01-05, the run above has two trades, `AAA` bought on day 6
       and `BBB` on day 5, a profit of −55.81, and five days, the first valued 2,000.00. The strategy
-      is still handed all eight days of closes. Red today: `run` takes no `first`.
+      is still handed all eight days of closes: `listed.py` counts its days from the first close
+      it is handed, so these two trades come out only if that is day 1. Red today: there is no
+      `app/tester.py`.
       Test: `HandTradesTest.test_first_day`
-      Plan: P31 "opened once for each locked idea"
+      Plan: none — the start day the newer prices need (Day 5 opens them once)
 - [ ] C02.9 **new** — A strategy whose `buy` gives 7 days for 8 is refused with
       `<file>: buy gave 7 days for 8`, and one that gives a number where True or False is wanted
-      with `<file>: buy gave numbers, not yes or no`. Red today: there is no `run`.
+      with `<file>: buy gave numbers, not yes or no`. Red today: there is no `app/tester.py`.
       Test: `TesterRefusesTest.test_wrong_shape` and `TesterRefusesTest.test_not_yes_or_no`
       Plan: none — a fault of a strategy file that `plan.md` does not name
 - [ ] C02.10 **new** — `run` with `strategies/bbrsi.py` on the invented prices of seed 1 gives 231
       trades for `random` and 351 for `dip`, and with `first` 2024-11-01, 44 and 76. No line of
-      `app/tester.py` names a strategy: the same `run` gave the trades of `listed.py` above. Red
-      today: there is no `run`.
+      `app/tester.py` names a strategy: the test reads its text and finds none of `bbrsi`, `listed`
+      and `strategies/`, and the same `run` gave the trades of `listed.py` above. Red today: there
+      is no `app/tester.py`.
       Test: `BbrsiTest.test_trades_on_invented_prices`
       Plan: P25 "adding one does not change the tester"
 - [ ] C02.11 **new** — In every trade of C02.10's four runs the day bought is the day after the day
       decided, the day sold is after the day bought, the amount bought is 1,000.00, and the profit
-      is the proceeds less 1,000.00 and the two costs. Red today: there is no `run`.
+      is the proceeds less 1,000.00 and the two costs. Red today: there is no `app/tester.py`.
       Test: `BbrsiTest.test_every_trade_adds_up`
       Plan: P44 "A signal is traded the next day"
 - [ ] C02.12 **new** — The record of a test, as `result.to_dict()`, holds the strategy's file name,
       the settings, the amount, the cost rate, every trade and every day; each amount of money is a
       text with two decimals (`"1097.33"`), so that it reads back the same; written as JSON and
       read again, it equals itself. For the eight days above its `profit` is `"39.42"`. Red today:
-      a result has no `to_dict`.
+      a result has no `to_dict` (Track B leaves none; Track C adds it).
       Test: `RecordOfATestTest.test_round_trip`
       Plan: P01 "and is recorded"
 - [ ] C02.13 **new** — `python -m app test tests/strategies/listed.py --prices <the eight days>
       --out result.json` prints `3 trades, profit 39.42 after costs of 6.05` and writes the record;
       with a strategy file `load` refuses, it prints the refusal and exits 1, and writes nothing.
-      Red today: `app` knows no `test`.
-      Test: `CommandTest.test_test_prints_and_writes` and `CommandTest.test_test_refused_file`
+      `--prices` is read with `app.prices.load` into a `Prices` (shares in file-name order, `seed`
+      `None`, `kind` `"folder"`, no falls): a folder Day 1's `check` refuses, one whose shares
+      have different days among them (`AAA: 2024-01-04 is missing`), prints its first problem,
+      exits 1 and writes nothing. Without `--out` it prints
+      the line and writes nothing. Red today: `app` knows no `test`.
+      Test: `CommandTest.test_test_prints_and_writes`, `CommandTest.test_test_refused_file` and
+      `CommandTest.test_test_refused_prices`
       Plan: P24 "A strategy is one small file"
 
 ## The twenty closes of C02.3
@@ -188,7 +224,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 ```bash
 python -m unittest discover -s tests
 python -m app invent --seed 1 --kind random --out invented-1
-python -m app test strategies/bbrsi.py --prices invented-1
+python -m app test strategies/bbrsi.py --prices invented-1   # prints "231 trades, profit …"
 ```
 
 ## Notes
@@ -199,8 +235,48 @@ python -m app test strategies/bbrsi.py --prices invented-1
   open at the end is closed there; rounding half up to the cent; "costs doubled" as the costs taken
   off once more; the deviation divided by 20; Wilder's RSI. `plan.md` gives the rule's numbers only.
 - The reference counts trades as the app must: a trade is counted when it is sold.
-- Keep the tester quick: Day 6 runs it on 100 price sets three times, and the kit runs every break
-  twice. Work out the decisions for all days at once, as the strategy file's shape allows.
+- Keep the tester quick: Day 6 runs it about 3,000 times (27 tries of the tuned idea on each of 100
+  sets, and the others), and the kit runs every break twice; at 0.1 s a run that is 5 minutes. Work out the decisions for all days at once, as the strategy file's shape allows.
+- Day 1's 24 recorded breaks (`specs/breaks/day-01.json`) each find a text that occurs once:
+  Track C's `test` command must not repeat C01.6's line `            print(problem)` in
+  `app/__main__.py`, and no track edits a line of `app/prices.py` a break finds. New tests import
+  `app.strategy` and `app.tester` inside their methods, as `tests/test_prices.py` does, so that
+  `track-red.py` sees each red and not "a test module did not load".
+- The tester is built here though `plan.md`'s hour on a ready-made tester (Backtrader, Lean,
+  vectorbt) has not been reported (H01.4, the maintainer's): if that hour finds one that does the
+  job, the maintainer decides whether Day 2's tester stays.
 - **Known limit:** `load`'s check of imports and names stops a careless file, not a determined one.
 - **Hand-off** H02.1 → Phase 5 (the pairs checker): selling a share that is not owned, and the 2% a
   year to borrow it, with a hand trade whose short sale is still open (`plan.md`, "What can go wrong").
+- **Defect** D02.1 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  the record and the refusals named the strategy's file, but nothing `run` received carried it; `load` now gives a `Strategy` with `name` (this spec change).
+- **Defect** D02.2 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  the type of `prices` that `run` takes was not named, and Day 1 gives two shapes; it is now `Prices`, and C02.13 says how `test --prices` builds one.
+- **Defect** D02.3 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  `listed.py`'s `SETTINGS` were not written, though a strategy sees no dates or share names and Days 3 and 5 rely on its three trades; they are now, with whether `settings` replaces them.
+- **Defect** D02.4 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  `<file>` was undefined, and a temporary path in a failure message makes a break unreplayable; it is the path as given, and the tests compare with `<file>`.
+- **Defect** D02.5 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  Day 8 relies on BBRSI's `CHART` "since Day 2", but no criterion checked it; C02.1 now does, with the keys of `indicators`.
+- **Defect** D02.6 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.8's Red today said `run` takes no `first`, but Track B writes `run` with `first`; it, and the "no `run`" and "no `load`" lines, now name the missing file.
+- **Defect** D02.7 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  no case told rounding half up from half to even, or unrounded shares from shares rounded to four decimals; C02.5 has two.
+- **Defect** D02.8 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  "In the market" was used by C02.6 and Day 4 but never defined; "The tester, exactly" defines it.
+- **Defect** D02.9 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.13 gave no result for a refused `--prices` folder or a run without `--out`; it does now.
+- **Defect** D02.10 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.10's "no line names a strategy" had no runnable check, and Verify's last line no expected output; both have them.
+- **Defect** D02.11 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.2 gave no result for a file with two faults, `from … import`, or a file that does not parse; it does now.
+- **Defect** D02.12 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  the Notes said Day 6 runs the tester 300 times; it is about 3,000.
+- **Defect** D02.13 — found: auditor · at: audit · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.8's `Plan:` line quoted P31, which a `first` argument does not deliver; it is `Plan: none` now.
+- **Defect** D02.14 — found: auditor · at: recheck · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.13's new case, a folder whose shares have different days, gave a message Day 1's `load` never reaches: it refuses such a folder with `<share>: <day> is missing` first; the case now says so.
+- **Defect** D02.15 — found: auditor · at: recheck · cause: spec · made: Day 02 · catchable: auditor ·
+  C02.2 stated `import numpy.linalg` is read, and the order of faults by line, but no case tested the one and the order within a line was unsaid; both are cases now.
+- **Defect** D02.16 — found: auditor · at: recheck · cause: spec · made: Day 02 · catchable: auditor ·
+  "three trades on any prices of eight days or more" held only with two shares or more; it says so.

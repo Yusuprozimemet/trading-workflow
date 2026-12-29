@@ -99,33 +99,44 @@ The tests of the checks write a **flat set** of their own: the shares `FDX`, `S0
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C01.1 **new** — `invent(1, "random")` gives 2,869 days, the first 2016-01-04 and the last
+- [x] C01.1 **new** — `invent(1, "random")` gives 2,869 days, the first 2016-01-04 and the last
       2026-12-31, none a Saturday or a Sunday, 2,304 of them up to 2024-10-31; the shares `S01` to
       `S20`; and every close above zero with whole cents. Red today: there is no `app/prices.py`.
       Test: `InventTest.test_days_and_shares`
       Plan: P14 "Invented prices"
-- [ ] C01.2 **new** — For seeds 1 to 5 and both kinds, `invent` gives the same closes as `prices()`
+      Evidence: `InventTest.test_days_and_shares` (#6), seen red first on `2ae0f75`'s code.
+      broken: C01.1 every day of the week, not weekdays → AssertionError: 4015 != 2869
+      broken: C01.1 an unknown kind accepted → AssertionError: ValueError not raised
+- [x] C01.2 **new** — For seeds 1 to 5 and both kinds, `invent` gives the same closes as `prices()`
       in `checks/pass_mark_dip.py`, every one of them; a second call with the same seed gives the
       same again; seed 2 gives others than seed 1. For seed 1, `random`: `S01` closes at 98.97 on
       the first day and 56.30 on the last, `S20` at 102.12 and 387.54; the lowest close of the set
       is 38.20 and the highest 504.31. Red today: there is no `app/prices.py`.
       Test: `InventTest.test_same_as_the_reference` and `InventTest.test_seed_1_closes`
       Plan: P14 "Invented prices"
-- [ ] C01.3 **new** — For seed 1, `dip`: the falls `invent` gives number 935, 52 of them `S01`'s, the
+      Evidence: `InventTest.test_same_as_the_reference` and `InventTest.test_seed_1_closes` (#6), seen red first on `2ae0f75`'s code.
+      broken: C01.2 a 0.0131 daily movement → AssertionError: False is not true : seed 5, kind dip: closes differ from the reference
+      broken: C01.2 a 0.0005 daily drift → AssertionError: 98.98 != 98.97
+- [x] C01.3 **new** — For seed 1, `dip`: the falls `invent` gives number 935, 52 of them `S01`'s, the
       first on 2016-01-25; on the day of `S01`'s first fall its return is 0.10 lower than in the `random` set of the same seed, within
       0.0001; `S01` closes at 98.97 on the first day and 14.87 on the last, `S20` at 133.64 on the
       last. Seeds 2 to 5 have 958, 964, 953 and 949 falls; `random` has none. Red today: there is no
       `app/prices.py`.
       Test: `InventTest.test_dip_falls`
       Plan: P14 "Invented prices"
-- [ ] C01.4 **new** — `save` then `load` gives the same days, shares and closes. `S01.csv` of seed
+      Evidence: `InventTest.test_dip_falls` (#6), seen red first on `2ae0f75`'s code.
+      broken: C01.3 a fall one day in 50 → AssertionError: 1128 != 935
+- [x] C01.4 **new** — `save` then `load` gives the same days, shares and closes. `S01.csv` of seed
       1, `random`, starts with the bytes `day,close\n2016-01-04,98.97\n`, ends with
       `2026-12-31,56.30\n`, and holds no `\r`. `load` reads a file whose lines end in `\r\n` as the
       same prices, and still does after Track C. The no-`\r` half bites on Windows only, where text
       mode would add it; CI runs Linux (see Notes). Red today: there is no `save`.
       Test: `SaveLoadTest.test_round_trip` and `SaveLoadTest.test_bytes_and_line_ends`
       Plan: P46 "Prices are saved once"
-- [ ] C01.5 **new** — `python -m app invent --seed 1 --kind random --out <folder>` writes the twenty
+      Evidence: `SaveLoadTest.test_round_trip` and `SaveLoadTest.test_bytes_and_line_ends` (#8), seen red first on `1c7f86f`'s code.
+      broken: C01.4 "\r\n" at each line's end → AssertionError: b'day,close\n2016-01-04,98.97\r' != b'day,close\n2016-01-04,98.97\n'
+      broken: C01.4 load skips the first day → AssertionError: Tuples differ: ('S01', 2868, datetime.date(2016, 1, 5), datetime.date(2026, 12, 31)) != ('S01', 2869, datetime.date(2016, 1, 4), datetime.date(2026, 12, 31))
+- [x] C01.5 **new** — `python -m app invent --seed 1 --kind random --out <folder>` writes the twenty
       files and `invented.txt` (`seed 1, random`), and prints `invented: 20 shares, 2869 days`;
       `--kind dip` prints the same and writes `seed 1, dip`. `python -m app check <folder>` prints
       `no gaps: 20 shares, 2869 days` and exits 0. A folder that is not there, or holds no `.csv`,
@@ -133,7 +144,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       problem. Red today: there is no `app/__main__.py`.
       Test: `CommandTest.test_invent_then_check` and `CommandTest.test_no_prices`
       Plan: P14 "Invented prices"
-- [ ] C01.6 **new** — With the line of 2020-03-11 taken out of `S07.csv` of the flat set, `check`
+      Evidence: `CommandTest.test_invent_then_check` and `CommandTest.test_no_prices` (#8), seen red first on `1c7f86f`'s code.
+      broken: C01.5 invented.txt without the kind → AssertionError: b'seed 1\n' != b'seed 1, random\n'
+      broken: C01.5 a folder with no .csv passes → AssertionError: 'nothing-here: no price\n' != 'nothing-here: no prices\n'
+      broken: C01.5 load reads a folder check refuses → AssertionError: ValueError not raised
+- [x] C01.6 **new** — With the line of 2020-03-11 taken out of `S07.csv` of the flat set, `check`
       gives exactly `S07: 2020-03-11 is missing`. With the lines of 2020-03-12, 13 and 16 taken out
       of all five files, it gives exactly `2020-03-11 to 2020-03-17: no prices for 6 days`. With
       2020-03-13, a Friday, taken out of all five (Thursday to Monday, 4 days), it gives nothing.
@@ -142,13 +157,19 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CheckTest.test_missing_day`, `CheckTest.test_days_with_no_prices` and
       `CommandTest.test_check_prints_problems`
       Plan: P16 "a missing day"
-- [ ] C01.7 **new** — With every close of `S03` from 2019-06-10 on set to 50.00, `check` gives
+      Evidence: `CheckTest.test_missing_day` and `CheckTest.test_days_with_no_prices` and `CommandTest.test_check_prints_problems` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.6 no day is missing → AssertionError: False is not true : [] != ['S07: 2020-03-11 is missing']
+      broken: C01.6 a gap of 6 days passes → AssertionError: False is not true : [] != ['2020-03-11 to 2020-03-17: no prices for 6 days']
+      broken: C01.6 the command prints another line → AssertionError: 'S07: 2020-03-11 IS MISSING\n' != 'S07: 2020-03-11 is missing\n'
+- [x] C01.7 **new** — With every close of `S03` from 2019-06-10 on set to 50.00, `check` gives
       exactly `S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?`;
       set to 200.00, `… closes at 200% of the day before: …`; set to 59.60, `… closes at 60% of
       the day before: …`; set to 61.00, or to 159.00, it gives nothing. Red today: `check` reports no problem.
       Test: `CheckTest.test_split`
       Plan: P16 "a share split"
-- [ ] C01.8 **new** — With every close of `T` from 2022-04-11 on set to 79.00, `check` gives
+      Evidence: `CheckTest.test_split` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.7 the split limit at 59% → AssertionError: False is not true : [] != ['S03: 2019-06-10 closes at 60% of the day before: a split that was not corrected?']
+- [x] C01.8 **new** — With every close of `T` from 2022-04-11 on set to 79.00, `check` gives
       exactly `T: 2022-04-11 falls 21%: a spin-off that was not corrected?`; with `FDX` set so from
       2026-06-01, the same line for `FDX` and that day; with `T` set to 84.60, `T: 2022-04-11 falls
       15%: …`; with `T` set to 50.00, the split line of C01.7 for `T` and that day only. It gives nothing for `T` set to 86.00 from
@@ -156,7 +177,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: `check` reports no problem.
       Test: `CheckTest.test_spin_off`
       Plan: P45 "these two dates are checked by a program"; P16 "a spin-off"
-- [ ] C01.9 **new** — Each of these, done to `S05.csv` of the flat set, gives its line from the
+      Evidence: `CheckTest.test_spin_off` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.8 the spin-off limit at 16% → AssertionError: False is not true : [] != ['T: 2022-04-11 falls 15%: a spin-off that was not corrected?']
+- [x] C01.9 **new** — Each of these, done to `S05.csv` of the flat set, gives its line from the
       table above and nothing else: a second line for 2018-01-09, right after the first; the lines
       of 2018-01-08 and 2018-01-09 swapped; the close of 2018-01-09 written `0.00`, `abc`, `nan` or `inf`
       (`S05: 2018-01-09 has the close "abc"`, and so for `nan` and `inf`); a line `2018-01-06,100.00` put
@@ -169,12 +192,21 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `CheckTest.test_close_not_a_price`, `CheckTest.test_weekend_day`,
       `CheckTest.test_line_not_read` and `CheckTest.test_header_only`
       Plan: none — faults of a file that `plan.md` does not name; the tester must not run on them
-- [ ] C01.10 **new** — `load` on the folder of C01.6's first case raises a `ValueError` whose
+      Evidence: `CheckTest.test_a_day_twice` and `CheckTest.test_days_out_of_order` and `CheckTest.test_close_not_a_price` and `CheckTest.test_weekend_day` and `CheckTest.test_line_not_read` and `CheckTest.test_header_only` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.9 a day twice passes → AssertionError: False is not true : [] != ['S05: 2018-01-09 is there twice']
+      broken: C01.9 a day out of order passes → AssertionError: False is not true : [] != ['S05: 2018-01-08 comes after 2018-01-09']
+      broken: C01.9 a close "abc" reads as 1.00 → AssertionError: False is not true : ['S05: 2018-01-09 closes at 1% of the day before: a split that was not corrected?', 'S05: 2018-01-10 closes at 10000% of the day before: a split that was not corrected?'] != ['S05: 2018-01-09 has the close "abc"']
+      broken: C01.9 a Saturday passes → AssertionError: False is not true : ['FDX: 2018-01-06 is missing', 'S03: 2018-01-06 is missing', 'S07: 2018-01-06 is missing', 'T: 2018-01-06 is missing'] != ['S05: 2018-01-06 is a Saturday']
+      broken: C01.9 the header date,close passes → AssertionError: False is not true : [] != ['S05: line 1 reads "date,close"']
+      broken: C01.9 a set of no day has prices → AssertionError: False is not true : not the one no-prices line
+- [x] C01.10 **new** — `load` on the folder of C01.6's first case raises a `ValueError` whose
       message is exactly `S07: 2020-03-11 is missing`, and on a clean folder raises none. Red
       today: Track B's `check` reports no problem, so `load` reads the faulty folder.
       Test: `SaveLoadTest.test_load_refuses_a_faulty_set`
       Plan: P16 "are each caught"
-- [ ] C01.11 **new** — On the flat set with three faults at once (`S07`'s line of 2020-03-11 taken
+      Evidence: `SaveLoadTest.test_load_refuses_a_faulty_set` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.10 load reads a faulty set → AssertionError: ValueError not raised
+- [x] C01.11 **new** — On the flat set with three faults at once (`S07`'s line of 2020-03-11 taken
       out, every close of `S03` from 2019-06-10 on set to 50.00, and the lines of 2020-03-12, 13
       and 16 taken out of all five files), `check` gives exactly these three lines in this order:
       `S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?`,
@@ -183,6 +215,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       reports no problem.
       Test: `CheckTest.test_order_of_problems`
       Plan: P16 "are each caught"
+      Evidence: `CheckTest.test_order_of_problems` (#9), seen red first on `a96bd43`'s code.
+      broken: C01.11 shares in reverse order → AssertionError: False is not true : ['S07: 2020-03-11 is missing', 'S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?', '2020-03-11 to 2020-03-17: no prices for 6 days'] != ['S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?', 'S07: 2020-03-11 is missing', '2020-03-11 to 2020-03-17: no prices for 6 days']
+      broken: C01.11 a share s problems not by day → AssertionError: False is not true : ['S05: 2018-01-09 has the close "abc"', 'S05: 2016-01-05 is missing'] != ['S05: 2016-01-05 is missing', 'S05: 2018-01-09 has the close "abc"']
 
 ## Verify
 ```bash
@@ -384,3 +419,24 @@ python -m app check invented-1
 - **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
   Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
   recheck).
+- **Close** (29 Dec 2026): the 11 criteria are ticked, each with its tests, the PR they landed in,
+  the commit they were seen red on, and the 24 `broken:` lines of `specs/breaks/day-01.json`, which
+  the tracks recorded with `break.py --record` (`break-lines.py --spec`: 24 of 24 agree). Five PRs,
+  as expected: #3, #6, #8, #9 and this close.
+- **Close** — the Known limit's three hand-made inputs got their results in Track C (#9): a last
+  line with no final `\n` reads as it is; a file of zero bytes gives `S05: line 1 reads ""`; an
+  empty close gives `S05: 2018-01-09 has the close ""`.
+- **Close** — H01.3 is done: `specs/map.md` no longer says `plan.md` puts the Alpaca look before
+  Phase 0.
+- **Close, a departure** — H01.1 asked this close to say whether the hour on a ready-made tester and
+  the look at the Alpaca account's terms were done or dropped, and the deny rule for the folder of
+  real prices added. All three are the maintainer's, outside the repository, and nothing in it
+  records them: the session that closed cannot say. Carried as H01.4.
+- **Close, a departure** — the Assumed line's Windows runs (before Tracks A and B merged) and its
+  Python 3.12 run: CI's "Tests" ran Python 3.12 on Linux on #6, #8 and #9; no PR records a run on
+  Windows, so C01.4's no-`\r` half is proven on Linux only, where it cannot bite.
+- **Hand-off** H01.4 → the maintainer, and Day 3's spec-auditor: say whether the hour on a
+  ready-made tester (Backtrader, Lean, vectorbt) and the look at the Alpaca account's terms were
+  done or dropped, add the deny rule for the folder of real prices before Day 3 writes the
+  download (H01.1), and run `python -m unittest discover -s tests -p test_prices.py` once on
+  Windows.

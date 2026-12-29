@@ -5,6 +5,7 @@ share, and each buy and each sell pays a cost. Money is kept to the cent; a shar
 """
 
 import datetime
+import json
 from decimal import ROUND_HALF_UP, Decimal
 from typing import NamedTuple
 
@@ -47,9 +48,53 @@ class Result(NamedTuple):
     costs: Decimal  # sum of all cost_bought and cost_sold
     profit_costs_doubled: Decimal  # profit - costs
 
+    def to_dict(self):
+        """The record of the test as plain values, which json writes as they are."""
+        return {
+            "name": self.name,
+            "settings": json.loads(json.dumps(self.settings)),
+            "amount": _money(self.amount),
+            "cost_rate": str(self.cost_rate),
+            "trades": [_trade_record(trade) for trade in self.trades],
+            "days": [
+                {
+                    "day": day.day.isoformat(),
+                    "value": _money(day.value),
+                    "in_market": _money(day.in_market),
+                }
+                for day in self.days
+            ],
+            "profit": _money(self.profit),
+            "costs": _money(self.costs),
+            "profit_costs_doubled": _money(self.profit_costs_doubled),
+        }
+
 
 def _cent(number):
     return Decimal(number).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def _money(number):
+    return str(_cent(number))
+
+
+def _trade_record(trade):
+    """One trade as plain values: dates as text, money to the cent, shares as they are."""
+    return {
+        "share": trade.share,
+        "decided": trade.decided.isoformat(),
+        "bought": trade.bought.isoformat(),
+        "bought_at": _money(trade.bought_at),
+        "shares": str(trade.shares),
+        "amount": _money(trade.amount),
+        "sold": trade.sold.isoformat(),
+        "sold_at": _money(trade.sold_at),
+        "proceeds": _money(trade.proceeds),
+        "cost_bought": _money(trade.cost_bought),
+        "cost_sold": _money(trade.cost_sold),
+        "profit": _money(trade.profit),
+        "at_end": bool(trade.at_end),
+    }
 
 
 def _decisions(name, label, decided, days):

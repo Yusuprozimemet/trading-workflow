@@ -1,6 +1,12 @@
 import argparse
+import json
+import pathlib
 
-from app.prices import KINDS, check, invent, load, save
+import numpy as np
+
+from app.prices import KINDS, Prices, check, invent, load, save
+from app.strategy import load as load_strategy
+from app.tester import _money, run
 
 
 def main(argv=None):
@@ -14,7 +20,15 @@ def main(argv=None):
     make.add_argument("--out", required=True)
     look = commands.add_parser("check", help="check the prices in a folder")
     look.add_argument("folder")
+    test = commands.add_parser(
+        "test", help="test a strategy file on the prices in a folder"
+    )
+    test.add_argument("strategy")
+    test.add_argument("--prices", required=True)
+    test.add_argument("--out")
     args = parser.parse_args(argv)
+    if args.command == "test":
+        return _test(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -29,6 +43,43 @@ def main(argv=None):
     days = {day for share_days, _ in loaded.values() for day in share_days}
     print(f"no gaps: {len(loaded)} shares, {len(days)} days")
     return 0
+
+
+def _test(args):
+    try:
+        strategy = load_strategy(args.strategy)
+    except ValueError as err:
+        print(err)
+        return 1
+    try:
+        prices = _folder_prices(args.prices)
+    except ValueError as err:
+        print(err)
+        return 1
+    result = run(strategy, prices)
+    if args.out is not None:
+        text = json.dumps(result.to_dict(), indent=2) + "\n"
+        pathlib.Path(args.out).write_bytes(text.encode("utf8"))
+    print(
+        f"{len(result.trades)} trades, profit {_money(result.profit)} "
+        f"after costs of {_money(result.costs)}"
+    )
+    return 0
+
+
+def _folder_prices(folder):
+    loaded = load(folder)
+    shares = list(loaded)
+    days = loaded[shares[0]][0]
+    closes = np.column_stack([share_closes for _, share_closes in loaded.values()])
+    return Prices(
+        seed=None,
+        kind="folder",
+        days=days,
+        shares=shares,
+        closes=closes,
+        falls={share: [] for share in shares},
+    )
 
 
 if __name__ == "__main__":

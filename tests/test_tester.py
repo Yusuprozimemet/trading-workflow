@@ -1,5 +1,10 @@
 import datetime
+import json
+import os
 import pathlib
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from decimal import Decimal
@@ -304,3 +309,185 @@ class TesterRefusesTest(TesterHelpers, unittest.TestCase):
     def test_not_yes_or_no(self):
         got = self.refused("np.zeros(close.shape)")
         self.same(got, "<file>: buy gave numbers, not yes or no")
+
+
+class RecordOfATestTest(TesterHelpers, unittest.TestCase):
+    def money(self, field, text):
+        ok = isinstance(text, str) and re.fullmatch(r"-?\d+\.\d\d", text) is not None
+        self.assertTrue(ok, f"{field}: {text!r} is not money")
+
+    def test_round_trip(self):
+        result = self.runner()(self.listed(), self.eight())
+        if not hasattr(result, "to_dict"):
+            self.fail("a result has no to_dict")
+        record = result.to_dict()
+        keys = ["name", "settings", "amount", "cost_rate", "trades", "days"]
+        keys += ["profit", "costs", "profit_costs_doubled"]
+        self.same(sorted(record), sorted(keys))
+        self.same(record["name"], LISTED_FILE)
+        self.same(
+            record["settings"],
+            {"buy": [[1, 1], [5, 1], [4, 2]], "sell": [[3, 1], [6, 1]]},
+        )
+        self.same(record["amount"], "1000.00")
+        self.same(record["cost_rate"], "0.001")
+        self.same(record["profit"], "39.42")
+        self.same(record["costs"], "6.05")
+        self.same(record["profit_costs_doubled"], "33.37")
+        for field in ["amount", "profit", "costs", "profit_costs_doubled"]:
+            self.money(field, record[field])
+        self.check_days(record["days"])
+        self.check_trades(record["trades"], result.trades)
+        self.assertEqual(json.loads(json.dumps(record)), record)
+
+        # settings given as tuples are recorded as the lists JSON reads back
+        tuples = {"buy": ((1, 1),), "sell": ((3, 1),)}
+        record = self.runner()(self.listed(), self.eight(), settings=tuples).to_dict()
+        self.same(record["settings"], {"buy": [[1, 1]], "sell": [[3, 1]]})
+        self.assertEqual(json.loads(json.dumps(record)), record)
+
+    def check_days(self, days):
+        self.assertEqual(len(days), 8)
+        self.same([d["day"] for d in days], [d.isoformat() for d in EIGHT_DAYS])
+        values = ["2000.00", "1999.00", "2033.16", "2095.23"]
+        values += ["2094.23", "2125.84", "1974.23", "2039.42"]
+        self.same([d["value"] for d in days], values)
+        in_market = ["0.00", "1000.00", "1000.00", "0.00"]
+        in_market += ["1000.00", "2000.00", "1000.00", "0.00"]
+        self.same([d["in_market"] for d in days], in_market)
+        for day in days:
+            self.assertEqual(sorted(day), ["day", "in_market", "value"])
+            self.money("value", day["value"])
+            self.money("in_market", day["in_market"])
+
+    def check_trades(self, trades, results):
+        from app.tester import Trade
+
+        self.assertEqual(len(trades), 3)
+        money = ["bought_at", "amount", "sold_at", "proceeds"]
+        money += ["cost_bought", "cost_sold", "profit"]
+        for trade, got in zip(trades, results):
+            self.assertEqual(sorted(trade), sorted(Trade._fields))
+            for field in money:
+                self.money(field, trade[field])
+            self.same(Decimal(trade["shares"]), got.shares)
+        first = {
+            "share": "AAA",
+            "decided": "2024-01-02",
+            "bought": "2024-01-03",
+            "bought_at": "21.37",
+            "amount": "1000.00",
+            "sold": "2024-01-05",
+            "sold_at": "23.45",
+            "proceeds": "1097.33",
+            "cost_bought": "1.00",
+            "cost_sold": "1.10",
+            "profit": "95.23",
+            "at_end": False,
+        }
+        for field, expected in first.items():
+            self.same(trades[0][field], expected)
+        self.same(trades[-1]["share"], "BBB")
+        self.same(trades[-1]["proceeds"], "1115.22")
+        self.same(trades[-1]["at_end"], True)
+
+
+class CommandTest(unittest.TestCase):
+    def run_test_command(self, cwd, *args):
+        env = dict(os.environ, PYTHONPATH=str(ROOT))
+        done = subprocess.run(
+            [sys.executable, "-m", "app", "test", *args],
+            check=False,
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        if "invalid choice: 'test'" in done.stderr:
+            self.fail("app knows no test")
+        return done
+
+    def eight_folder(self, folder, skip=None):
+        folder.mkdir()
+        for column, share in enumerate(["AAA", "BBB"]):
+            lines = ["day,close\n"]
+            for day, closes in zip(EIGHT_DAYS, EIGHT_CLOSES):
+                if share == "AAA" and day == skip:
+                    continue
+                lines.append(f"{day.isoformat()},{closes[column]:.2f}\n")
+            (folder / f"{share}.csv").write_bytes("".join(lines).encode("utf8"))
+
+    def test_test_prints_and_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.eight_folder(root / "eight")
+            done = self.run_test_command(
+                ROOT,
+                LISTED_FILE,
+                "--prices",
+                str(root / "eight"),
+                "--out",
+                str(root / "record.json"),
+            )
+            self.assertEqual(
+                done.stdout, "3 trades, profit 39.42 after costs of 6.05\n"
+            )
+            self.assertEqual(done.returncode, 0)
+            written = root / "record.json"
+            self.assertTrue(written.exists(), "no record.json was written")
+            record = json.loads(written.read_bytes())
+            self.assertIn("name", record)
+            self.assertIn("profit", record)
+            self.assertIn("trades", record)
+            self.assertIn("days", record)
+            self.assertEqual(record["name"], LISTED_FILE)
+            self.assertEqual(record["profit"], "39.42")
+            self.assertEqual(len(record["trades"]), 3)
+            self.assertEqual(len(record["days"]), 8)
+            shares = [trade["share"] for trade in record["trades"]]
+            self.assertEqual(shares, ["AAA", "AAA", "BBB"])
+
+            strategy = str(ROOT / LISTED_FILE)
+            done = self.run_test_command(root, strategy, "--prices", "eight")
+            self.assertEqual(
+                done.stdout, "3 trades, profit 39.42 after costs of 6.05\n"
+            )
+            self.assertEqual(done.returncode, 0)
+            self.assertEqual(sorted(os.listdir(root)), ["eight", "record.json"])
+
+    def test_test_refused_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.eight_folder(root / "eight")
+            (root / "bad.py").write_bytes(b"import os\n")
+            done = self.run_test_command(
+                root, "bad.py", "--prices", "eight", "--out", "result.json"
+            )
+            self.assertEqual(
+                done.stdout,
+                "bad.py imports os: a strategy file may import numpy and math only\n",
+            )
+            self.assertEqual(done.returncode, 1)
+            self.assertEqual(done.stderr, "")
+            self.assertFalse((root / "result.json").exists(), "result.json was written")
+
+    def test_test_refused_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.eight_folder(root / "gap", skip=datetime.date(2024, 1, 4))
+            strategy = str(ROOT / LISTED_FILE)
+            done = self.run_test_command(
+                root, strategy, "--prices", "gap", "--out", "result.json"
+            )
+            self.assertEqual(done.stdout, "AAA: 2024-01-04 is missing\n")
+            self.assertEqual(done.returncode, 1)
+            self.assertEqual(done.stderr, "")
+            self.assertFalse((root / "result.json").exists(), "result.json was written")
+
+            done = self.run_test_command(
+                root, strategy, "--prices", "nothing-here", "--out", "result.json"
+            )
+            self.assertEqual(done.stdout, "nothing-here: no prices\n")
+            self.assertEqual(done.returncode, 1)
+            self.assertEqual(done.stderr, "")
+            self.assertFalse((root / "result.json").exists(), "result.json was written")

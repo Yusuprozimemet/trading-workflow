@@ -335,6 +335,20 @@ python -m app check invented-1
   catchable: track-reviewer · `test_round_trip` compared two lists of 2,869 dates, which unittest
   shortens to "[N chars]", so break.py refused its report; it now compares the share, the count
   and the first and last days first (Track B).
+- **Defect** D01.29 — found: track-reviewer · at: Track B diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · no Track B test called `load` on a folder `check` refuses, so its
+  `ValueError` could go unseen until Track C; `test_no_prices` now asks for it, and a break
+  covers it (Track B).
+- **Defect** D01.30 — found: track-reviewer · at: Track B diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · `test_bytes_and_line_ends` gave its bytes and its `\r\n` re-read the
+  same report, "False is not true", so a replay could not tell which half failed; the bytes are
+  compared with `assertEqual` now (Track B).
+- **Defect** D01.31 — found: track-reviewer · at: Track B diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track B's brief gave `check` an "is not a directory" clause no test
+  could see, since a folder not there holds no `.csv`; it is gone (Track B).
+- **Defect** D01.32 — found: track-reviewer · at: Track B diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track B's PR draft called a folder holding only `invented.txt`
+  "beyond the spec", which C01.5 and the spec's shape name; the line is gone (Track B).
 - **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
   Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
   recheck).

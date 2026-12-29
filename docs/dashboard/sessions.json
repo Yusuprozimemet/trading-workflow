@@ -1,5 +1,9 @@
 [
 {"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T18:02:39+01:00","to":"2026-12-29T18:09:00+01:00","replies":10,"ran":{"other":24},"runs":[]},
 {"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T18:14:36+01:00","to":"2026-12-29T18:48:57+01:00","replies":36,"ran":{"other":40},"runs":[]},
-{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T18:51:18+01:00","to":"2026-12-29T18:54:38+01:00","replies":8,"ran":{"other":40},"runs":[]}
+{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T18:51:18+01:00","to":"2026-12-29T18:54:38+01:00","replies":8,"ran":{"other":40},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"main","from":"2026-12-29T21:29:40+01:00","to":"2026-12-29T21:40:07+01:00","replies":24,"ran":{"other":114,"tests":3},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"plan-auditor","from":"2026-12-29T21:30:05+01:00","to":"2026-12-29T21:34:57+01:00","replies":27,"ran":{"other":140,"tests":1},"runs":[]},
+{"date":"2026-12-29","day":null,"agent":"spec-auditor","from":"2026-12-29T21:30:05+01:00","to":"2026-12-29T21:37:10+01:00","replies":34,"ran":{"other":109,"tests":39},"runs":[]},
+{"date":"2026-12-29","day":1,"agent":"spec-auditor","from":"2026-12-29T21:40:03+01:00","to":"2026-12-29T21:40:35+01:00","replies":5,"ran":{"other":14},"runs":[]}
 ]

@@ -68,15 +68,15 @@ the first problem as its message.
 | Fault | The problem's line |
 |---|---|
 | a share lacks a day another share has | `S07: 2020-03-11 is missing` |
-| more than 4 days on the calendar between two days of the set | `2020-03-11 to 2020-03-17: no prices for 6 days` |
+| more than 4 days on the calendar between two days in a row of the set (a day of the set is one some share has) | `2020-03-11 to 2020-03-17: no prices for 6 days` |
 | a close under 60% or over 160% of the day before | `S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?` |
 | a fall of more than 15% in one day, in a listed month of a listed share | `T: 2022-04-11 falls 21%: a spin-off that was not corrected?` |
 | a day twice | `S05: 2018-01-09 is there twice` |
 | a day before the one above it | `S05: 2018-01-08 comes after 2018-01-09` |
 | a close that is no finite number above zero (`nan` and `inf` included) | `S05: 2018-01-09 has the close "0.00"` |
 | a Saturday or a Sunday | `S05: 2018-01-06 is a Saturday` |
-| a line that is not a date, a comma and a close, or a first line other than `day,close` | `S05: line 528 reads "2018-01-09"` |
-| a folder that is not there, or holds no `.csv` | `<folder>: no prices` |
+| a line that is not a date, one comma and a text after it (a text that is no number is the row above), or a first line other than `day,close` | `S05: line 528 reads "2018-01-09"` |
+| a folder that is not there, or holds no `.csv`, or whose `.csv` files hold no day at all | `<folder>: no prices` |
 
 The listed spin-offs are `plan.md`'s two: `T` in `2022-04` and `FDX` in `2026-06`.
 
@@ -85,7 +85,8 @@ nearest whole number. A day that is a split is not also a spin-off: it gives the
 A line with a fault of its own (the rows from "a day twice" to "a line that is not…") is reported
 once: its day is not also reported missing, a weekend day is missing from no share, and its close
 takes no part in the checks of splits and spin-offs. A line is counted from the first line of the
-file, the header, as line 1. A file with a line that cannot be read gives that one problem, its
+file, the header, as line 1, and a line ends at `\n`: a `\r` just before it is not part of the
+line, in `check` as in `load`. A file with a line that cannot be read gives that one problem, its
 first such line, and nothing else: its share takes no part in the other checks, and no other
 share is reported for days that share lacks. A file holding only its header lacks every day the
 other shares have, and is reported so. The problems come share
@@ -120,8 +121,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C01.4 **new** — `save` then `load` gives the same days, shares and closes. `S01.csv` of seed
       1, `random`, starts with the bytes `day,close\n2016-01-04,98.97\n`, ends with
       `2026-12-31,56.30\n`, and holds no `\r`. `load` reads a file whose lines end in `\r\n` as the
-      same prices. The `\r` half bites on Windows only, where text mode would add it; CI runs Linux
-      (see Notes). Red today: there is no `save`.
+      same prices, and still does after Track C. The no-`\r` half bites on Windows only, where text
+      mode would add it; CI runs Linux (see Notes). Red today: there is no `save`.
       Test: `SaveLoadTest.test_round_trip` and `SaveLoadTest.test_bytes_and_line_ends`
       Plan: P46 "Prices are saved once"
 - [ ] C01.5 **new** — `python -m app invent --seed 1 --kind random --out <folder>` writes the twenty
@@ -157,11 +158,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P45 "these two dates are checked by a program"; P16 "a spin-off"
 - [ ] C01.9 **new** — Each of these, done to `S05.csv` of the flat set, gives its line from the
       table above and nothing else: a second line for 2018-01-09, right after the first; the lines
-      of 2018-01-08 and 2018-01-09 swapped; the close of 2018-01-09 written `0.00`, `abc` or `nan`
-      (`S05: 2018-01-09 has the close "abc"`, and so for `nan`); a line `2018-01-06,100.00` put
+      of 2018-01-08 and 2018-01-09 swapped; the close of 2018-01-09 written `0.00`, `abc`, `nan` or `inf`
+      (`S05: 2018-01-09 has the close "abc"`, and so for `nan` and `inf`); a line `2018-01-06,100.00` put
       between those of 2018-01-05 and 2018-01-08; the header written `date,close`
       (`S05: line 1 reads "date,close"`); the line of 2018-01-09 written `2018-01-09`, with no
-      comma (`S05: line 528 reads "2018-01-09"`). Red today: `check` reports no problem.
+      comma (`S05: line 528 reads "2018-01-09"`). With `S05.csv`
+      holding only `day,close\n`, `check` gives 2,869 lines, the first `S05: 2016-01-04 is missing`;
+      with all five files so, `<folder>: no prices`. Red today: `check` reports no problem.
       Test: `CheckTest.test_a_day_twice`, `CheckTest.test_days_out_of_order`,
       `CheckTest.test_close_not_a_price`, `CheckTest.test_weekend_day` and
       `CheckTest.test_line_not_read`
@@ -205,8 +208,8 @@ python -m app check invented-1
 - **Assumed** — `random.Random(seed).getrandbits(n)` gives the same bits on Python 3.12 and 3.13,
   on Windows and on Linux, and `+`, `×`, `sqrt` and numpy's `sum`, `cumprod` and `round` give the
   same last digit there, where `gauss`, `exp` and `log` may not: `python -c "import random,
-  hashlib; print(hashlib.sha256(random.Random(1).getrandbits(32*2869*41*4).to_bytes(32*2869*41,
-  'little')).hexdigest()[:16])"` → `16d3e4b439e2382a` on Python 3.13.5, numpy 2.5.5, Linux, where
+  hashlib; print(hashlib.sha256(random.Random(1).getrandbits(32*2869*41*4).to_bytes(16*2869*41,
+  'little')).hexdigest()[:16])"` → `7e8ff16948cd06fe` on Python 3.13.5, numpy 2.5.5, Linux, where
   every number of C01.2 and C01.3 matched `prices()` (the spec-auditor and this spec change). not run: Python 3.12 (CI runs
   it on Linux, at Track A's pull request) and Windows (the maintainer, before Track A merges:
   `python -m unittest discover -s tests -p test_prices.py`, and again before Track B merges for
@@ -218,8 +221,9 @@ python -m app check invented-1
   nothing in the repository enforces it (`.claude/settings.json` holds hooks only, and no guard
   names that folder), so a deny rule in the maintainer's own settings is theirs to add before
   Day 3 writes the download. Also `plan.md`'s two items before Phase 0, owned by no Day: the hour
-  on whether a ready-made tester (Backtrader, Lean, vectorbt) does the tester's job, and the one
-  look at the Alpaca account's terms (`plan.md`, near the end; `specs/map.md`). Say in Day 1's
+  on whether a ready-made tester (Backtrader, Lean, vectorbt) does the tester's job (`plan.md`,
+  "Worth an hour before Phase 0"), and the one look at what the Alpaca account says of its terms
+  (`plan.md` gives it no date; `specs/map.md` puts it before Phase 0). Say in Day 1's
   close whether each was done or dropped.
 - **Hand-off** H01.2 → Day 3's spec-auditor: `plan.md` says the newer prices run to 31 December
   2026, "so the download comes after that day", but nothing in Day 3's spec stops a download with
@@ -265,3 +269,23 @@ python -m app check invented-1
 - **Defect** D01.11 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
   `plan.md`'s two items before Phase 0 (a ready-made tester, the Alpaca terms) were in no
   hand-off; H01.1 names them now (this spec change).
+- **Defect** D01.12 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  the new header row made a `\r\n` file's first line `day,close\r` a fault, which would have
+  turned C01.4's `\r\n` half red at Track C; a `\r` before `\n` is now not part of the line
+  (this spec change).
+- **Defect** D01.13 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  "between two days of the set" did not say whether a day of the set is one some share has or
+  one every share has, and C01.11's 6 days hold only for the first; the table says so now (this
+  spec change).
+- **Defect** D01.14 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  a close `abc` matched both the bad-close row and the new unreadable-line row; the second now
+  leaves a text after one comma to the first (this spec change).
+- **Defect** D01.15 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  D01.8 said a header-only file and `inf` had a result, but no case tested them, and a folder of
+  header-only files would have printed "no gaps: 5 shares, 0 days"; C01.9 has both cases now,
+  and such a folder is `<folder>: no prices` (this spec change).
+- **Defect** D01.16 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  this spec change's first draft placed the Alpaca look "near the end" of `plan.md`, which gives
+  it no date, called C01.4's `\r\n`-reading half Windows-only, and hashed 32×2869×41 bytes of
+  bits that are half that long, so the hash took in zero padding; each is corrected (this spec
+  change).

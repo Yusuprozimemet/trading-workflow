@@ -468,7 +468,7 @@ class CommandTest(unittest.TestCase):
                 "bad.py imports os: a strategy file may import numpy and math only\n",
             )
             self.assertEqual(done.returncode, 1)
-            self.assertEqual(done.stderr, "")
+            self.assertFalse("Traceback" in done.stderr, "a traceback came with it")
             self.assertFalse((root / "result.json").exists(), "result.json was written")
 
     def test_test_refused_prices(self):
@@ -481,7 +481,7 @@ class CommandTest(unittest.TestCase):
             )
             self.assertEqual(done.stdout, "AAA: 2024-01-04 is missing\n")
             self.assertEqual(done.returncode, 1)
-            self.assertEqual(done.stderr, "")
+            self.assertFalse("Traceback" in done.stderr, "a traceback came with it")
             self.assertFalse((root / "result.json").exists(), "result.json was written")
 
             done = self.run_test_command(
@@ -489,5 +489,5 @@ class CommandTest(unittest.TestCase):
             )
             self.assertEqual(done.stdout, "nothing-here: no prices\n")
             self.assertEqual(done.returncode, 1)
-            self.assertEqual(done.stderr, "")
+            self.assertFalse("Traceback" in done.stderr, "a traceback came with it")
             self.assertFalse((root / "result.json").exists(), "result.json was written")

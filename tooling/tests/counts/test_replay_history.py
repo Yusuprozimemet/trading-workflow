@@ -261,7 +261,7 @@ class Classify(unittest.TestCase):
         self.assertEqual((row["state"], row["reused_from"], row["pr"]), ("code broken", "abc", 9))
         other = self.commit({"tests/x.py": "x = 1\n"})
         self.assertNotIn(rh.key(other, BREAK, [], False), known)
-        # the app's code, its strategies, its planted ideas and its idea cards: a change to one is a change to what the checks run on
+        # the app's code, its strategies, its planted ideas, its idea cards and the pass mark's trials: a change to one is a change to what the checks run on
         for path in ("app/x.py", "strategies/x.py", "planted/x.py", "ideas/x.json", "checks/x.py"):
             before = rh.key(rh.git("rev-parse", "HEAD").strip(), BREAK, [], False)
             self.assertFalse(rh.key(self.commit({path: "x"}), BREAK, [], False) == before, path)
@@ -419,9 +419,10 @@ class Order(unittest.TestCase):
         self.assertEqual((first["n"], first["platform"], first["criterion"], first["check"]), (1, "linux", "C05.2", "a"))
         self.assertEqual(json.loads(texts[0])["rows"][-1]["criterion"], "C05.10")
 
-    def test_every_folder_the_specs_put_the_app_in_is_part_of_a_checks_key(self):
+    def test_every_folder_the_tests_read_is_part_of_a_checks_key(self):
         # In woordjes fonts/ came with Day 11 and READS did not name it: a changed font measured nothing again (H11.4).
-        # One file of each folder the specs of Days 1 to 8 name: a Day that adds a folder adds it here and to READS.
+        # One file of each of the app's four folders in the specs of Days 1 to 8, and of checks/, which is not the app
+        # but which the tests read: a Day that adds a folder adds it here and to READS.
         named = ["app/tester.py", "strategies/bbrsi.py", "planted/tomorrow.py", "ideas/bbrsi.json", "checks/pass_mark.py"]
         for path in named:
             with self.subTest(path=path):

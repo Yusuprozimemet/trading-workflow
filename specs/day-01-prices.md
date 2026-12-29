@@ -23,7 +23,13 @@ files, and refuses a set with a missing day, a split or a spin-off that was not 
 |---|---|---|
 | A | | invented prices: C01.1–C01.3 |
 | B | | saving, reading and the two commands: C01.4, C01.5 |
-| C | | the checks: C01.6–C01.10 |
+| C | | the checks: C01.6–C01.11 |
+
+Track B leaves the checks to Track C, but not their place: its `check(folder)` gives `[]` for a
+folder with `.csv` files, and its `load(folder)` calls `check` first, raises a `ValueError` whose
+message is the first problem when there is one, and otherwise gives each share's own days and
+closes, so a set whose shares have different days loads. Track C's tests are then red on the
+problem lines they expect, not on a missing name.
 
 ## The shape, decided here
 
@@ -34,7 +40,8 @@ file for each share, `<SHARE>.csv`: a first line `day,close`, then one line a da
 end, on Windows too. `save` of an invented set also writes `invented.txt`, one line, `seed 1, random`:
 the mark of a set that is not real. `check` and `load` read the `.csv` files only.
 
-`invent(seed, kind)` gives the days, the shares `S01` to `S20` and the closes. The days are every
+`invent(seed, kind)` gives the days, the shares `S01` to `S20`, the closes and, for each share,
+the days of its falls (step 4 below; none for `random`): C01.3 counts them. The days are every
 weekday from 2016-01-04 to 2026-12-31: 2,869 days, of which 2,304 up to 2024-10-31 and 565 after.
 `kind` is `random` or `dip`.
 
@@ -66,14 +73,22 @@ the first problem as its message.
 | a fall of more than 15% in one day, in a listed month of a listed share | `T: 2022-04-11 falls 21%: a spin-off that was not corrected?` |
 | a day twice | `S05: 2018-01-09 is there twice` |
 | a day before the one above it | `S05: 2018-01-08 comes after 2018-01-09` |
-| a close that is no number above zero | `S05: 2018-01-09 has the close "0.00"` |
+| a close that is no finite number above zero (`nan` and `inf` included) | `S05: 2018-01-09 has the close "0.00"` |
 | a Saturday or a Sunday | `S05: 2018-01-06 is a Saturday` |
+| a line that is not a date, a comma and a close, or a first line other than `day,close` | `S05: line 528 reads "2018-01-09"` |
+| a folder that is not there, or holds no `.csv` | `<folder>: no prices` |
 
 The listed spin-offs are `plan.md`'s two: `T` in `2022-04` and `FDX` in `2026-06`.
 
-A percentage is rounded to the nearest whole number. A line with a fault of its own (the last four
-rows) is reported once: its day is not also reported missing, a weekend day is missing from no
-share, and its close takes no part in the checks of splits and spin-offs. The problems come share
+The limits are compared on the ratio as it is; only the printed percentage is rounded, to the
+nearest whole number. A day that is a split is not also a spin-off: it gives the split line only.
+A line with a fault of its own (the rows from "a day twice" to "a line that is not…") is reported
+once: its day is not also reported missing, a weekend day is missing from no share, and its close
+takes no part in the checks of splits and spin-offs. A line is counted from the first line of the
+file, the header, as line 1. A file with a line that cannot be read gives that one problem, its
+first such line, and nothing else: its share takes no part in the other checks, and no other
+share is reported for days that share lacks. A file holding only its header lacks every day the
+other shares have, and is reported so. The problems come share
 by share in the order of the names, each share's by day, and the lines about days with no prices
 last.
 
@@ -92,58 +107,78 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       in `checks/pass_mark_dip.py`, every one of them; a second call with the same seed gives the
       same again; seed 2 gives others than seed 1. For seed 1, `random`: `S01` closes at 98.97 on
       the first day and 56.30 on the last, `S20` at 102.12 and 387.54; the lowest close of the set
-      is 38.20 and the highest 504.31. Red today: there is no `invent`.
+      is 38.20 and the highest 504.31. Red today: there is no `app/prices.py`.
       Test: `InventTest.test_same_as_the_reference` and `InventTest.test_seed_1_closes`
       Plan: P14 "Invented prices"
-- [ ] C01.3 **new** — For seed 1, `dip`: the set has 935 falls, 52 of them `S01`'s; on the day of
-      `S01`'s first fall its return is 0.10 lower than in the `random` set of the same seed, within
+- [ ] C01.3 **new** — For seed 1, `dip`: the falls `invent` gives number 935, 52 of them `S01`'s, the
+      first on 2016-01-25; on the day of `S01`'s first fall its return is 0.10 lower than in the `random` set of the same seed, within
       0.0001; `S01` closes at 98.97 on the first day and 14.87 on the last, `S20` at 133.64 on the
-      last. Seeds 2 to 5 have 958, 964, 953 and 949 falls. Red today: `invent` knows no `dip`.
+      last. Seeds 2 to 5 have 958, 964, 953 and 949 falls; `random` has none. Red today: there is no
+      `app/prices.py`.
       Test: `InventTest.test_dip_falls`
       Plan: P14 "Invented prices"
 - [ ] C01.4 **new** — `save` then `load` gives the same days, shares and closes. `S01.csv` of seed
       1, `random`, starts with the bytes `day,close\n2016-01-04,98.97\n`, ends with
       `2026-12-31,56.30\n`, and holds no `\r`. `load` reads a file whose lines end in `\r\n` as the
-      same prices. Red today: there is no `save`.
+      same prices. The `\r` half bites on Windows only, where text mode would add it; CI runs Linux
+      (see Notes). Red today: there is no `save`.
       Test: `SaveLoadTest.test_round_trip` and `SaveLoadTest.test_bytes_and_line_ends`
       Plan: P46 "Prices are saved once"
 - [ ] C01.5 **new** — `python -m app invent --seed 1 --kind random --out <folder>` writes the twenty
-      files and `invented.txt` (`seed 1, random`), and prints `invented: 20 shares, 2869 days`; `python -m app check <folder>` prints
+      files and `invented.txt` (`seed 1, random`), and prints `invented: 20 shares, 2869 days`;
+      `--kind dip` prints the same and writes `seed 1, dip`. `python -m app check <folder>` prints
       `no gaps: 20 shares, 2869 days` and exits 0. A folder that is not there, or holds no `.csv`,
-      prints `<folder>: no prices` and exits 1. Red today: there is no `app/__main__.py`.
+      prints `<folder>: no prices` and exits 1, and `check` on it gives that line as its one
+      problem. Red today: there is no `app/__main__.py`.
       Test: `CommandTest.test_invent_then_check` and `CommandTest.test_no_prices`
       Plan: P14 "Invented prices"
 - [ ] C01.6 **new** — With the line of 2020-03-11 taken out of `S07.csv` of the flat set, `check`
       gives exactly `S07: 2020-03-11 is missing`. With the lines of 2020-03-12, 13 and 16 taken out
       of all five files, it gives exactly `2020-03-11 to 2020-03-17: no prices for 6 days`. With
       2020-03-13, a Friday, taken out of all five (Thursday to Monday, 4 days), it gives nothing.
-      The command prints each problem on a line and exits 1. Red today: `check` reports no problem.
-      Test: `CheckTest.test_missing_day` and `CheckTest.test_days_with_no_prices`
+      `python -m app check` on the first case prints `S07: 2020-03-11 is missing` as its one line
+      and exits 1. Red today: `check` reports no problem.
+      Test: `CheckTest.test_missing_day`, `CheckTest.test_days_with_no_prices` and
+      `CommandTest.test_check_prints_problems`
       Plan: P16 "a missing day"
 - [ ] C01.7 **new** — With every close of `S03` from 2019-06-10 on set to 50.00, `check` gives
       exactly `S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?`;
-      set to 200.00, `… closes at 200% of the day before: …`; set to 61.00, or to 159.00, it gives
-      nothing. Red today: `check` reports no problem.
+      set to 200.00, `… closes at 200% of the day before: …`; set to 59.60, `… closes at 60% of
+      the day before: …`; set to 61.00, or to 159.00, it gives nothing. Red today: `check` reports no problem.
       Test: `CheckTest.test_split`
       Plan: P16 "a share split"
 - [ ] C01.8 **new** — With every close of `T` from 2022-04-11 on set to 79.00, `check` gives
       exactly `T: 2022-04-11 falls 21%: a spin-off that was not corrected?`; with `FDX` set so from
-      2026-06-01, the same line for `FDX` and that day. It gives nothing for `T` set to 86.00 from
+      2026-06-01, the same line for `FDX` and that day; with `T` set to 84.60, `T: 2022-04-11 falls
+      15%: …`; with `T` set to 50.00, the split line of C01.7 for `T` and that day only. It gives nothing for `T` set to 86.00 from
       2022-04-11, for `T` set to 79.00 from 2022-05-02, and for `S03` set to 79.00 from 2022-04-11.
       Red today: `check` reports no problem.
       Test: `CheckTest.test_spin_off`
       Plan: P45 "these two dates are checked by a program"; P16 "a spin-off"
 - [ ] C01.9 **new** — Each of these, done to `S05.csv` of the flat set, gives its line from the
-      table above and nothing else: a second line for 2018-01-09; the lines of 2018-01-08 and
-      2018-01-09 swapped; the close of 2018-01-09 written `0.00`; written `abc`; a line for
-      2018-01-06. Red today: `check` reports no problem.
+      table above and nothing else: a second line for 2018-01-09, right after the first; the lines
+      of 2018-01-08 and 2018-01-09 swapped; the close of 2018-01-09 written `0.00`, `abc` or `nan`
+      (`S05: 2018-01-09 has the close "abc"`, and so for `nan`); a line `2018-01-06,100.00` put
+      between those of 2018-01-05 and 2018-01-08; the header written `date,close`
+      (`S05: line 1 reads "date,close"`); the line of 2018-01-09 written `2018-01-09`, with no
+      comma (`S05: line 528 reads "2018-01-09"`). Red today: `check` reports no problem.
       Test: `CheckTest.test_a_day_twice`, `CheckTest.test_days_out_of_order`,
-      `CheckTest.test_close_not_a_price` and `CheckTest.test_weekend_day`
+      `CheckTest.test_close_not_a_price`, `CheckTest.test_weekend_day` and
+      `CheckTest.test_line_not_read`
       Plan: none — faults of a file that `plan.md` does not name; the tester must not run on them
-- [ ] C01.10 **new** — `load` on the folder of C01.6's first case raises an error whose message is
-      `S07: 2020-03-11 is missing`, and on a clean folder raises none. Red today: `load` reads any
-      folder.
+- [ ] C01.10 **new** — `load` on the folder of C01.6's first case raises a `ValueError` whose
+      message is exactly `S07: 2020-03-11 is missing`, and on a clean folder raises none. Red
+      today: Track B's `check` reports no problem, so `load` reads the faulty folder.
       Test: `SaveLoadTest.test_load_refuses_a_faulty_set`
+      Plan: P16 "are each caught"
+- [ ] C01.11 **new** — On the flat set with three faults at once (`S07`'s line of 2020-03-11 taken
+      out, every close of `S03` from 2019-06-10 on set to 50.00, and the lines of 2020-03-12, 13
+      and 16 taken out of all five files), `check` gives exactly these three lines in this order:
+      `S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?`,
+      `S07: 2020-03-11 is missing`, `2020-03-11 to 2020-03-17: no prices for 6 days`; and `load`
+      raises a `ValueError` whose message is the first of them. Red today: Track B's `check`
+      reports no problem.
+      Test: `CheckTest.test_order_of_problems`
       Plan: P16 "are each caught"
 
 ## Verify
@@ -163,9 +198,70 @@ python -m app check invented-1
 - **Known limit:** a 3-for-2 split (67%) and a spin-off of under 15% pass the checks. A real share
   can fall more than 15% in a day for other reasons; that is why the spin-off check looks only at
   the listed months.
-- **Assumed** — FedEx's spin-off is in June 2026 and AT&T's on 2022-04-11: read from `plan.md`, not
-  checked against any price. not run: the maintainer, at the download (Day 3).
+- **Assumed** — FedEx's spin-off is in June 2026 and AT&T's in April 2022: the months read from
+  `plan.md`; the day 2022-04-11 in C01.8, the first trading day after the split-off of 8 April
+  2022, is from memory and only an example, since the check works by the month. Not checked
+  against any price. not run: the maintainer, at the download (Day 3).
+- **Assumed** — `random.Random(seed).getrandbits(n)` gives the same bits on Python 3.12 and 3.13,
+  on Windows and on Linux, and `+`, `×`, `sqrt` and numpy's `sum`, `cumprod` and `round` give the
+  same last digit there, where `gauss`, `exp` and `log` may not: `python -c "import random,
+  hashlib; print(hashlib.sha256(random.Random(1).getrandbits(32*2869*41*4).to_bytes(32*2869*41,
+  'little')).hexdigest()[:16])"` → `16d3e4b439e2382a` on Python 3.13.5, numpy 2.5.5, Linux, where
+  every number of C01.2 and C01.3 matched `prices()` (the spec-auditor and this spec change). not run: Python 3.12 (CI runs
+  it on Linux, at Track A's pull request) and Windows (the maintainer, before Track A merges:
+  `python -m unittest discover -s tests -p test_prices.py`, and again before Track B merges for
+  C01.4's `\r` half, which bites on Windows only).
 - `checks/` is not the app: nothing under `app/` imports it. Only `tests/` reads it, for C01.2.
 - Tests write price sets into a temporary folder, never into the repository.
 - **Hand-off** H01.1 → the maintainer: before Day 1, the kit's set-up, and a folder for real prices
-  and the key outside the repository that the driver's sessions cannot read (`plan.md`, rule 5).
+  and the key outside the repository that the driver's sessions cannot read (`plan.md`, rule 5):
+  nothing in the repository enforces it (`.claude/settings.json` holds hooks only, and no guard
+  names that folder), so a deny rule in the maintainer's own settings is theirs to add before
+  Day 3 writes the download. Also `plan.md`'s two items before Phase 0, owned by no Day: the hour
+  on whether a ready-made tester (Backtrader, Lean, vectorbt) does the tester's job, and the one
+  look at the Alpaca account's terms (`plan.md`, near the end; `specs/map.md`). Say in Day 1's
+  close whether each was done or dropped.
+- **Hand-off** H01.2 → Day 3's spec-auditor: `plan.md` says the newer prices run to 31 December
+  2026, "so the download comes after that day", but nothing in Day 3's spec stops a download with
+  `--end 2026-12-31` before that day has passed, and Day 1's check only sees gaps between days a
+  set has, not a set that ends early. Day 3's spec change decides which refuses it (the plan-auditor,
+  29 Dec 2026).
+- **Defect** D01.1 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  C01.3's Red today said "`invent` knows no `dip`", but Track A writes it with C01.1 and C01.2,
+  when there is no `app/prices.py`; C01.2's "there is no `invent`" had the same fault. Both now
+  say there is no `app/prices.py` (this spec change).
+- **Defect** D01.2 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  C01.3 counted falls that neither `invent` nor `prices()` gave, so its test would have had to
+  re-derive step 4; `invent` now gives each share's fall days (this spec change).
+- **Defect** D01.3 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  the Red today of C01.6 to C01.10 held only if Track B left a `check` that gives `[]` and a
+  `load` that calls it, which the spec did not say; it does now, and C01.10 names the
+  `ValueError` and the exact message (this spec change).
+- **Defect** D01.4 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  C01.6 claimed the command prints each problem and exits 1, but named only tests of the
+  function; `CommandTest.test_check_prints_problems` is now in its Test line (this spec change).
+- **Defect** D01.5 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  the order of the problems and `load`'s "first problem" were rules no case tested, each case
+  giving one line; C01.11 gives three at once (this spec change).
+- **Defect** D01.6 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  the spec did not say whether the limits are compared before or after the percentage is
+  rounded, nor whether a 50% close in a spin-off month gives one line or two; it says both now,
+  with the cases 59.60, 84.60 and `T` at 50.00 (this spec change).
+- **Defect** D01.7 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  C01.9 did not say where the second 2018-01-09 line and the Saturday's line go, and appended at
+  the end either would also be out of order; it says where now, and writes out the `abc` line
+  (this spec change).
+- **Defect** D01.8 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  inputs in scope had no result: a line that cannot be read, another header, a file with only its
+  header, `nan` and `inf`, `check` on a folder with no prices, and `invent --kind dip`; each has
+  one now (the table, its rules, C01.5 and C01.9; this spec change).
+- **Defect** D01.9 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  "the same on every computer" rested on assumptions about Python and numpy the Notes did not
+  list, and C01.4's `\r` half bites on Windows only while CI runs Linux; an Assumed line names
+  both and who runs them (this spec change).
+- **Defect** D01.10 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  the Assumed line said AT&T's day 2022-04-11 was read from `plan.md`, which names only April
+  2022 (this spec change).
+- **Defect** D01.11 — found: auditor · at: audit · cause: spec · made: Day 01 · catchable: auditor ·
+  `plan.md`'s two items before Phase 0 (a ready-made tester, the Alpaca terms) were in no
+  hand-off; H01.1 names them now (this spec change).

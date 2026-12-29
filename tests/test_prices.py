@@ -145,6 +145,19 @@ class SaveLoadTest(unittest.TestCase):
             self.assertTrue(after[share][0] == before[share][0])
             self.assertTrue(np.array_equal(after[share][1], before[share][1]))
 
+    def test_load_refuses_a_faulty_set(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S07", without("2020-03-11"))
+            with self.assertRaises(ValueError) as refused:
+                app_prices.load(tmp)
+            self.assertEqual(str(refused.exception), "S07: 2020-03-11 is missing")
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            app_prices.load(tmp)
+
 
 def run_app(cwd, *args):
     env = dict(os.environ, PYTHONPATH=str(ROOT))
@@ -210,6 +223,278 @@ class CommandTest(unittest.TestCase):
                 str(refused.exception) == f"{empty}: no prices",
                 "load's message is not check's first problem",
             )
+
+    def test_check_prints_problems(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(pathlib.Path(tmp, "flat"))
+            edit(pathlib.Path(tmp, "flat"), "S07", without("2020-03-11"))
+            run = run_app(tmp, "check", "flat")
+            self.assertEqual(run.stdout, "S07: 2020-03-11 is missing\n")
+            self.assertEqual(run.returncode, 1)
+
+
+FLAT = ("FDX", "S03", "S05", "S07", "T")
+
+
+def flat_set(folder):
+    """Writes the flat set into folder, and gives its days, oldest first."""
+    from app import prices as app_prices
+
+    days = app_prices.weekdays(datetime.date(2016, 1, 4), datetime.date(2026, 12, 31))
+    folder = pathlib.Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    body = "".join(f"{day.isoformat()},100.00\n" for day in days)
+    for share in FLAT:
+        folder.joinpath(f"{share}.csv").write_bytes(f"day,close\n{body}".encode())
+    return days
+
+
+def edit(folder, share, change):
+    """Passes a share's lines, header included, to change, and writes back what it gives."""
+    path = pathlib.Path(folder, f"{share}.csv")
+    lines = change(path.read_text(encoding="utf-8").splitlines())
+    path.write_bytes("".join(f"{line}\n" for line in lines).encode())
+
+
+def without(*days):
+    """A change that takes out the lines of these days."""
+    cut = tuple(f"{day}," for day in days)
+    return lambda lines: [line for line in lines if not line.startswith(cut)]
+
+
+def replace(day, texts):
+    """A change that puts these lines in place of the line of one day."""
+
+    def change(lines):
+        out = []
+        for line in lines:
+            out.extend(texts if line.startswith(f"{day},") else [line])
+        return out
+
+    return change
+
+
+def swap_with_next(day):
+    """A change that swaps the line of a day with the line after it."""
+
+    def change(lines):
+        at = next(i for i, line in enumerate(lines) if line.startswith(f"{day},"))
+        lines[at], lines[at + 1] = lines[at + 1], lines[at]
+        return lines
+
+    return change
+
+
+def set_from(folder, share, day, close):
+    """Sets every close of a share from day on to close, a text such as "50.00"."""
+
+    def change(lines):
+        out = [lines[0]]
+        for line in lines[1:]:
+            date = line.split(",")[0]
+            out.append(f"{date},{close}" if date >= day else line)
+        return out
+
+    edit(folder, share, change)
+
+
+class CheckTest(unittest.TestCase):
+    def same(self, got, expected):
+        # not assertEqual: unittest cuts a long line of its message to "[N chars]"
+        self.assertTrue(got == expected, f"{got} != {expected}")
+
+    def test_missing_day(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S07", without("2020-03-11"))
+            self.same(app_prices.check(tmp), ["S07: 2020-03-11 is missing"])
+
+    def test_days_with_no_prices(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            for share in FLAT:
+                edit(tmp, share, without("2020-03-12", "2020-03-13", "2020-03-16"))
+            self.same(
+                app_prices.check(tmp),
+                ["2020-03-11 to 2020-03-17: no prices for 6 days"],
+            )
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            for share in FLAT:
+                edit(tmp, share, without("2020-03-13"))
+            self.same(app_prices.check(tmp), [])
+
+    def test_split(self):
+        from app import prices as app_prices
+
+        for close, pct in (("50.00", 50), ("200.00", 200), ("59.60", 60)):
+            with self.subTest(close=close), tempfile.TemporaryDirectory() as tmp:
+                flat_set(tmp)
+                set_from(tmp, "S03", "2019-06-10", close)
+                self.same(
+                    app_prices.check(tmp),
+                    [
+                        (
+                            f"S03: 2019-06-10 closes at {pct}% of the day before: "
+                            "a split that was not corrected?"
+                        )
+                    ],
+                )
+        for close in ("61.00", "159.00"):
+            with self.subTest(close=close), tempfile.TemporaryDirectory() as tmp:
+                flat_set(tmp)
+                set_from(tmp, "S03", "2019-06-10", close)
+                self.same(app_prices.check(tmp), [])
+
+    def test_spin_off(self):
+        from app import prices as app_prices
+
+        spin = "{}: {} falls {}%: a spin-off that was not corrected?"
+        split = "T: 2022-04-11 closes at 50% of the day before: a split that was not corrected?"
+        cases = (
+            ("T", "2022-04-11", "79.00", [spin.format("T", "2022-04-11", 21)]),
+            ("FDX", "2026-06-01", "79.00", [spin.format("FDX", "2026-06-01", 21)]),
+            ("T", "2022-04-11", "84.60", [spin.format("T", "2022-04-11", 15)]),
+            ("T", "2022-04-11", "50.00", [split]),
+            ("T", "2022-04-11", "86.00", []),
+            ("T", "2022-05-02", "79.00", []),
+            ("S03", "2022-04-11", "79.00", []),
+        )
+        for share, day, close, expected in cases:
+            with (
+                self.subTest(share=share, day=day, close=close),
+                tempfile.TemporaryDirectory() as tmp,
+            ):
+                flat_set(tmp)
+                set_from(tmp, share, day, close)
+                self.same(app_prices.check(tmp), expected)
+
+    def test_a_day_twice(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            twice = ["2018-01-09,100.00", "2018-01-09,100.00"]
+            edit(tmp, "S05", replace("2018-01-09", twice))
+            self.same(app_prices.check(tmp), ["S05: 2018-01-09 is there twice"])
+
+    def test_days_out_of_order(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S05", swap_with_next("2018-01-08"))
+            self.same(app_prices.check(tmp), ["S05: 2018-01-08 comes after 2018-01-09"])
+
+    def test_close_not_a_price(self):
+        from app import prices as app_prices
+
+        for text in ("0.00", "abc", "nan", "inf"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                flat_set(tmp)
+                edit(tmp, "S05", replace("2018-01-09", [f"2018-01-09,{text}"]))
+                self.same(
+                    app_prices.check(tmp),
+                    [f'S05: 2018-01-09 has the close "{text}"'],
+                )
+
+    def test_weekend_day(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            saturday = ["2018-01-06,100.00", "2018-01-08,100.00"]
+            edit(tmp, "S05", replace("2018-01-08", saturday))
+            self.same(app_prices.check(tmp), ["S05: 2018-01-06 is a Saturday"])
+
+    def test_line_not_read(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S05", lambda lines: ["date,close", *lines[1:]])
+            self.same(app_prices.check(tmp), ['S05: line 1 reads "date,close"'])
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S05", replace("2018-01-09", ["2018-01-09"]))
+            self.same(app_prices.check(tmp), ['S05: line 528 reads "2018-01-09"'])
+
+    def test_header_only(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S05", lambda lines: lines[:1])
+            problems = app_prices.check(tmp)
+            self.assertEqual(len(problems), 2869)
+            self.assertEqual(problems[0], "S05: 2016-01-04 is missing")
+            self.assertTrue(
+                all(
+                    p.startswith("S05: ") and p.endswith(" is missing")
+                    for p in problems
+                ),
+                "a problem is not a missing day of S05",
+            )
+        with tempfile.TemporaryDirectory() as tmp:
+            for share in FLAT:
+                pathlib.Path(tmp, f"{share}.csv").write_bytes(b"day,close\n")
+            self.assertTrue(
+                app_prices.check(tmp) == [f"{tmp}: no prices"],
+                "not the one no-prices line",
+            )
+
+    def test_order_of_problems(self):
+        from app import prices as app_prices
+
+        expected = [
+            "S03: 2019-06-10 closes at 50% of the day before: a split that was not corrected?",
+            "S07: 2020-03-11 is missing",
+            "2020-03-11 to 2020-03-17: no prices for 6 days",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S07", without("2020-03-11"))
+            set_from(tmp, "S03", "2019-06-10", "50.00")
+            for share in FLAT:
+                edit(tmp, share, without("2020-03-12", "2020-03-13", "2020-03-16"))
+            self.same(app_prices.check(tmp), expected)
+            with self.assertRaises(ValueError) as refused:
+                app_prices.load(tmp)
+            self.assertTrue(
+                str(refused.exception) == expected[0],
+                "load's message is not check's first problem",
+            )
+        with tempfile.TemporaryDirectory() as tmp:
+            # a share's problems of different kinds still come by day
+            flat_set(tmp)
+            edit(tmp, "S05", replace("2018-01-09", ["2018-01-09,abc"]))
+            edit(tmp, "S05", without("2016-01-05"))
+            expected = [
+                "S05: 2016-01-05 is missing",
+                'S05: 2018-01-09 has the close "abc"',
+            ]
+            self.same(app_prices.check(tmp), expected)
+
+    def test_inputs_the_spec_leaves_open(self):
+        from app import prices as app_prices
+
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            pathlib.Path(tmp, "S05.csv").write_bytes(b"")
+            self.same(app_prices.check(tmp), ['S05: line 1 reads ""'])
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            edit(tmp, "S05", replace("2018-01-09", ["2018-01-09,"]))
+            self.same(app_prices.check(tmp), ['S05: 2018-01-09 has the close ""'])
+        with tempfile.TemporaryDirectory() as tmp:
+            flat_set(tmp)
+            path = pathlib.Path(tmp, "S05.csv")
+            path.write_bytes(path.read_bytes()[:-1])
+            self.same(app_prices.check(tmp), [])
 
 
 if __name__ == "__main__":

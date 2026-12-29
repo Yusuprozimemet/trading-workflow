@@ -1,7 +1,9 @@
 import datetime
+import itertools
 import math
 import pathlib
 import random
+import re
 from typing import NamedTuple
 
 import numpy as np
@@ -86,12 +88,102 @@ def _lines(path):
     return [line.removesuffix("\r") for line in lines]
 
 
+# the two spin-offs plan.md names: a big fall in these months is checked for
+SPIN_OFFS = {"T": (2022, 4), "FDX": (2026, 6)}
+WEEKEND = ("Saturday", "Sunday")
+DATE_TEXT = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _day(text):
+    """The day a text reads as, or None: YYYY-MM-DD and a real date, nothing else."""
+    if not DATE_TEXT.fullmatch(text):
+        return None
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _close(text):
+    """The close a text reads as, or None: a number above zero, and not nan nor inf."""
+    try:
+        close = float(text)
+    except ValueError:
+        return None
+    return close if math.isfinite(close) and close > 0 else None
+
+
+def _read_share(name, lines):
+    """One share's lines read as (its one unreadable line or None, its days, its own problems,
+    its good closes). Own problems are (day, message); good closes are (day, close), oldest first.
+    """
+    header = lines[0] if lines else ""
+    if header != "day,close":
+        return f'{name}: line 1 reads "{header}"', set(), [], []
+    present, own, closes = set(), [], []
+    latest = None
+    for number, line in enumerate(lines[1:], start=2):
+        parts = line.split(",")
+        day = _day(parts[0]) if len(parts) == 2 else None
+        if day is None:
+            return f'{name}: line {number} reads "{line}"', set(), [], []
+        text = parts[1]
+        # a weekend day is missing from no share, so it is not a day of the set
+        if day.weekday() >= 5:
+            own.append((day, f"{name}: {day} is a {WEEKEND[day.weekday() - 5]}"))
+            continue
+        if day in present:
+            own.append((day, f"{name}: {day} is there twice"))
+            continue
+        present.add(day)
+        if latest is not None and day < latest:
+            own.append((day, f"{name}: {day} comes after {latest}"))
+            continue
+        latest = day
+        close = _close(text)
+        if close is None:
+            own.append((day, f'{name}: {day} has the close "{text}"'))
+        else:
+            closes.append((day, close))
+    return None, present, own, closes
+
+
+def _jumps(name, closes):
+    """The split and spin-off problems of one share's good closes, each as (day, message)."""
+    found = []
+    # the limits are on the ratio as it is; only the printed number is rounded
+    for (_, before), (day, close) in itertools.pairwise(closes):
+        ratio = close / before
+        if ratio < 0.6 or ratio > 1.6:
+            why = f"closes at {round(ratio * 100)}% of the day before: a split"
+        elif SPIN_OFFS.get(name) == (day.year, day.month) and ratio < 0.85:
+            why = f"falls {round((1 - ratio) * 100)}%: a spin-off"
+        else:
+            continue
+        found.append((day, f"{name}: {day} {why} that was not corrected?"))
+    return found
+
+
 def check(folder):
     """Problems with the prices in folder, one message each; [] when there are none."""
-    path = pathlib.Path(folder)
-    if not any(path.glob("*.csv")):  # a folder not there has none
-        return [f"{folder}: no prices"]
-    return []
+    files = sorted(pathlib.Path(folder).glob("*.csv"), key=lambda p: p.name)
+    read = {path.stem: _read_share(path.stem, _lines(path)) for path in files}
+    days = set().union(*(present for _, present, _, _ in read.values()))
+    problems = []
+    for name, (bad, present, own, closes) in read.items():
+        if bad:  # a share with an unreadable line takes part in nothing else
+            problems.append(bad)
+            continue
+        found = own + _jumps(name, closes)
+        found += [(day, f"{name}: {day} is missing") for day in sorted(days - present)]
+        problems += [message for _, message in sorted(found, key=lambda item: item[0])]
+    if not days:  # no .csv, a folder not there, or files that hold no day
+        problems.append(f"{folder}: no prices")
+    for before, after in itertools.pairwise(sorted(days)):
+        if (after - before).days > 4:
+            gap = (after - before).days
+            problems.append(f"{before} to {after}: no prices for {gap} days")
+    return problems
 
 
 def load(folder):

@@ -349,6 +349,38 @@ python -m app check invented-1
 - **Defect** D01.32 — found: track-reviewer · at: Track B diff · cause: process · made: Day 01 ·
   catchable: track-reviewer · Track B's PR draft called a folder holding only `invented.txt`
   "beyond the spec", which C01.5 and the spec's shape name; the line is gone (Track B).
+- **Defect** D01.33 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 ·
+  catchable: track-reviewer · the brief's seen-red `--expect` had `\\n` inside double quotes,
+  which bash turns into a newline character, so seen-red.py would have exited 1 with every test
+  red; it is in single quotes now (Track C).
+- **Defect** D01.34 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 ·
+  catchable: track-reviewer · the brief's tests compared one-line lists with `assertEqual`, which
+  cuts a split line to "[N chars]" that seen-red.py and break.py refuse; they use one
+  `assertTrue(got == expected, …)` helper now (Track C).
+- **Defect** D01.35 — found: track-reviewer · at: Track C brief · cause: process · made: Day 01 ·
+  catchable: track-reviewer · the brief said every `CheckTest` test fails on main on a list,
+  but `test_header_only` fails on its length, `0 != 2869`; the `--expect` asks for both now (Track C).
+- **Defect** D01.36 — found: track-reviewer · at: Track C brief · cause: spec · made: Day 01 ·
+  catchable: auditor · the spec does not say what a folder whose files hold no day but have
+  unreadable lines gives; this PR chooses each unreadable line, then `<folder>: no prices` (Track C).
+- **Defect** D01.37 — found: track-reviewer · at: Track C diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track B's break of C01.5 found a line Track C removed, and the PR
+  draft did not say so; it is recorded again on the line that now gives `no prices` (Track C).
+- **Defect** D01.38 — found: track-reviewer · at: Track C diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · a folder whose files held no day returned `no prices` and only the
+  unreadable lines, dropping a weekend line's problem, wider than the draft said; `no prices` is
+  now added after every share's own problems (Track C).
+- **Defect** D01.39 — found: track-reviewer · at: Track C diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · no test had two problems of different kinds in one share, so the
+  sort by day could go; `test_order_of_problems` has such a share now, and a break covers it
+  (Track C).
+- **Defect** D01.40 — found: break on purpose · at: Track C diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · the first break of a bad close (`isfinite` taken out) ended in an
+  `OverflowError` on `inf`, an error, not a failure; the break reads `abc` as a close instead
+  (Track C).
+- **Defect** D01.41 — found: break on purpose · at: Track C diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · after the fix of D01.38, the early `no prices` for a folder with no
+  `.csv` was dead code that a break could not see; it is gone (Track C).
 - **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
   Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
   recheck).

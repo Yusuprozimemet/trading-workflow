@@ -295,6 +295,9 @@ python -m app check invented-1
 - **Defect** D01.17 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
   C01.9's header-only cases, added by this spec change, named no test; `CheckTest.test_header_only`
   is in its Test line now (this spec change).
+- **Defect** D01.18 — found: driver reviewer · at: spec-change PR · cause: process · made: Day 01 ·
+  catchable: spec-change PR · this spec change added C01.11 but left the index of days in
+  `specs/README.md` at 10 criteria for Day 1; it says 11 now (this spec change).
 - **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
   Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
   recheck).

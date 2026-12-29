@@ -1,0 +1,4 @@
+[
+{"date":"2026-12-29","day":null,"model":"claude-fable-5-2","agent":"main","part":"main","part_day":null,"input":118,"cache_write":357825,"cache_read":8307268,"output":157020,"replies":51,"bash":31,"cut":0,"reads":13,"whole":11,"cost":13.6684,"cost_past_150k":8.3639},
+{"date":"2026-12-29","day":null,"model":"claude-opus-5-6","agent":"main","part":"main","part_day":null,"input":6,"cache_write":44304,"cache_read":155050,"output":3882,"replies":3,"bash":2,"cut":0,"reads":0,"whole":0,"cost":0.4631,"cost_past_150k":0}
+]

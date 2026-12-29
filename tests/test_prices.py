@@ -1,7 +1,11 @@
 import datetime
 import functools
 import importlib.util
+import os
 import pathlib
+import subprocess
+import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -99,6 +103,113 @@ class InventTest(unittest.TestCase):
         falls = invent(1, "random").falls
         self.assertEqual(sorted(falls), sorted(invent(1, "random").shares))
         self.assertTrue(all(v == [] for v in falls.values()), "random has falls")
+
+
+class SaveLoadTest(unittest.TestCase):
+    def test_round_trip(self):
+        from app import prices as app_prices
+
+        p = invent(1, "random")
+        with tempfile.TemporaryDirectory() as tmp:
+            app_prices.save(p, tmp)
+            loaded = app_prices.load(tmp)
+        self.assertEqual(list(loaded), p.shares)
+        for i, share in enumerate(p.shares):
+            self.assertIn(share, loaded)
+            days, closes = loaded[share]
+            self.assertEqual(
+                (share, len(days), days[0], days[-1]),
+                (share, len(p.days), p.days[0], p.days[-1]),
+            )
+            self.assertTrue(days == p.days)
+            self.assertTrue(np.array_equal(closes, p.closes[:, i]))
+
+    def test_bytes_and_line_ends(self):
+        from app import prices as app_prices
+
+        p = invent(1, "random")
+        with tempfile.TemporaryDirectory() as tmp:
+            app_prices.save(p, tmp)
+            s01 = pathlib.Path(tmp, "S01.csv").read_bytes()
+            first, last = b"day,close\n2016-01-04,98.97\n", b"2026-12-31,56.30\n"
+            self.assertEqual(s01[: len(first)], first)
+            self.assertEqual(s01[-len(last) :], last)
+            self.assertNotIn(b"\r", s01)
+            before = app_prices.load(tmp)
+            for path in pathlib.Path(tmp).glob("*.csv"):
+                path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+            after = app_prices.load(tmp)
+        self.assertEqual(sorted(after), sorted(before))
+        for share in before:
+            self.assertIn(share, after)
+            self.assertTrue(after[share][0] == before[share][0])
+            self.assertTrue(np.array_equal(after[share][1], before[share][1]))
+
+
+def run_app(cwd, *args):
+    env = dict(os.environ, PYTHONPATH=str(ROOT))
+    return subprocess.run(
+        [sys.executable, "-m", "app", *args],
+        check=False,
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+class CommandTest(unittest.TestCase):
+    def test_invent_then_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = run_app(
+                tmp, "invent", "--seed", "1", "--kind", "random", "--out", "invented-1"
+            )
+            self.assertEqual(run.stdout, "invented: 20 shares, 2869 days\n")
+            self.assertEqual(run.returncode, 0)
+            folder = pathlib.Path(tmp, "invented-1")
+            names = sorted(p.name for p in folder.glob("*.csv"))
+            self.assertEqual(names, [f"S{i:02d}.csv" for i in range(1, 21)])
+            self.assertTrue((folder / "invented.txt").is_file())
+            self.assertEqual(
+                (folder / "invented.txt").read_bytes(), b"seed 1, random\n"
+            )
+
+            check = run_app(tmp, "check", "invented-1")
+            self.assertEqual(check.stdout, "no gaps: 20 shares, 2869 days\n")
+            self.assertEqual(check.returncode, 0)
+
+            dip = run_app(
+                tmp, "invent", "--seed", "1", "--kind", "dip", "--out", "invented-2"
+            )
+            self.assertEqual(dip.stdout, "invented: 20 shares, 2869 days\n")
+            self.assertEqual(dip.returncode, 0)
+            dip_info = pathlib.Path(tmp, "invented-2", "invented.txt")
+            self.assertTrue(dip_info.is_file())
+            self.assertEqual(dip_info.read_bytes(), b"seed 1, dip\n")
+
+    def test_no_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "empty").mkdir()
+            notes = pathlib.Path(tmp, "notes")
+            notes.mkdir()
+            notes.joinpath("invented.txt").write_bytes(b"seed 1, random\n")
+            for name in ("nothing-here", "empty", "notes"):
+                run = run_app(tmp, "check", name)
+                self.assertEqual(run.stdout, f"{name}: no prices\n")
+                self.assertEqual(run.returncode, 1)
+            from app.prices import check, load
+
+            # a bool, not assertEqual: a failure message must not hold the temporary path
+            missing = os.path.join(tmp, "nothing-here")
+            self.assertTrue(check(missing) == [f"{missing}: no prices"])
+            empty = os.path.join(tmp, "empty")
+            self.assertTrue(check(empty) == [f"{empty}: no prices"])
+            with self.assertRaises(ValueError) as refused:
+                load(empty)
+            self.assertTrue(
+                str(refused.exception) == f"{empty}: no prices",
+                "load's message is not check's first problem",
+            )
 
 
 if __name__ == "__main__":

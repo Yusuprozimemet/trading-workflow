@@ -1,5 +1,6 @@
 import datetime
 import math
+import pathlib
 import random
 from typing import NamedTuple
 
@@ -59,3 +60,54 @@ def invent(seed, kind):
         for i, share in enumerate(SHARES)
     }
     return Prices(seed, kind, days, list(SHARES), closes, falls)
+
+
+def save(prices, folder):
+    """Write one CSV file per share, and invented.txt saying which seed and kind made them."""
+    folder = pathlib.Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    # bytes, not text mode: the file ends in "\n" on every system, so the bytes are the same everywhere
+    for i, share in enumerate(prices.shares):
+        text = "day,close\n" + "".join(
+            f"{day.isoformat()},{close:.2f}\n"
+            for day, close in zip(prices.days, prices.closes[:, i])
+        )
+        (folder / f"{share}.csv").write_bytes(text.encode("utf-8"))
+    info = f"seed {prices.seed}, {prices.kind}\n"
+    (folder / "invented.txt").write_bytes(info.encode("utf-8"))
+
+
+def _lines(path):
+    """The file's lines, header included. A "\r" before the "\n" is not part of the line."""
+    text = pathlib.Path(path).read_bytes().decode("utf-8")
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()  # the piece after the final "\n", not a line
+    return [line.removesuffix("\r") for line in lines]
+
+
+def check(folder):
+    """Problems with the prices in folder, one message each; [] when there are none."""
+    path = pathlib.Path(folder)
+    if not any(path.glob("*.csv")):  # a folder not there has none
+        return [f"{folder}: no prices"]
+    return []
+
+
+def load(folder):
+    """Each share's days and closes, from the folder's CSV files, keyed by share name.
+
+    Each share keeps its own days, so a set whose shares have different days still loads.
+    """
+    problems = check(folder)
+    if problems:
+        raise ValueError(problems[0])
+    loaded = {}
+    for path in sorted(pathlib.Path(folder).glob("*.csv"), key=lambda p: p.name):
+        days, closes = [], []
+        for row in _lines(path)[1:]:
+            day, close = row.split(",")
+            days.append(datetime.date.fromisoformat(day))
+            closes.append(float(close))
+        loaded[path.stem] = (days, np.array(closes, dtype=np.float64))
+    return loaded

@@ -542,7 +542,7 @@ specs/
 
 | Day | Spec | Criteria |
 |---:|---|---:|
-| 1 | [Prices: invented, saved and checked](day-01-prices.md) | 10 |
+| 1 | [Prices: invented, saved and checked](day-01-prices.md) | 11 |
 | 2 | [The tester: strategy files, next-day trades and costs](day-02-the-tester.md) | 13 |
 | 3 | [The check for a future price, and the download](day-03-future-and-download.md) | 13 |
 | 4 | [The verdict: more than holding, the chance of luck, the pass mark](day-04-the-verdict.md) | 10 |

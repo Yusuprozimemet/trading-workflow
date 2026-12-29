@@ -1,0 +1,416 @@
+[
+ {
+  "id": "P01",
+  "short": "One idea, one honest test, one verdict, recorded",
+  "section": "The goal",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "An idea goes in, is tested honestly, gets a verdict, and is recorded.",
+  "text": "An idea goes in, is tested honestly, gets a verdict, and is recorded."
+ },
+ {
+  "id": "P02",
+  "short": "The planted worthless idea does not pass",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Not a pass, in at least 95 of 100 invented price sets",
+  "text": "Not a pass, in at least 95 of 100 invented price sets"
+ },
+ {
+  "id": "P03",
+  "short": "The planted tuned idea does not pass on the newer prices",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Not a pass on the newer prices, in at least 95 of 100 invented price sets",
+  "text": "Not a pass on the newer prices, in at least 95 of 100 invented price sets"
+ },
+ {
+  "id": "P04",
+  "short": "The planted good idea passes",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Pass, in at least 95 of 100 invented price sets",
+  "text": "Pass, in at least 95 of 100 invented price sets"
+ },
+ {
+  "id": "P05",
+  "short": "The planted cheating idea is refused",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Cheating: uses tomorrow's price | Invented | Refused, with the reason",
+  "text": "Cheating: uses tomorrow's price | Invented | Refused, with the reason"
+ },
+ {
+  "id": "P06",
+  "short": "An idea changed after its lock is refused",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Changed after it was locked | Any | Refused, with the reason",
+  "text": "Changed after it was locked | Any | Refused, with the reason"
+ },
+ {
+  "id": "P07",
+  "short": "Each kind of idea gets its own five",
+  "section": "How we will know it works",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Each kind of idea (dip, pairs, trend) gets its own five, on invented prices that fit it.",
+  "text": "Each kind of idea (dip, pairs, trend) gets its own five, on invented prices that fit it."
+ },
+ {
+  "id": "P08",
+  "short": "A real idea goes in only after the planted ones",
+  "section": "How we will know it works",
+  "owner_day": null,
+  "rule_about_people": true,
+  "quote": "Only after that does a real idea go in.",
+  "text": "Only after that does a real idea go in."
+ },
+ {
+  "id": "P09",
+  "short": "Programs calculate",
+  "section": "Rules that do not change",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "**Programs calculate, agents do not.** Every number comes from tested code.",
+  "text": "**Programs calculate, agents do not.** Every number comes from tested code."
+ },
+ {
+  "id": "P10",
+  "short": "No orders",
+  "section": "Rules that do not change",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "**No orders, not even practice orders at a broker.** Fake money is our own bookkeeping.",
+  "text": "**No orders, not even practice orders at a broker.** Fake money is our own bookkeeping."
+ },
+ {
+  "id": "P11",
+  "short": "Every idea is counted",
+  "section": "Rules that do not change",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "**Every idea is counted,** failures included.",
+  "text": "**Every idea is counted,** failures included."
+ },
+ {
+  "id": "P12",
+  "short": "Real prices and the key stay on this computer",
+  "section": "Rules that do not change",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "**Real prices, the key, the results of real ideas and your portfolio stay on this computer.**",
+  "text": "**Real prices, the key, the results of real ideas and your portfolio stay on this computer.**"
+ },
+ {
+  "id": "P13",
+  "short": "Builders use invented prices only",
+  "section": "Rules that do not change",
+  "owner_day": null,
+  "rule_about_people": true,
+  "quote": "So the driver builds and tests with invented prices only, and **you** start the download and every run on real prices.",
+  "text": "So the driver builds and tests with invented prices only, and **you** start the download and every run on real prices."
+ },
+ {
+  "id": "P14",
+  "short": "What the tester is made of",
+  "section": "Phases",
+  "owner_day": 1,
+  "rule_about_people": false,
+  "quote": "Invented prices, the download of real ones, strategy files, next-day trades, costs",
+  "text": "Invented prices, the download of real ones, strategy files, next-day trades, costs"
+ },
+ {
+  "id": "P15",
+  "short": "Hand trades match to the cent",
+  "section": "Phases",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "Small trades worked out by hand match to the cent",
+  "text": "Small trades worked out by hand match to the cent"
+ },
+ {
+  "id": "P16",
+  "short": "Four faults are each caught",
+  "section": "Phases",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "a missing day, a share split, a spin-off and a future price are each caught",
+  "text": "a missing day, a share split, a spin-off and a future price are each caught"
+ },
+ {
+  "id": "P17",
+  "short": "The maintainer runs the download once",
+  "section": "Phases",
+  "owner_day": null,
+  "rule_about_people": true,
+  "quote": "You ran the download once and its report shows no gaps",
+  "text": "You ran the download once and its report shows no gaps"
+ },
+ {
+  "id": "P18",
+  "short": "What the idea workflow is made of",
+  "section": "Phases",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "Idea card, approval, lock, count of tries, final test, verdict",
+  "text": "Idea card, approval, lock, count of tries, final test, verdict"
+ },
+ {
+  "id": "P19",
+  "short": "The five planted ideas, then BBRSI",
+  "section": "Phases",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "The five planted ideas get the right answers; then you run the first real idea, BBRSI, and it gets a verdict",
+  "text": "The five planted ideas get the right answers; then you run the first real idea, BBRSI, and it gets a verdict"
+ },
+ {
+  "id": "P20",
+  "short": "What the local page shows",
+  "section": "Phases",
+  "owner_day": 8,
+  "rule_about_people": false,
+  "quote": "One page on this computer: ideas, verdicts, charts (the price with its bands and the entry and exit marks), and buttons to approve or stop",
+  "text": "One page on this computer: ideas, verdicts, charts (the price with its bands and the entry and exit marks), and buttons to approve or stop"
+ },
+ {
+  "id": "P21",
+  "short": "The page matches the record and stays local",
+  "section": "Phases",
+  "owner_day": 7,
+  "rule_about_people": false,
+  "quote": "Every number on it matches the record, and it cannot be opened from another computer",
+  "text": "Every number on it matches the record, and it cannot be opened from another computer"
+ },
+ {
+  "id": "P22",
+  "short": "Corrected prices, downloaded by a script",
+  "section": "Choices",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "spin-offs (its setting `all`; the default corrects nothing), downloaded by a script",
+  "text": "spin-offs (its setting `all`; the default corrects nothing), downloaded by a script"
+ },
+ {
+  "id": "P23",
+  "short": "Prices and the key outside the repository",
+  "section": "Choices",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "Prices and the key sit in a folder outside the repository.",
+  "text": "Prices and the key sit in a folder outside the repository."
+ },
+ {
+  "id": "P24",
+  "short": "A strategy is one small file",
+  "section": "Choices",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "A strategy is one small file with three parts: the indicators it needs, when to buy, and when to sell.",
+  "text": "A strategy is one small file with three parts: the indicators it needs, when to buy, and when to sell."
+ },
+ {
+  "id": "P25",
+  "short": "A new idea does not change the tester",
+  "section": "Choices",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "Every kind of idea is such a file, so adding one does not change the tester.",
+  "text": "Every kind of idea is such a file, so adding one does not change the tester."
+ },
+ {
+  "id": "P26",
+  "short": "The BBRSI rule",
+  "section": "Choices",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "band (20 days, 2 standard deviations) and the RSI (14 days) is under 30. Sell when the RSI is over 70",
+  "text": "band (20 days, 2 standard deviations) and the RSI (14 days) is under 30. Sell when the RSI is over 70"
+ },
+ {
+  "id": "P27",
+  "short": "Next day's close, the same amount each trade",
+  "section": "Choices",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "The trade happens at the next day's closing price, with the same amount of money for each trade.",
+  "text": "The trade happens at the next day's closing price, with the same amount of money for each trade."
+ },
+ {
+  "id": "P28",
+  "short": "Twenty US shares",
+  "section": "Choices",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "**Its shares: twenty US shares,**",
+  "text": "**Its shares: twenty US shares,**"
+ },
+ {
+  "id": "P29",
+  "short": "The check for using the future",
+  "section": "Choices",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "Run the test again with every price after a day changed. If a decision made on or before that day changes too, the idea used the future and is refused.",
+  "text": "Run the test again with every price after a day changed. If a decision made on or before that day changes too, the idea used the future and is refused."
+ },
+ {
+  "id": "P30",
+  "short": "The fingerprint of a locked idea",
+  "section": "Choices",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "A locked idea is stored with a fingerprint of its text and settings; if the fingerprint differs, it is refused.",
+  "text": "A locked idea is stored with a fingerprint of its text and settings; if the fingerprint differs, it is refused."
+ },
+ {
+  "id": "P31",
+  "short": "Older and newer prices",
+  "section": "Choices",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "31 December 2026 (so the download comes after that day), opened once for each locked idea.",
+  "text": "31 December 2026 (so the download comes after that day), opened once for each locked idea."
+ },
+ {
+  "id": "P32",
+  "short": "Costs",
+  "section": "Choices",
+  "owner_day": 2,
+  "rule_about_people": false,
+  "quote": "0.1% of each order, and 2% a year to borrow the share that is sold.",
+  "text": "0.1% of each order, and 2% a year to borrow the share that is sold."
+ },
+ {
+  "id": "P33",
+  "short": "The pass mark",
+  "section": "Choices",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "At least 30 trades, a profit after costs, still a profit with costs doubled, and a",
+  "text": "At least 30 trades, a profit after costs, still a profit with costs doubled, and a"
+ },
+ {
+  "id": "P34",
+  "short": "The limit for luck halves",
+  "section": "Choices",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "chance of luck under 5% (2.5% for the second idea that opens the newer prices, and half again each",
+  "text": "chance of luck under 5% (2.5% for the second idea that opens the newer prices, and half again each"
+ },
+ {
+  "id": "P35",
+  "short": "Fail, and not enough evidence",
+  "section": "Choices",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "A loss with 30 or more trades is a fail; everything else is \"not enough evidence\".",
+  "text": "A loss with 30 or more trades is a fail; everything else is \"not enough evidence\"."
+ },
+ {
+  "id": "P36",
+  "short": "Profit means more than holding",
+  "section": "Choices",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "Their profit is counted as what the idea made minus what holding the same shares would have made with the same amount of money in the market on average.",
+  "text": "Their profit is counted as what the idea made minus what holding the same shares would have made with the same amount of money in the market on average."
+ },
+ {
+  "id": "P37",
+  "short": "The pass mark for dip ideas is tried first",
+  "section": "Choices",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "the first job of Phase 1 is to try it on invented prices,",
+  "text": "the first job of Phase 1 is to try it on invented prices,"
+ },
+ {
+  "id": "P38",
+  "short": "One limit for luck for all kinds",
+  "section": "Choices",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each one, whatever its kind.",
+  "text": "All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each one, whatever its kind."
+ },
+ {
+  "id": "P39",
+  "short": "The notebooks' tuning becomes the planted tuned idea",
+  "section": "What the old notebooks give",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "becomes the planted tuned idea. The rule becomes the first real idea",
+  "text": "becomes the planted tuned idea. The rule becomes the first real idea"
+ },
+ {
+  "id": "P40",
+  "short": "Freqtrade's cheats become planted cheats",
+  "section": "What freqtrade gives",
+  "owner_day": 6,
+  "rule_about_people": false,
+  "quote": "Their mistakes, such as scaling by the highest price of the whole history, become extra planted cheats",
+  "text": "Their mistakes, such as scaling by the highest price of the whole history, become extra planted cheats"
+ },
+ {
+  "id": "P41",
+  "short": "Counted against holding",
+  "section": "What can go wrong",
+  "owner_day": 4,
+  "rule_about_people": false,
+  "quote": "Dip and trend ideas are counted against holding the same shares",
+  "text": "Dip and trend ideas are counted against holding the same shares"
+ },
+ {
+  "id": "P42",
+  "short": "The newer prices open once",
+  "section": "What can go wrong",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "The newer prices open only for a locked idea, once; the planted tuned idea must not pass",
+  "text": "The newer prices open only for a locked idea, once; the planted tuned idea must not pass"
+ },
+ {
+  "id": "P43",
+  "short": "Every try is counted",
+  "section": "What can go wrong",
+  "owner_day": 5,
+  "rule_about_people": false,
+  "quote": "Every try is counted, and the limit for luck gets stricter",
+  "text": "Every try is counted, and the limit for luck gets stricter"
+ },
+ {
+  "id": "P44",
+  "short": "A signal is traded the next day",
+  "section": "What can go wrong",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "A signal is traded the next day; the planted cheating idea must be refused",
+  "text": "A signal is traded the next day; the planted cheating idea must be refused"
+ },
+ {
+  "id": "P45",
+  "short": "Spin-off dates checked by a program",
+  "section": "What can go wrong",
+  "owner_day": 1,
+  "rule_about_people": false,
+  "quote": "Prices are corrected for spin-offs, and these two dates are checked by a program",
+  "text": "Prices are corrected for spin-offs, and these two dates are checked by a program"
+ },
+ {
+  "id": "P46",
+  "short": "Another price source can take Alpaca's place",
+  "section": "What can go wrong",
+  "owner_day": 3,
+  "rule_about_people": false,
+  "quote": "Prices are saved once; another source can be put in its place",
+  "text": "Prices are saved once; another source can be put in its place"
+ }
+]

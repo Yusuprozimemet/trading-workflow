@@ -13,9 +13,9 @@ the repository exists. If they disagree, `plan.md` is right. The map to `plan.md
 - A folder outside the repository for real prices, the key and the results of real ideas, which
   the driver's sessions cannot read (`plan.md`, rule 5).
 - `numpy` in CI. The app needs nothing else.
-- Two things `plan.md` asks before Phase 0: an hour to see whether a ready tool for shares
-  (Backtrader, Lean, vectorbt) already does the tester's job, and one look at what the Alpaca
-  account says its prices are used for.
+- An hour `plan.md` asks before Phase 0, to see whether a ready tool for shares (Backtrader, Lean,
+  vectorbt) already does the tester's job; and one look, which `plan.md` gives no date, at what the
+  Alpaca account says its prices are used for.
 
 ## What these specs decided that plan.md does not say
 

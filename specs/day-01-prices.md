@@ -298,6 +298,27 @@ python -m app check invented-1
 - **Defect** D01.18 — found: driver reviewer · at: spec-change PR · cause: process · made: Day 01 ·
   catchable: spec-change PR · this spec change added C01.11 but left the index of days in
   `specs/README.md` at 10 criteria for Day 1; it says 11 now (this spec change).
+- **Defect** D01.19 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track A's brief imported `app` at the top of the test module, so on
+  `main` CI's "Track tests seen red" would see a module that did not load, not a failed test; the
+  import is now inside each test (Track A).
+- **Defect** D01.20 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 01 ·
+  catchable: auditor · the spec's In scope names no `tests/__init__.py`, but CI's "Track tests seen
+  red" discovers with `top_level_dir='.'`, which refuses a `tests/` that is not a package, so every
+  `Test:` name would match no test; Track A adds the empty file (Track A).
+- **Defect** D01.21 — found: track-reviewer · at: Track A brief · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track A's brief gave `invent`'s result no seed or kind, which Track B's
+  `invented.txt` needs; `Prices` carries both now (Track A).
+- **Defect** D01.22 — found: track-reviewer · at: Track A diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · the planned break of the close's rounding against
+  `test_seed_1_closes` could not turn it red, since the test rounds to cents itself; that break
+  moves the daily drift instead (Track A).
+- **Defect** D01.23 — found: track-reviewer · at: Track A diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track A's brief had `invent` refuse an unknown kind but no test of it;
+  `test_days_and_shares` now asks for a `ValueError` (Track A).
+- **Defect** D01.24 — found: track-reviewer · at: Track A diff · cause: process · made: Day 01 ·
+  catchable: track-reviewer · Track A's PR draft called the tests on `main` failed; they end in
+  errors, each raising "No module named 'app'" inside the test (Track A).
 - **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
   Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
   recheck).

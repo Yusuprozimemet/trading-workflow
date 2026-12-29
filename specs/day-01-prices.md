@@ -164,10 +164,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       (`S05: line 1 reads "date,close"`); the line of 2018-01-09 written `2018-01-09`, with no
       comma (`S05: line 528 reads "2018-01-09"`). With `S05.csv`
       holding only `day,close\n`, `check` gives 2,869 lines, the first `S05: 2016-01-04 is missing`;
-      with all five files so, `<folder>: no prices`. Red today: `check` reports no problem.
+      with all five files so, `<folder>: no prices` as its one problem. Red today: `check` reports no problem.
       Test: `CheckTest.test_a_day_twice`, `CheckTest.test_days_out_of_order`,
-      `CheckTest.test_close_not_a_price`, `CheckTest.test_weekend_day` and
-      `CheckTest.test_line_not_read`
+      `CheckTest.test_close_not_a_price`, `CheckTest.test_weekend_day`,
+      `CheckTest.test_line_not_read` and `CheckTest.test_header_only`
       Plan: none — faults of a file that `plan.md` does not name; the tester must not run on them
 - [ ] C01.10 **new** — `load` on the folder of C01.6's first case raises a `ValueError` whose
       message is exactly `S07: 2020-03-11 is missing`, and on a clean folder raises none. Red
@@ -201,6 +201,9 @@ python -m app check invented-1
 - **Known limit:** a 3-for-2 split (67%) and a spin-off of under 15% pass the checks. A real share
   can fall more than 15% in a day for other reasons; that is why the spin-off check looks only at
   the listed months.
+- **Known limit:** three hand-made inputs have no stated result and no case: a last line with no
+  final `\n`, a file of zero bytes, and an empty close (`2018-01-09,`). `save` never writes them;
+  Track C picks a result and its PR says which (the spec-auditor's second recheck).
 - **Assumed** — FedEx's spin-off is in June 2026 and AT&T's in April 2022: the months read from
   `plan.md`; the day 2022-04-11 in C01.8, the first trading day after the split-off of 8 April
   2022, is from memory and only an example, since the check works by the month. Not checked
@@ -289,3 +292,9 @@ python -m app check invented-1
   it no date, called C01.4's `\r\n`-reading half Windows-only, and hashed 32×2869×41 bytes of
   bits that are half that long, so the hash took in zero padding; each is corrected (this spec
   change).
+- **Defect** D01.17 — found: auditor · at: recheck · cause: spec · made: Day 01 · catchable: auditor ·
+  C01.9's header-only cases, added by this spec change, named no test; `CheckTest.test_header_only`
+  is in its Test line now (this spec change).
+- **Hand-off** H01.3 → Day 1's close: `specs/map.md` says `plan.md` asks for the Alpaca look before
+  Phase 0, but `plan.md` gives it no date; correct the map's wording (the spec-auditor's second
+  recheck).

@@ -377,6 +377,14 @@ class Order(unittest.TestCase):
         self.assertEqual((first["n"], first["platform"], first["criterion"], first["check"]), (1, "linux", "C05.2", "a"))
         self.assertEqual(json.loads(texts[0])["rows"][-1]["criterion"], "C05.10")
 
+    def test_every_folder_the_specs_put_the_app_in_is_part_of_a_checks_key(self):
+        # In woordjes fonts/ came with Day 11 and READS did not name it: a changed font measured nothing again (H11.4).
+        # One file of each folder the specs of Days 1 to 8 name: a Day that adds a folder adds it here and to READS.
+        named = ["app/tester.py", "strategies/bbrsi.py", "planted/tomorrow.py", "ideas/bbrsi.json", "checks/pass_mark.py"]
+        for path in named:
+            with self.subTest(path=path):
+                self.assertTrue(any(path == p or path.startswith(p + "/") for p in rh.READS), f"READS leaves out {path}")
+
 
 if __name__ == "__main__":
     unittest.main()

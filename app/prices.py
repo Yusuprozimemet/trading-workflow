@@ -89,7 +89,7 @@ def _lines(path):
 def check(folder):
     """Problems with the prices in folder, one message each; [] when there are none."""
     path = pathlib.Path(folder)
-    if not path.is_dir() or not any(path.glob("*.csv")):
+    if not any(path.glob("*.csv")):  # a folder not there has none
         return [f"{folder}: no prices"]
     return []
 

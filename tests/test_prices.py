@@ -131,8 +131,9 @@ class SaveLoadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             app_prices.save(p, tmp)
             s01 = pathlib.Path(tmp, "S01.csv").read_bytes()
-            self.assertTrue(s01.startswith(b"day,close\n2016-01-04,98.97\n"))
-            self.assertTrue(s01.endswith(b"2026-12-31,56.30\n"))
+            first, last = b"day,close\n2016-01-04,98.97\n", b"2026-12-31,56.30\n"
+            self.assertEqual(s01[: len(first)], first)
+            self.assertEqual(s01[-len(last) :], last)
             self.assertNotIn(b"\r", s01)
             before = app_prices.load(tmp)
             for path in pathlib.Path(tmp).glob("*.csv"):
@@ -196,13 +197,19 @@ class CommandTest(unittest.TestCase):
                 run = run_app(tmp, "check", name)
                 self.assertEqual(run.stdout, f"{name}: no prices\n")
                 self.assertEqual(run.returncode, 1)
-            from app.prices import check
+            from app.prices import check, load
 
             # a bool, not assertEqual: a failure message must not hold the temporary path
             missing = os.path.join(tmp, "nothing-here")
             self.assertTrue(check(missing) == [f"{missing}: no prices"])
             empty = os.path.join(tmp, "empty")
             self.assertTrue(check(empty) == [f"{empty}: no prices"])
+            with self.assertRaises(ValueError) as refused:
+                load(empty)
+            self.assertTrue(
+                str(refused.exception) == f"{empty}: no prices",
+                "load's message is not check's first problem",
+            )
 
 
 if __name__ == "__main__":

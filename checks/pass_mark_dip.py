@@ -11,6 +11,7 @@ Idea: BBRSI as plan.md gives it, 1,000 a trade, traded at the next day's close, 
 Older prices: the first 2,304 days. Newer: the last 565. Luck: Student's t on the daily profit
 above holding, one-sided, 5%.
 """
+
 import random
 import sys
 from math import sqrt
@@ -25,7 +26,11 @@ TEXTBOOK = (20, 2.0, 30)
 def prices(seed, good):
     """One invented set: closing prices, days x shares, in whole cents."""
     blocks = 2 * SHARES + 1
-    raw = random.Random(seed).getrandbits(32 * DAYS * blocks * 4).to_bytes(4 * DAYS * blocks * 4, "little")
+    raw = (
+        random.Random(seed)
+        .getrandbits(32 * DAYS * blocks * 4)
+        .to_bytes(4 * DAYS * blocks * 4, "little")
+    )
     u = np.frombuffer(raw, dtype="<u4").reshape(DAYS, blocks, 4) / 2.0**32
     z = (u.sum(2) - 2.0) * sqrt(3.0)
     r = 0.0004 + 0.013 * (sqrt(0.3) * z[:, :1] + sqrt(0.7) * z[:, 1 : SHARES + 1])
@@ -64,7 +69,11 @@ def test(close, buy, sell, first, last, sets):
     cols = close.shape[1]
     qty, trades = np.zeros(cols), np.zeros(cols)
     days = last - first
-    pnl, cost, open_count = np.zeros((days, cols)), np.zeros((days, cols)), np.zeros((days, cols))
+    pnl, cost, open_count = (
+        np.zeros((days, cols)),
+        np.zeros((days, cols)),
+        np.zeros((days, cols)),
+    )
     for t in range(first + 1, last + 1):
         i = t - first - 1
         pnl[i] = qty * (close[t] - close[t - 1])
@@ -75,12 +84,17 @@ def test(close, buy, sell, first, last, sets):
         trades += selling
         qty = np.where(selling, 0.0, np.where(buying, AMOUNT / close[t], qty))
         open_count[i] = qty > 0
-    per_set = lambda x: x.reshape(x.shape[0], sets, SHARES).sum(2)  # noqa: E731
-    money = AMOUNT * per_set(open_count).mean(0)  # the idea's average money in the market, per set
+    per_set = lambda x: x.reshape(x.shape[0], sets, SHARES).sum(2)
+    money = AMOUNT * per_set(open_count).mean(
+        0
+    )  # the idea's average money in the market, per set
     hold_qty = np.repeat(money / SHARES, SHARES) / close[first]
     hold = per_set(hold_qty * np.diff(close[first : last + 1], axis=0))
     hold_cost = np.zeros_like(hold)
-    hold_cost[0], hold_cost[-1] = COST * money, COST * per_set((hold_qty * close[last])[None])[0]
+    hold_cost[0], hold_cost[-1] = (
+        COST * money,
+        COST * per_set((hold_qty * close[last])[None])[0],
+    )
     above = per_set(pnl) - per_set(cost) - (hold - hold_cost)
     above2 = per_set(pnl) - 2 * per_set(cost) - (hold - 2 * hold_cost)
     return per_set(trades[None])[0], above, above2
@@ -106,9 +120,16 @@ def run(kind, sets, seed0, older_stage=True):
     for g, (b, w, r) in enumerate(GRID if tuned else [TEXTBOOK]):
         buy, sell = signals(close[:OLD], b, w, r)
         trades, above, _ = test(close, buy, sell, 30, OLD - 1, sets)
-        older[g] = (trades >= 30) & (above.sum(0) > 0) if older_stage else np.ones(sets, dtype=bool)
+        older[g] = (
+            (trades >= 30) & (above.sum(0) > 0)
+            if older_stage
+            else np.ones(sets, dtype=bool)
+        )
         better = above.sum(0) > best_profit
-        best, best_profit = np.where(better, g, best), np.where(better, above.sum(0), best_profit)
+        best, best_profit = (
+            np.where(better, g, best),
+            np.where(better, above.sum(0), best_profit),
+        )
     ok, fail, basic, reached = (np.zeros(sets, dtype=bool) for _ in range(4))
     n_new = np.zeros(sets)
     for g, (b, w, r) in enumerate(GRID if tuned else [TEXTBOOK]):
@@ -118,7 +139,12 @@ def run(kind, sets, seed0, older_stage=True):
         buy, sell = signals(close, b, w, r)
         trades, above, above2 = test(close, buy, sell, OLD, DAYS - 1, sets)
         o, f, bs = verdicts(trades, above, above2)
-        ok, fail, basic, reached = ok | (o & mine), fail | (f & mine), basic | (bs & mine), reached | mine
+        ok, fail, basic, reached = (
+            ok | (o & mine),
+            fail | (f & mine),
+            basic | (bs & mine),
+            reached | mine,
+        )
         n_new = np.where(mine, trades, n_new)
     return reached, ok, fail, basic, n_new
 
@@ -126,9 +152,16 @@ def run(kind, sets, seed0, older_stage=True):
 if __name__ == "__main__":
     sets = int(sys.argv[1]) if len(sys.argv) > 1 else 100
     print(f"{sets} invented price sets each; the final test is the newer 565 days")
-    print("  idea                        passed older  trades(newer)  no luck rule    PASS    FAIL  not a pass")
-    rows = (("worthless", 1000, True), ("tuned", 1000, True), ("good", 5000, True),
-            ("worthless, final test only", 1000, False), ("good, final test only", 5000, False))
+    print(
+        "  idea                        passed older  trades(newer)  no luck rule    PASS    FAIL  not a pass"
+    )
+    rows = (
+        ("worthless", 1000, True),
+        ("tuned", 1000, True),
+        ("good", 5000, True),
+        ("worthless, final test only", 1000, False),
+        ("good, final test only", 5000, False),
+    )
     for name, seed0, older_stage in rows:
         kind = name.split(",")[0]
         reached, ok, fail, basic, n = [], [], [], [], []
@@ -138,5 +171,7 @@ if __name__ == "__main__":
                 acc.append(x)
         reached, ok, fail, basic, n = map(np.concatenate, (reached, ok, fail, basic, n))
         mean_n = n[reached].mean() if reached.any() else 0
-        print(f"  {name:26s}  {reached.sum():12d}  {mean_n:13.0f}  {basic.sum():12d}  {ok.sum():6d}"
-              f"  {(fail & reached).sum():6d}  {sets - ok.sum():10d}")
+        print(
+            f"  {name:26s}  {reached.sum():12d}  {mean_n:13.0f}  {basic.sum():12d}  {ok.sum():6d}"
+            f"  {(fail & reached).sum():6d}  {sets - ok.sum():10d}"
+        )

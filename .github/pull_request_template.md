@@ -11,7 +11,8 @@ As a [type of user],
 I want [goal or capability],
 so that [benefit or outcome].
 
-Ability: [one of <!-- PROJECT: the keys of `abilities` in dashboard/config.json, in its order, e.g. browse, cart, checkout; while it names none, write "none" -->]
+Ability: none
+<!-- `abilities` in dashboard/config.json names none yet. Once it does, write one of its keys here. -->
 
 ## After this merges
 
@@ -71,8 +72,11 @@ None found
 
 ## Contract impact
 
-<!-- PROJECT: what a contract is here, and who reviews a change to it. A change that
-     seems to need an edit to the contract tests is a stop-and-ask, not a patch.
+<!-- A contract here is what something outside the code depends on: a price set's files
+     (one <SHARE>.csv a share, first line day,close), a strategy file's shape, an idea card
+     and the record of verdicts, and the lines the app's commands print. The maintainer
+     reviews a change to any of them. A change that
+     seems to need an edit to a frozen test is a stop-and-ask, not a patch.
      Say "None" if not. -->
 
 None

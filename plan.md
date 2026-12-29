@@ -284,3 +284,13 @@ Not checked:
 - Where prices come from for shares you own that Alpaca does not have, such as Dutch ones.
 - Which news source may be used, and whether it is free. The three feeds from the old notebooks
   are the first to look at; their terms have not been read. Both are settled before Phase 6.
+
+## Day-by-day specs
+
+The phases are broken into day specs in [`specs/`](specs/). Read
+[`specs/README.md`](specs/README.md) for the workflow. Phases 3 to 6 get their Days when the
+maintainer chooses one at the stop after Phase 2.
+
+1. Phase 0: Days 1-3.
+2. Phase 1: Days 4-6.
+3. Phase 2: Days 7-8. **Stop and evaluate.**

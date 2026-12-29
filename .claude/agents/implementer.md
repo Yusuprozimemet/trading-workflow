@@ -24,11 +24,11 @@ do not guess which one is right.
 - **Write code that reads like the code around it:** its comment density, naming and idiom.
   Comments say why, in the repository's plain style. Never name, in a comment, a thing the day's
   grep checks is gone.
-- **Run the tests the brief names**, <!-- PROJECT: from where, and the command that runs named
-  tests -->, never all of them: the whole suite is CI's. Delete <!-- PROJECT: the test report
-  directory; with none, what to read instead, e.g. the runner's "Ran N tests" and "OK" lines -->
-  first and read the reports, not the exit code. <!-- PROJECT: any check CI runs that the test
-  command does not, and the command; with none, delete this sentence -->.
+- **Run the tests the brief names**, from the repository root, with
+  `python -m unittest discover -s tests -p "test_<name>.py"` (nothing to build; `numpy` is the
+  only package), never all of them: the whole suite is CI's. There is no report directory to
+  delete: read the runner's "Ran N tests" line and its "OK" or "FAILED" line, not the exit
+  code. Run `ruff check . && ruff format --check .` too: CI runs it and the tests do not.
 - If a test fails, fix your change, not the test, unless the brief says the test changes.
 - **Write tests whose failure can be replayed.** The main session breaks the code on purpose
   and records what each test reported; the close replays it on Linux. So:
@@ -56,15 +56,18 @@ do not guess which one is right.
 
 ## Never
 
-- Edit anything in <!-- PROJECT: the frozen tests' path -->, or <!-- PROJECT: anything applied
-  that is never edited, e.g. migrations -->. If the work seems
+- Edit a file `dashboard/config.json` lists as `frozen`. If the work seems
   to need it, stop and report: that is the signal the spec's premise is wrong.
 - Commit, push, open a pull request, or change branches.
 - Run `docker compose down -v` without `-p <your own project>`: it deletes the maintainer's
   database.
 - Write a shell script from Windows Python in text mode: `*.sh` must stay LF.
 - Test fixtures that write files write bytes: on Windows, text mode adds a carriage return.
-- <!-- PROJECT: a pitfall of this project's tools, one line each -->
+- Read, copy or ask for real prices, the price source's key, the results of real ideas or a
+  portfolio. They sit outside the repository and no agent sees them (`plan.md`, rules 4 and 5):
+  every test uses invented prices.
+- Add a package to `app/` beyond the standard library and `numpy`, or a line to
+  `requirements.txt` (`tests/test_requirements.py`), unless the brief names it.
 
 ## Report
 
@@ -77,7 +80,7 @@ Files changed
 Seen red: <the `seen red:` line seen-red.py printed, before any code>
 
 Tests run
-- <command> → <tests run, failures, errors, from the reports> ; <!-- PROJECT: the extra check; with none, delete from the semicolon -->: <exit code>
+- <command> → <tests run, failures, errors, from the reports> ; `ruff check . && ruff format --check .`: <exit code>
 
 Departures from the brief: <each one and why, or none>
 Numbers: every count above (tests, lines, entries) read from the file or the run, not estimated

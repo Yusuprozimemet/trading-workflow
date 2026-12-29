@@ -16,10 +16,9 @@ permissions:
   contents: read
 
 jobs:
-  # PROJECT: the project's own tests. Replace the last step with the project's setup and its test
-  # command (the README's "Starting a project from it"), and add the same command to PROJECT_TESTS in
-  # tooling/gates/pre-push.py. Until then this passes only while specs/ has no Day: a project whose
-  # tests never ran must not merge a Day's work on a green "Tests".
+  # PROJECT: the project's own tests: Python 3.12, what requirements.txt names (numpy), and
+  # `python -m unittest discover -s tests`. The same command is in PROJECT_TESTS in
+  # tooling/gates/pre-push.py.
   #
   # Keep the name's "Project tests, shard N": the dashboard reads the slowest shard by it. A suite
   # near 5 minutes has outgrown its shard: split it over more numbers in the matrix, each running
@@ -34,13 +33,13 @@ jobs:
         shard: [1]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the tests need
+        run: python -m pip install -r requirements.txt
       - name: Run the project's tests
-        run: |
-          if ls specs/day-*.md > /dev/null 2>&1; then
-            echo "::error::specs/ has a Day and this job runs no test yet: put the project's test command here"
-            exit 1
-          fi
-          echo "not configured: no Day yet, and no test command"
+        run: python -m unittest discover -s tests
 
   dashboard:
     name: Dashboard tests

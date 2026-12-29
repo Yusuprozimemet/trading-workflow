@@ -1,0 +1,7 @@
+[tool.ruff]
+# tooling/, dashboard/ and scripts/ are the kit's, in the kit's style; notes/ is kept as it was written.
+extend-exclude = ["tooling", "dashboard", "scripts", "notes"]
+
+[tool.ruff.format]
+# The formatter also rewrites Python inside Markdown: the specs and briefs keep their own wording.
+exclude = ["*.md"]

@@ -205,6 +205,10 @@ class Classify(unittest.TestCase):
         self.assertEqual((row["state"], row["reused_from"], row["pr"]), ("code broken", "abc", 9))
         other = self.commit({"tests/x.py": "x = 1\n"})
         self.assertNotIn(rh.key(other, BREAK, [], False), known)
+        # the app's code, its strategies, its planted ideas and its idea cards: a change to one is a change to what the checks run on
+        for path in ("app/x.py", "strategies/x.py", "planted/x.py", "ideas/x.json", "checks/x.py"):
+            before = rh.key(rh.git("rev-parse", "HEAD").strip(), BREAK, [], False)
+            self.assertFalse(rh.key(self.commit({path: "x"}), BREAK, [], False) == before, path)
 
     def sample(self, count, jobs):
         """The rows of one merge of `count` checks, each a break of its own name."""

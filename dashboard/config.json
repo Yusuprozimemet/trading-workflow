@@ -10,5 +10,6 @@
   "test_count": {"files": "(^|/)test_[^/]*\\.py$", "test": "^ +(async )?def test_"},
   "code_under_tests": [],
   "counted_from": {},
-  "abilities": []
+  "abilities": [],
+  "driver": {"state": "../trading-workflow-run/state", "counter": "../agentic-workflow-driver/tooling/counts/driver-runs.py"}
 }

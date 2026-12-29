@@ -1,7 +1,9 @@
+import datetime
 import importlib.util
 import pathlib
 import tempfile
 import unittest
+from decimal import Decimal
 
 import numpy as np
 
@@ -72,6 +74,13 @@ class Helpers:
             except Exception as err:  # noqa: BLE001 (the file was run, or load broke)
                 self.fail(f"{type(err).__name__} instead of a refusal")
         self.fail("the file was not refused")
+
+    def runner(self):
+        if not (ROOT / "app" / "tester.py").exists():
+            self.fail("there is no app/tester.py")
+        from app.tester import run
+
+        return run
 
     def bbrsi(self):
         if not (ROOT / "strategies" / "bbrsi.py").exists():
@@ -200,3 +209,66 @@ class BbrsiTest(Helpers, unittest.TestCase):
                 f"{kind}: {int(np.sum(sell != ref_sell))} sell cells differ from the reference",
             )
             self.same((int(buy.sum()), int(sell.sum())), expected[kind])
+
+    def test_trades_on_invented_prices(self):
+        run = self.runner()
+        s = self.bbrsi()
+        from app.prices import invent
+
+        whole = {"random": 231, "dip": 351}
+        from_november = {"random": 44, "dip": 76}
+        for kind in ("random", "dip"):
+            prices = invent(1, kind)
+            got = len(run(s, prices).trades)
+            self.assertTrue(got == whole[kind], f"{kind}: {got!r} != {whole[kind]!r}")
+            got = len(run(s, prices, first=datetime.date(2024, 11, 1)).trades)
+            expected = from_november[kind]
+            self.assertTrue(
+                got == expected, f"{kind} from 2024-11-01: {got!r} != {expected!r}"
+            )
+        text = (ROOT / "app" / "tester.py").read_text(encoding="utf8")
+        for word in ("bbrsi", "listed", "strategies/"):
+            self.assertFalse(word in text, f"app/tester.py names {word!r}")
+
+    def test_every_trade_adds_up(self):
+        run = self.runner()
+        s = self.bbrsi()
+        from app.prices import invent
+
+        prices = {kind: invent(1, kind) for kind in ("random", "dip")}
+        november = datetime.date(2024, 11, 1)
+        for kind, first in (
+            ("random", None),
+            ("random", november),
+            ("dip", None),
+            ("dip", november),
+        ):
+            days = prices[kind].days
+            index = {day: number for number, day in enumerate(days)}
+            for trade in run(s, prices[kind], first=first).trades:
+                where = f"{kind} from {first}: {trade.share} decided {trade.decided}"
+                self.assertIn(trade.decided, index, f"{where}, not a day of the prices")
+                self.assertIn(
+                    trade.bought, index, f"{where}, bought {trade.bought}, not a day"
+                )
+                self.assertTrue(
+                    index[trade.bought] == index[trade.decided] + 1,
+                    f"{where}, bought {trade.bought} is not the day after",
+                )
+                self.assertTrue(
+                    trade.sold > trade.bought, f"{where}, sold {trade.sold} not after"
+                )
+                self.assertTrue(
+                    trade.amount == Decimal("1000.00"),
+                    f"{where}, amount {trade.amount!r}",
+                )
+                expected = (
+                    trade.proceeds
+                    - Decimal("1000.00")
+                    - trade.cost_bought
+                    - trade.cost_sold
+                )
+                self.assertTrue(
+                    trade.profit == expected,
+                    f"{where}, profit {trade.profit!r} != {expected!r}",
+                )

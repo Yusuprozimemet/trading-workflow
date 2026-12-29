@@ -253,15 +253,30 @@ class HandTradesTest(TesterHelpers, unittest.TestCase):
         run = self.runner()
         result = run(self.listed(), self.eight(), first=datetime.date(2024, 1, 5))
         self.same(len(result.trades), 2)
-        pairs = sorted((trade.share, trade.bought) for trade in result.trades)
-        self.same(
-            pairs,
-            [("AAA", datetime.date(2024, 1, 9)), ("BBB", datetime.date(2024, 1, 8))],
+        bought = sorted(
+            (trade.share, trade.bought, trade.bought_at) for trade in result.trades
         )
+        expected = [
+            ("AAA", datetime.date(2024, 1, 9), Decimal("24.00")),
+            ("BBB", datetime.date(2024, 1, 8), Decimal("46.00")),
+        ]
+        self.same(bought, expected)
         self.same(result.profit, Decimal("-55.81"))
         self.same(len(result.days), 5)
         self.same(result.days[0].day, datetime.date(2024, 1, 5))
         self.same(result.days[0].value, Decimal("2000.00"))
+
+        # from day 2: day 1's buy of AAA is before the test and is not traded
+        result = run(self.listed(), self.eight(), first=datetime.date(2024, 1, 3))
+        self.same(
+            sorted((t.share, t.bought, t.bought_at) for t in result.trades), expected
+        )
+        self.same(len(result.days), 7)
+
+        # a first day after the last: no days, no trades, no profit
+        result = run(self.listed(), self.eight(), first=datetime.date(2024, 2, 1))
+        self.same((result.days, result.trades), ([], []))
+        self.same(result.profit, Decimal(0))
 
 
 class TesterRefusesTest(TesterHelpers, unittest.TestCase):

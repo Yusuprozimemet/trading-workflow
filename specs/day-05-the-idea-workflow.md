@@ -1,6 +1,6 @@
 # Day 05 — The idea workflow: card, approval, tries, lock, one final test
 
-**Phase:** 1 · **Depends on:** Day 4 · **Expected PRs:** 5
+**Phase:** 1 · **Depends on:** Day 4 · **Expected PRs:** 6
 
 ## Goal
 An idea moves from its card to a verdict by steps the app records and enforces: approved before any
@@ -8,9 +8,26 @@ test, tried on older prices only, every try counted, locked with a fingerprint, 
 the newer prices with the limit for luck its turn gives it.
 
 ## In scope
-- `app/ideas.py`: `propose`, `approve`, `try_older`, `lock`, `final`, `ideas`. `app/record.py`: the
-  record. `app/__main__.py`: the command `idea` with six words: `propose`, `approve`, `try`, `lock`,
-  `final`, `list`.
+- `app/record.py`: `read(home)`, the record's lines as a list of dicts, oldest first (`[]` when
+  there is no `record.jsonl`), raising `ValueError` with the chain's line when it breaks; and
+  `add(home, idea, event, day, **fields)`, which reads first, appends one line and returns its dict.
+- `app/ideas.py`: `propose(home, card_path, today)`, `approve(home, name, today)`,
+  `try_older(home, name, prices, today, settings=None)`, `lock(home, name, prices, today, try_number=None)`,
+  `final(home, name, prices, today)`, `ideas(home)` and `fingerprint(strategy_path, settings,
+  shares, kind)`. `home` and `card_path` are paths, `today` a `datetime.date`, `prices` a Day 1
+  `Prices`, `settings` a dict of the settings the try changes. Each of the five steps returns the
+  dict of the last line it added; a refusal raises `ValueError` whose text is the refusal's line,
+  after adding the `refused` line where the table records one; the text of a refusal that
+  recorded `refused` is `<name> was refused: <the reason>`. `ideas` returns one string for each
+  idea; `fingerprint` returns 64 hex digits. `app.ideas` calls the check for a future price as
+  `uses_the_future(strategy, prices, settings)`, a name of its own module looked up at each call,
+  so a test can put a function in its place with `unittest.mock.patch("app.ideas.uses_the_future")`.
+- `app/__main__.py`: the command `idea` with six words: `propose`, `approve`, `try`, `lock`,
+  `final`, `list`, added through a helper as `_add_try_pass_mark` is (`main()` is 47 lines of 60);
+  and `test` and `future` on folders of real prices (C05.19).
+- The tests: `tests/test_ideas.py`, every class of this Day's `Test:` lines, each test importing
+  `app.ideas` or `app.record` inside itself (D04.10); and the edit C05.19 makes to
+  `tests/test_tester.py`.
 
 ## Out of scope
 - The planted ideas and BBRSI's card — Day 6. The page and its buttons — Days 7 and 8.
@@ -23,8 +40,9 @@ the newer prices with the limit for luck its turn gives it.
 | Track | Owner | Work |
 |---|---|---|
 | A | | the card and the record: C05.1–C05.4 |
-| B | | tries on older prices and the lock: C05.6–C05.11 |
-| C | | the final test, the list and the commands: C05.5, C05.12–C05.19 |
+| B | | tries on older prices and the lock: C05.6–C05.11, C05.20 |
+| C | | the final test and the list, with the command `idea` and its word `list`: C05.5, C05.12–C05.17 |
+| D | | the five other words of `idea`, and `test` and `future` on real prices: C05.18, C05.19; its PR re-records or retires the in-force breaks of Day 2's C02.13 and Day 3's C03.4 whose find it rewrites or makes occur twice (`specs/README.md`, "A later PR re-records or retires an earlier Day's break"), and changes no closed Day's spec |
 
 ## The workflow, exactly
 
@@ -36,31 +54,48 @@ it is outside the repository: a home inside the repository is refused, with
 
 **The card** is JSON: `name` (small letters, digits and hyphens), `kind` (`dip`; other kinds come in
 Phase 5), `rule` and `reason` in words, `strategy` (the file), `settings`, `shares`. The card's settings are the idea's own: they name
-exactly the settings of the strategy file, and a try without others runs with them. `propose`
-adds the pass mark in words and stores it.
+exactly the settings of the strategy file, and a try without others runs with them. A relative
+`strategy` path is read from the working directory, and the path as the card writes it is the
+`<strategy file>` of every line below. `propose` adds the key `pass_mark`, the text
+`good enough with 30 trades or more and a profit above holding after costs on the older prices`,
+and stores the card as `json.dumps(card, indent=2, sort_keys=True)` and a `\n`, in UTF-8; the
+SHA-256 recorded with `proposed` is that of the stored file's bytes.
 
-**The record** is one line of JSON for each event, added at the end, never rewritten: its number,
-the idea, the event, the day, and `prev`, the SHA-256 of the line before it (empty for the first).
+**The record** is one line of JSON for each event, added at the end, never rewritten: the keys
+`number` (1 for the first line), `idea`, `event`, `day` (`YYYY-MM-DD`) and `prev`, the SHA-256 in
+hex of the line before it, its UTF-8 bytes without its `\n` (empty for the first), then the
+event's own keys of the table below; each line is `json.dumps(line, sort_keys=True)`.
 Every command first reads the whole record and refuses a broken chain, naming the first line whose
 `prev` is not the SHA-256 of the line before it: `record.jsonl: the chain breaks at line 4`. The day comes from `--today`, or the computer's
 date without it.
 
 | Event | Needs | Records | Refused when |
 |---|---|---|---|
-| `proposed` | a card | the card's SHA-256 | a field is missing (`the card has no reason`); the name is in the record (`bbrsi is already in the record`); the kind is not built (`kind "pairs" is not built yet`); the settings are not the strategy file's (`the card's settings are not the strategy's`); `load` refuses the strategy file |
-| `approved` | proposed | | already approved (`bbrsi is already approved`); the stored card's text is not the one proposed (`the card of bbrsi was changed after it was proposed`), which every later step refuses too |
-| `try` | approved | the try's number, its settings, trades, profit above holding, `good enough` or `failed`, its file | not approved (`bbrsi is not approved`); locked (`bbrsi is locked`); a setting the strategy does not have (`bbrsi has no setting rsi_low`) |
+| `proposed` | a card | the card's SHA-256 | a field is missing (`the card has no reason`); the name is not small letters, digits and hyphens (`the name BBRSI may hold small letters, digits and hyphens only`); the name is in the record (`bbrsi is already in the record`); the kind is not built (`kind "pairs" is not built yet`); the settings are not the strategy file's (`the card's settings are not the strategy's`); `load` refuses the strategy file (its line) |
+| `approved` | proposed | | the name is not in the record (`bbrsi is not in the record`), which `try`, `lock` and `final` refuse too; already approved (`bbrsi is already approved`); the stored card's text is not the one proposed (`the card of bbrsi was changed after it was proposed`), which every later step refuses too |
+| `try` | approved | the try's number, its settings, trades, profit above holding, `good enough` or `failed`, its file | not approved (`bbrsi is not approved`); locked (`bbrsi is locked`); a setting the strategy does not have (`bbrsi has no setting rsi_low`); a share of the card the prices lack (`the prices have no S07`) |
 | `refused` | | the reason | |
-| `locked` | a try that was good enough | that try's settings, the fingerprint | no try (`bbrsi has not been tried`); the try named failed (`try 2 of bbrsi failed: nothing to lock`); locked already (`bbrsi is locked`) |
+| `locked` | a try that was good enough | that try's settings, the fingerprint | no try (`bbrsi has not been tried`); the try named does not exist (`bbrsi has no try 5`); the try named failed (`try 2 of bbrsi failed: nothing to lock`); locked already (`bbrsi is locked`) |
 | `opened` | locked | the limit for luck, how many ideas opened before | see below |
 | `verdict` | opened | the verdict and its numbers, its file | |
 
 - **Older prices** are the days up to 2024-10-31, **newer prices** the days from 2024-11-01 to
   2026-12-31; a later day in the folder is left out. A try hands the strategy the older days only.
+- **The shares** of a try and of the final test are the card's, in the card's order (every test's
+  card carries `S01`–`S20` in that order, except C05.8's `S21` case): the prices of
+  any other share are left out, and a share of the card the prices lack is refused before
+  anything is recorded.
+- **The settings of a try** are the card's, with those the try names put in their place. On the
+  command line each is `--settings <name>=<value>`, the value read with `json.loads` (`35` is the
+  number 35, `1.5` the number 1.5). A setting the strategy lacks is refused and records nothing:
+  it is a typing error, not a try.
+- A refusal of the table records nothing, except the two that record `refused`: the check for a
+  future price and a changed fingerprint.
 - **A try is good enough** with 30 trades or more and a profit above holding after costs; else it
   failed. A failed idea may be tried again, with other settings: each try is counted.
 - **The check for a future price** runs before an idea's first try, and again at the lock with the
-  settings being locked, both times on the older days only. A reason from it is recorded as `refused`, and the idea is refused for
+  settings being locked, both times on the older days only; before the first try it is handed that
+  try's settings (the card's, with those the try names in their place). A reason from it is recorded as `refused`, and the idea is refused for
   good: every later command for it answers `bbrsi was refused: <the reason>`.
 - **The lock** takes the last try, or the try named. **The fingerprint** is the SHA-256 of the
   strategy file's text with every line ending as `\n`, the locked settings as JSON with sorted
@@ -71,6 +106,16 @@ date without it.
   2024-11-01 on, counted against holding, the chance of luck against the limit, the verdict.
 - **The limit for luck** is `limit(n)` of Day 4, `n` the ideas of any kind that have an `opened`
   line in this home already.
+- **The list:** `ideas` gives `<name>: <state>, tries: <n>` for each idea, in the order proposed,
+  `<n>` its `try` lines. The state is the idea's last step: `proposed`, `approved`, `good enough`
+  or `failed` (its last try), `refused: <the reason>`, `locked`, `opened, no verdict`, or the
+  verdict (`pass`, `fail`, `not enough evidence`).
+- **The commands:** `python -m app idea <word> … --home <home> [--today YYYY-MM-DD]` print one line
+  and exit 0 when a step was recorded, or print the refusal's line and exit 1 (also when the
+  refusal recorded `refused`). The line of a step is `<name>: <event>, line <number> of the record`,
+  `<event>` being `proposed`, `approved`, `try <k> good enough` or `try <k> failed`, `locked`, or
+  the verdict for `final`, whose line number is the `verdict` line's. `list` prints the lines of
+  `ideas` and exits 0.
 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
@@ -83,7 +128,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C05.2 **new** — `propose` refuses, with the lines given above and no line added to the
       record: a card without `reason`, a name already in the record, the kind `pairs`, a name with
       a capital letter, settings with one of the strategy file's left out, a strategy file that
-      imports `os`, and a home inside the repository. Red today: there is no `propose`.
+      imports `os` (the line of Day 2's `load`), and a home inside the repository. Red today: there
+      is no `propose`.
       Test: `CardTest.test_propose_refuses`
       Plan: P18 "Idea card"; P12 "the results of real ideas"
 - [ ] C05.3 **new** — `approve` adds the `approved` event; a second `approve` and an `approve` of a
@@ -99,10 +145,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `RecordTest.test_chain` and `RecordTest.test_a_changed_line_stops_everything`
       Plan: P11 "Every idea is counted"
 - [ ] C05.5 **new** — `ideas` gives every idea of the record with its state and its number of
-      tries, in the order proposed: for a home with one idea proposed, one approved, one failed
-      after 2 tries, one refused, one locked and one with a verdict, six lines, the failed one
-      `failed, 2 tries` and the refused one with its reason. `python -m app idea list --home <home>`
-      prints them. Red today: there is no `ideas`.
+      tries, in the order proposed: for a home with `one` proposed, `two` approved, `three`
+      (`tests/strategies/listed.py`) failed after 2 tries, `four` (`planted/tomorrow.py`) refused at
+      its first try, `five` (BBRSI) locked after 1 try and `six` (BBRSI) with the verdict `pass`,
+      on the `dip` set of seed 5000, the six lines `one: proposed, tries: 0`,
+      `two: approved, tries: 0`, `three: failed, tries: 2`, `four: refused: <the reason of Day 3>,
+      tries: 0`, `five: locked, tries: 1` and `six: pass, tries: 1`, in that order.
+      `python -m app idea list --home <home>` prints them. Red today: there is no `ideas`.
       Test: `ListTest.test_every_idea_is_listed`
       Plan: P11 "failures included"; P01 "gets a verdict, and is recorded"
 - [ ] C05.6 **new** — `try_older` hands the strategy 2,304 days of an invented set and no more: a
@@ -119,8 +168,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `TryTest.test_good_enough_and_failed` and `TryTest.test_every_try_is_counted`
       Plan: P43 "Every try is counted"; P18 "count of tries"
 - [ ] C05.8 **new** — A try with `rsi_buy=35` runs with that setting and the card's other
-      settings; a try with `rsi_low=35` is refused with `<name> has no setting rsi_low` and is not
-      counted. `try_older` on an idea not approved is refused with `<name> is not approved`, and
+      settings; a try with `rsi_low=35` is refused with `<name> has no setting rsi_low` and adds no
+      line, so the idea is not refused and the next try is try 2. A try on a card whose shares
+      include `S21`, which the set lacks, is refused with `the prices have no S21` and adds no line. `try_older` on an idea not approved is refused with `<name> is not approved`, and
       after the stored card's text was edited with
       `the card of <name> was changed after it was proposed`. Red today: there is no `try_older`.
       Test: `TryTest.test_settings_of_a_try`, `TryTest.test_no_try_before_approval` and
@@ -128,15 +178,16 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P43 "Every try is counted"; P18 "approval"
 - [ ] C05.9 **new** — The first try of an idea whose strategy is `planted/tomorrow.py` records
       `refused` with the reason of Day 3 and runs no test: the record has no `try` line. A later
-      `try_older`, `lock` or `final` for it answers `<name> was refused: ` and the reason, and adds
-      nothing. Red today: there is no `try_older`.
+      `try_older` or `lock` for it answers `<name> was refused: ` and the reason, and adds
+      nothing (`final`'s half is C05.13's, in Track C). Red today: there is no `try_older`.
       Test: `TryTest.test_a_cheat_is_refused_for_good`
       Plan: P44 "the planted cheating idea must be refused"
 - [ ] C05.10 **new** — `lock` after a good-enough try records `locked` with that try's settings and
       a fingerprint of 64 hex digits; `lock` with try 1 named, after a failed try 2, locks try 1's
-      settings. `lock` with no try, and `lock` of a failed try, are refused with the lines of the
-      table. `try_older` on a locked idea is refused with `<name> is locked`. Red today: there is
-      no `lock`.
+      settings. `lock` with no try, `lock` of a failed try, `lock` of try 5 when there are two, and
+      `lock` after the stored card's text was edited, are refused with the lines of the table and
+      add nothing. `try_older` on a locked idea is refused with `<name> is locked`. Red today:
+      there is no `lock`.
       Test: `LockTest.test_lock_stores_settings_and_fingerprint` and `LockTest.test_lock_refuses`
       Plan: P18 "lock"; P30 "A locked idea is stored with a fingerprint of its text and settings"
 - [ ] C05.11 **new** — The fingerprint of a strategy file whose lines end in `\r\n` equals that of
@@ -155,8 +206,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P18 "final test, verdict"; P01 "is tested honestly, gets a verdict"
 - [ ] C05.13 **new** — A second `final` for the same idea is refused with
       `<name> opened the newer prices on <day>: they open once`, and adds nothing. `final` on an
-      idea that is not locked is refused with `<name> is not locked`. Red today: there is no
-      `final`.
+      idea that is not locked is refused with `<name> is not locked`; on a locked idea whose stored
+      card's text was then edited, with `the card of <name> was changed after it was proposed`;
+      on an idea refused by the check for a future price (C05.9), with `<name> was refused: ` and
+      the reason; each adds nothing. Red today: there is no `final`.
       Test: `FinalTest.test_the_newer_prices_open_once` and `FinalTest.test_final_needs_a_lock`
       Plan: P31 "opened once for each locked idea"; P42 "once"
 - [ ] C05.14 **new** — When one digit of the strategy file is changed after the lock, `final`
@@ -184,9 +237,12 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P31 "so the download comes after that day"
 - [ ] C05.18 **new** — `python -m app idea propose <card file> --home <home>`, then `approve`,
       `try`, `lock` and `final`, each as `python -m app idea <word> <name> --home <home>`, with
-      `--prices <folder>` for `try` and `final`, `--settings rsi_buy=35` for `try` and `--try 1`
-      for `lock`: each prints one line that says what was recorded, or the refusal, and exits 0 or
-      1; with `--today 2027-01-04` the event's day is 2027-01-04. With a number changed in line 3
+      `--prices <folder>` for `try`, `lock` and `final`, `--settings rsi_buy=35` for `try` and `--try 1`
+      for `lock`, on BBRSI's card and the saved `dip` set of seed 5000: they print
+      `bbrsi: proposed, line 1 of the record`, `bbrsi: approved, line 2 of the record`,
+      `bbrsi: try 1 good enough, line 3 of the record`, `bbrsi: locked, line 4 of the record` and
+      `bbrsi: pass, line 6 of the record`, each exiting 0; a second `final` prints C05.13's line
+      and exits 1; with `--today 2027-01-04` the event's day is 2027-01-04. With a number changed in line 3
       of the record, each of the six words answers `record.jsonl: the chain breaks at line 4`.
       Red today: `app` knows no `idea`.
       Test: `CommandTest.test_idea_from_card_to_verdict` and
@@ -194,11 +250,30 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P01 "An idea goes in"
 - [ ] C05.19 **new** — `python -m app test` and `python -m app future` on a folder of prices with no
       `invented.txt` use the days up to 2024-10-31 only, and `test` prints
-      `the newer prices stay closed: they open for a locked idea, once` after its line; on a folder
-      with `invented.txt` they use every day, as on Days 2 and 3. Red today: both use every day of
-      any folder.
-      Test: `CommandTest.test_newer_prices_stay_closed_outside_the_workflow`
+      `the newer prices stay closed: they open for a locked idea, once` after its line (not after
+      a refusal, whose output stays one line); on a folder with `invented.txt` they use every day,
+      as on Days 2 and 3. The test saves the `dip` set of seed 5000 and deletes its `invented.txt`;
+      its strategy, written in the test, reads the next day's close only when it is handed more
+      than 2,304 days, so `future` prints `no future price used` on that folder and the reason of
+      Day 3 on the same folder with `invented.txt`. `CommandTest.test_test_prints_and_writes` of
+      `tests/test_tester.py`, whose eight days have no `invented.txt`, expects the new line after
+      `3 trades, profit 39.42 after costs of 6.05` in both of its runs; its refusal tests are
+      unchanged. The rest of C02.13 stays as it was: `test` writes its record only with `--out`,
+      and a refused strategy file or folder prints its one line and exits 1, with no traceback
+      (`CommandTest.test_test_refused_file` and `test_test_refused_prices`, still green). Red today: both use every day of any folder.
+      Replaces: C02.13 — was: `test` prints one line, `3 trades, profit 39.42 after costs of 6.05`, on any folder
+      Test: `CommandTest.test_newer_prices_stay_closed_outside_the_workflow` and
+      `CommandTest.test_test_prints_and_writes`
       Plan: P42 "The newer prices open only for a locked idea, once"
+- [ ] C05.20 **new** — The check for a future price is handed the settings it checks: with a
+      function of the test's in place of `app.ideas.uses_the_future` that records what it is
+      handed and returns `None`, BBRSI's first try is checked once with the card's settings, a
+      second try with `rsi_buy=35` is not checked, and `lock` of try 2 checks once with try 2's
+      settings (`rsi_buy` 35), each time on the 2,304 older days. When the function returns a
+      reason at the lock, `lock` records `refused` with that reason and no `locked` line. Red
+      today: there is no `lock`.
+      Test: `LockTest.test_the_check_at_the_lock`
+      Plan: P44 "the planted cheating idea must be refused"; P42 "The newer prices open only for a locked idea"
 
 ## Verify
 ```bash
@@ -221,3 +296,51 @@ python -m unittest discover -s tests
 - Day 6 leans on `lock` with a try named (the tuned idea locks the best of 27 tries) and on
   C05.14's "no `opened` line".
 - Day 8 adds one event, `stopped`.
+- **Known limit:** `test` and `future` read every day of a folder that holds an `invented.txt`, so
+  that file put into a folder of real prices opens the newer prices outside the workflow. The
+  workflow's own `try` and `final` cut the days whatever the folder holds.
+- **Known limit:** C05.15 serves P38's "whatever its kind" only in its halving: every idea of
+  this Day is `dip`, so code that counted `dip` ideas only would pass. The other kinds, and the
+  check of it, come in Phase 5.
+- **Assumed:** none. The day comes from Python's own date, and the rule for a home inside the
+  repository is `_inside` of Day 3 (`app/download.py`); nothing outside the repository is relied on.
+- H04.1 (Day 4) is picked up by C05.19's `Replaces: C02.13` line and its edit of
+  `CommandTest.test_test_prints_and_writes`. H04.2 (Day 4) is picked up by "The shares" above and
+  C05.8's `S21` case; which shares Day 6's planted cards carry stays with Day 6's spec-auditor.
+  D03.20 (Day 3, "no test passed `settings`, as Day 5 will") is picked up by C05.20.
+- **Defect** D05.1 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  C05.19 changed `test`'s output, which `CommandTest.test_test_prints_and_writes` compares whole,
+  with no `Replaces:` line and no edited test named (H04.1, dropped); both are named now.
+- **Defect** D05.2 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  C05.9's test, in Track B, checked `final`, which Track C builds; that half moved to C05.13.
+- **Defect** D05.3 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  the refusals of a name with a capital letter and of a name not in the record had no line; the
+  table gives both now.
+- **Defect** D05.4 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  `ideas`' lines and the commands' lines and exit codes were given for two states and no word;
+  "The list" and "The commands" give them, and C05.5 and C05.18 spell them out.
+- **Defect** D05.5 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  In scope named no signature, no `fingerprint`, no record keys, no hashing rule, no pass-mark key
+  and no seam for C05.6's stand-in check; each is named now.
+- **Defect** D05.6 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  no criterion checked the check for a future price at the lock with the locked settings (D03.20's
+  hand-off); C05.20 does.
+- **Defect** D05.7 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  the card's shares in a try and the final test, and a folder lacking one, were unsaid (H04.2);
+  "The shares" and C05.8's `S21` case say them.
+- **Defect** D05.8 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  `lock` and `final` after a card edit, `lock` of a try that does not exist, the type of a try's
+  setting, whether a refused setting records anything, and where a card's strategy path is read
+  from were unsaid; each is said now.
+- **Defect** D05.9 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  Track C held nine criteria, where tracks of one to four had measured 173 to 446 changed lines;
+  the commands and C05.19 are Track D now, and the Day expects 6 PRs.
+- **Defect** D05.10 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  C05.19's `future` half was red only with a strategy that reads the future after 2024-10-31 only,
+  which no line named; it is named now.
+- **Defect** D05.11 — found: auditor · at: audit · cause: spec · made: Day 05 · catchable: auditor ·
+  found on the recheck: `lock` was given no prices for its check for a future price; C05.5 ran
+  `idea list`, which no track built before Track D; Track D's rewrite of `_test` and `_future` left
+  Day 2's and Day 3's breaks there unowned; the test cards' shares, which decide `pass`, were
+  unsaid; `Replaces: C02.13` would retire C02.13's refusals unstated; the settings of the first
+  try's check and the text of a recorded refusal were unsaid. Each is said now.

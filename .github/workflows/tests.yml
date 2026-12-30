@@ -21,12 +21,13 @@ jobs:
   # command is in PROJECT_TESTS in tooling/gates/pre-push.py.
   #
   # Keep the name's "Project tests, shard N": the dashboard reads the slowest shard by it. A suite
-  # near 5 minutes has outgrown its shard: split it over more numbers in the matrix, each running
-  # its part by ${{ matrix.shard }}, rather than raising the limit.
+  # near 8 minutes has outgrown its shard: split it over more numbers in the matrix, each running
+  # its part by ${{ matrix.shard }}, rather than raising the limit. It was raised once, from 5, by
+  # the maintainer: shard 2's three tests share one set of runs that takes most of 5 minutes (#58).
   project:
     name: Project tests, shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:

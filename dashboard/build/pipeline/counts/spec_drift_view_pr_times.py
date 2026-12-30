@@ -13,7 +13,7 @@ from spec_drift_common import COUNTED_FROM
 # with the later ones, 1 unless it says (the driver's is 437, where its full local test run ended).
 FROM, LAST, NEED, TIMES, OVER = COUNTED_FROM["pr_times"], 10, 3, 1.5, 60
 # These hold from the first row: CI in all, and one of the jobs tests.yml stops at JOB_STOP seconds.
-CI_LIMIT, JOB_LIMIT, JOB_STOP = 300, 240, 300
+CI_LIMIT, JOB_LIMIT, JOB_STOP = 300, 420, 480
 LISTED = 5  # the pull requests whose flags are written out above the table
 JOB = re.compile(r"Project tests, (shard \d+)$")  # the project's test job of tests.yml
 OPEN, CI, SLOWEST = "CI, open to green", "CI, last push", "slowest test job"
@@ -38,7 +38,7 @@ HOW = (
     ("Red.", f"A step is red when it took over {TIMES} times the median of up to {LAST} earlier pull requests of its kind, and at least a "
      f"minute over it, and also over {TIMES} times their median in seconds for each changed line: a large change may take longer, "
      f"and a small one may cost more for each line, without a flag. CI is judged on its time alone. " + (f"The medians start at #{FROM}, and a" if FROM > 1 else "A") + f" step needs {NEED} earlier "
-     "times. CI is also red over 5 minutes, and a test job over 4 of the 5 minutes it is stopped at. \"Too few yet\" means the steps had nothing to be compared with."),
+     "times. CI is also red over 5 minutes, and a test job over 7 of the 8 minutes it is stopped at. \"Too few yet\" means the steps had nothing to be compared with."),
     ("Never red.", "From green to merged and the wait for the maintainer are the maintainer's own time. The two totals, open to green, other "
      "commands, the session's own reading and writing and what is not accounted for are shown, not judged. A flag only reports: nothing acts on it."),
     ("What cannot be measured.", "The maintainer's reading and thinking, why a session's own time was long, steps joined in one command, "

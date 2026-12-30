@@ -213,10 +213,14 @@ python -m app planted dip
   CI's "Track tests seen red" runs each test in its own process, so there the tuned sets run three
   times.
 - **Departure** (Track A, as the answer to #59 asks): CI runs the project's tests in three shards,
-  `python -m tests.shards <1 to 3>`, each under the same 5-minute limit: 2 runs the three tests of
+  `python -m tests.shards <1 to 3>`: 2 runs the three tests of
   the tuned idea, 3 the worthless and the good, 1 every other test, a new one included.
   `ShardsTest` checks that the shards together run each test once. `python -m unittest discover -s
   tests` still runs them all in one process.
+- **Departure** (Track A, the maintainer's decision, 30 Dec 2026; it replaces "Keep the 5-minute
+  limit" in the answer to #59): each shard is stopped at 8 minutes, not 5. Shard 2 passed in 4 min
+  46 s, and more shards cannot help: its three tests share the tuned idea's 100 sets. No test, seed
+  or mark changed.
 - **Defect** D06.7 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
   catchable: track-reviewer · the brief compared whole settings dicts and whole result lists with
   `assertEqual`, whose failure line unittest shortens to "[N chars]", which `break.py` refuses; short

@@ -154,18 +154,18 @@ class PrTimesTest(unittest.TestCase):
         self.assertEqual(flags([*past, row(440, brief=900)], 440), [])
 
     def test_the_limits_on_githubs_checks_hold_from_the_first_row(self):
-        self.assertEqual(flags([row(435, ci=300, shard=240)], 435), [])
+        self.assertEqual(flags([row(435, ci=300, shard=420)], 435), [])
         self.assertEqual(
-            flags([row(435, ci=301, shard=241)], 435),
+            flags([row(435, ci=301, shard=421)], 435),
             [
                 "CI took 5:01, over its limit of 5:00",
-                "Project tests, shard 2 took 4:01, over 4:00 of the 5:00 it is stopped at",
+                "Project tests, shard 2 took 7:01, over 7:00 of the 8:00 it is stopped at",
             ],
         )
-        got = cells([row(435, ci=301, shard=241)], 435)
+        got = cells([row(435, ci=301, shard=421)], 435)
         self.assertEqual(got["CI, last push"][0], "5:01")
         self.assertIn("over its limit", got["CI, last push"][1])
-        self.assertEqual(got["slowest test job"][0], "4:01 (shard 2)")
+        self.assertEqual(got["slowest test job"][0], "7:01 (shard 2)")
         self.assertIn("it is stopped at", got["slowest test job"][1])
 
     def test_ci_over_its_limit_and_its_median_is_one_flag(self):
@@ -173,12 +173,12 @@ class PrTimesTest(unittest.TestCase):
         self.assertEqual(len(flags([*past, row(440, ci=400)], 440)), 1)
         self.assertIn("usual for code", flags([*past, row(440, ci=200)], 440)[0])
 
-    def test_the_test_job_is_the_one_the_workflow_stops_at_five_minutes(self):
+    def test_the_test_job_is_the_one_the_workflow_stops_at_eight_minutes(self):
         with open(os.path.join(ROOT, ".github", "workflows", "tests.yml"), encoding="utf-8") as f:
             job = re.search(
                 r"name: Project tests, shard .*?timeout-minutes: (\d+)", f.read(), re.DOTALL
             )
-        self.assertEqual(job.group(1), "5")
+        self.assertEqual(job.group(1), "8")
         # Only that job is timed as a test job, by the name the workflow gives it.
         timed = [n for n in ("Project tests, shard 1", "Other tests, shard 1", "Dashboard tests") if views.pr_times.__globals__["JOB"].match(n)]
         self.assertEqual(timed, ["Project tests, shard 1"])
@@ -255,7 +255,7 @@ class PrTimesTest(unittest.TestCase):
 
     def test_the_line_above_the_table_counts_the_flags(self):
         self.assertIn("No red flag", views.pr_times([row(437)])["say"])
-        said = views.pr_times([row(437, ci=400), row(438, ci=400, shard=299)])["say"]
+        said = views.pr_times([row(437, ci=400), row(438, ci=400, shard=479)])["say"]
         self.assertIn("3 red flags on 2 of 2 pull requests", said)
         self.assertIn("#438", said)
 

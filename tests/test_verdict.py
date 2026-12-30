@@ -346,4 +346,6 @@ class TryPassMarkTest(unittest.TestCase):
     def test_only_dip(self):
         done = _run_trial(kind="random")
         self.assertEqual(done.returncode, 2)
-        self.assertIn("invalid choice: 'random'", done.stderr)
+        self.assertTrue(
+            "invalid choice: 'random'" in done.stderr, "the kind random was not refused"
+        )

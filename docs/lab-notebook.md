@@ -29,6 +29,22 @@
 - **Departure:** Track B ran its breaks before the track-reviewer's read of the diff (D02.27).
 - **Not measured:** the speed of a run that Day 6 needs (H02.2).
 
+### Day 03 — The check for a future price, and the download (closed 30 Dec 2026)
+
+- **PRs:** 6 of 6 expected: the spec change #20, Tracks 0 #23, A #24, B #28 and C #31, and the
+  close; one area PR besides, #26, the maintainer's answer that opened Track B's gate.
+- **Criteria:** 14 of 14 ticked, 13 `new`, each seen red on `main` before its code, and 1 `hold`
+  (C03.13); each broken on purpose at least once (29 breaks, `specs/breaks/day-03.json`).
+- **Defects:** 39. auditor 12, track-reviewer 24, review 1, driver reviewer 1, CI 1.
+  Causes: process 18, spec 16, implementation 5. Escapes: 0.
+  Catchable earlier: 6 of 39 (D03.13 found by driver reviewer, catchable by spec-change PR; D03.14 found by track-reviewer, catchable by auditor; D03.15 found by track-reviewer, catchable by auditor; D03.16 found by track-reviewer, catchable by auditor; D03.32 found by CI, catchable by self; D03.36 found by review, catchable by track-reviewer).
+- **Escapes per day:** 0: all 39 are `made: Day 03`
+- **Cost:** the `dashboard-data` branch holds no row for Day 3 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Departures:** two in Track C, recorded in the Notes: `download`'s `feed=None` keyword, and
+  `<folder>: no prices` when no file was written.
+- **Not run:** the download on real prices, and Alpaca's answer as the spec assumes it (H03.1).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

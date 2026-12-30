@@ -3,6 +3,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -392,19 +393,42 @@ class RecordOfATestTest(TesterHelpers, unittest.TestCase):
         self.same(trades[-1]["at_end"], True)
 
 
+PEEK = """import numpy as np
+
+SETTINGS = {}
+
+
+def indicators(close, settings):
+    return {}
+
+
+def buy(close, ind, settings):
+    close = np.asarray(close)
+    if close.shape[0] <= 2304:
+        return np.full(close.shape, False, dtype=bool)
+    later = np.concatenate([close[1:], close[-1:]])
+    return later > close * 1.02
+
+
+def sell(close, ind, settings):
+    close = np.asarray(close)
+    return np.full(close.shape, close.shape[0] > 2304, dtype=bool)
+"""
+
+
 class CommandTest(unittest.TestCase):
-    def run_test_command(self, cwd, *args):
+    def run_test_command(self, cwd, *args, command="test"):
         env = dict(os.environ, PYTHONPATH=str(ROOT))
         done = subprocess.run(
-            [sys.executable, "-m", "app", "test", *args],
+            [sys.executable, "-m", "app", command, *args],
             check=False,
             cwd=cwd,
             env=env,
             capture_output=True,
             text=True,
         )
-        if "invalid choice: 'test'" in done.stderr:
-            self.fail("app knows no test")
+        if f"invalid choice: '{command}'" in done.stderr:
+            self.fail(f"app knows no {command}")
         return done
 
     def eight_folder(self, folder, skip=None):
@@ -429,8 +453,10 @@ class CommandTest(unittest.TestCase):
                 "--out",
                 str(root / "record.json"),
             )
-            self.assertEqual(
-                done.stdout, "3 trades, profit 39.42 after costs of 6.05\n"
+            self.assertTrue(
+                done.stdout
+                == "3 trades, profit 39.42 after costs of 6.05\nthe newer prices stay closed: they open for a locked idea, once\n",
+                "test printed another output",
             )
             self.assertEqual(done.returncode, 0)
             written = root / "record.json"
@@ -449,8 +475,10 @@ class CommandTest(unittest.TestCase):
 
             strategy = str(ROOT / LISTED_FILE)
             done = self.run_test_command(root, strategy, "--prices", "eight")
-            self.assertEqual(
-                done.stdout, "3 trades, profit 39.42 after costs of 6.05\n"
+            self.assertTrue(
+                done.stdout
+                == "3 trades, profit 39.42 after costs of 6.05\nthe newer prices stay closed: they open for a locked idea, once\n",
+                "test printed another output",
             )
             self.assertEqual(done.returncode, 0)
             self.assertEqual(sorted(os.listdir(root)), ["eight", "record.json"])
@@ -491,3 +519,63 @@ class CommandTest(unittest.TestCase):
             self.assertEqual(done.returncode, 1)
             self.assertFalse("Traceback" in done.stderr, "a traceback came with it")
             self.assertFalse((root / "result.json").exists(), "result.json was written")
+
+    def test_newer_prices_stay_closed_outside_the_workflow(self):
+        from app.prices import invent, save
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            save(invent(5000, "dip"), root / "dip")
+            self.assertTrue((root / "dip" / "invented.txt").exists(), "no invented.txt")
+            shutil.copytree(root / "dip", root / "closed")
+            (root / "closed" / "invented.txt").unlink()
+            (root / "peek.py").write_bytes(PEEK.encode("utf8"))
+
+            done = self.run_test_command(
+                root, "peek.py", "--prices", "closed", "--out", "closed.json"
+            )
+            self.assertTrue(
+                done.stdout
+                == "0 trades, profit 0.00 after costs of 0.00\nthe newer prices stay closed: they open for a locked idea, once\n",
+                "test did not keep the newer prices closed",
+            )
+            self.assertTrue(done.returncode == 0, "test did not exit 0")
+            self.assertTrue(
+                (root / "closed.json").exists(), "no closed.json was written"
+            )
+            days = json.loads((root / "closed.json").read_bytes())["days"]
+            self.assertTrue(len(days) == 2304, "test was handed the newer prices")
+            self.assertTrue(
+                days[-1]["day"] == "2024-10-31", "test was handed the newer prices"
+            )
+
+            done = self.run_test_command(
+                root, "peek.py", "--prices", "dip", "--out", "dip.json"
+            )
+            self.assertTrue(
+                done.stdout == "4617 trades, profit -2806.36 after costs of 9240.41\n",
+                "test did not use every day of an invented set",
+            )
+            self.assertTrue(done.returncode == 0, "test did not exit 0")
+            days = json.loads((root / "dip.json").read_bytes())["days"]
+            self.assertTrue(
+                len(days) == 2869, "test did not use every day of an invented set"
+            )
+
+            done = self.run_test_command(
+                root, "peek.py", "--prices", "closed", command="future"
+            )
+            self.assertTrue(
+                done.stdout == "no future price used\n",
+                "future was handed the newer prices",
+            )
+            self.assertTrue(done.returncode == 0, "future did not exit 0")
+            done = self.run_test_command(
+                root, "peek.py", "--prices", "dip", command="future"
+            )
+            self.assertTrue(
+                done.stdout
+                == "used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled\n",
+                "future did not use every day of an invented set",
+            )
+            self.assertTrue(done.returncode == 1, "future did not exit 1")

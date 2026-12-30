@@ -246,3 +246,18 @@ python -m app planted dip
 - **Defect** D06.12 — found: CI · at: Track A pull request · cause: spec · made: Day 06 ·
   catchable: auditor · the spec put about 19 minutes of one core's work in `PlantedTest` and did not
   set it against the 5-minute limit of "Project tests, shard 1", which stopped it on #58.
+- **Defect** D06.13 — found: track-reviewer · at: Track B diff · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the planned breaks reached only the edited half of C06.6, so
+  `changed_after_its_lock(edit=False)` ending `pass` was never seen failing; a fourth break (the
+  copy edited when edit is False) covers it.
+- **Defect** D06.14 — found: track-reviewer · at: Track B diff · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the PR draft counted 119 changed lines (insertions only; the diff was
+  123) and called five runs four.
+- **Defect** D06.15 — found: track-reviewer · at: Track B brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief left the test file's docstring at C06.1 to C06.4 and did not
+  list Track A's break finds in `app/planted.py` that new code must not repeat; both are in the
+  brief now.
+- **Defect** D06.16 — found: review · at: Track B diff · cause: implementation · made: Day 06 ·
+  catchable: track-reviewer · the two new strategies' docstrings said "below the highest close" and
+  "the average of the two days either side", not the spec's 80% and five days; corrected before the
+  commit.

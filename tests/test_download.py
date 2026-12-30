@@ -110,6 +110,13 @@ class DownloadTest(unittest.TestCase):
             self.assertEqual(query.get(key), want.get(key), key)
         self.assertEqual(query, want)
 
+    def through_dot_dot(self, name):
+        """A path to name in the repository that starts outside it and comes back in
+        through ..: only a check that follows .. finds it inside. The test's folder is
+        resolved first, since .. after a linked folder would end elsewhere."""
+        base = self.tmp.resolve()
+        return os.path.join(base, os.path.relpath(ROOT / name, base))
+
     def assert_file(self, name, want):
         self.assertEqual((self.out / name).read_bytes(), want, name)
 
@@ -179,7 +186,10 @@ class DownloadTest(unittest.TestCase):
             "PEP.csv", b"day,close\n2016-01-04,100.10\n2016-01-05,100.25\n"
         )
         self.assert_file("V.csv", b"day,close\n2016-01-04,75.00\n2016-01-05,75.50\n")
+        self.check_the_feed()
 
+    def check_the_feed(self):
+        """A second run, with --feed iex: the query asks for it and the report names it."""
         fake = FakeAlpaca([page({"KO": [bar("2016-01-04", 42.4)]})])
         with fake:
             done = self.run_download(
@@ -376,10 +386,7 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 0, "requests")
         self.assertFalse((ROOT / "refused-prices").exists(), "the folder was made")
 
-        # from outside the repository, back into it through ..: only following .. finds it
-        path = os.path.join(
-            self.tmp, os.path.relpath(ROOT / "refused-prices", self.tmp)
-        )
+        path = self.through_dot_dot("refused-prices")
         fake = FakeAlpaca([])
         with fake:
             done = self.run_download(self.key, path, fake.url, "--shares", "KO")
@@ -391,6 +398,15 @@ class DownloadTest(unittest.TestCase):
             "the .. path's line",
         )
         self.assertFalse((ROOT / "refused-prices").exists(), "the folder was made")
+
+        import datetime
+
+        from app.download import refusal
+
+        refused = refusal(ROOT, self.key, datetime.date(2000, 1, 1))
+        self.assertTrue(
+            refused is not None, "the repository's own folder is not refused"
+        )
 
     def test_refuses_a_key_in_the_repository(self):
         self.assertFalse(
@@ -411,10 +427,7 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 0, "requests")
         self.assertFalse(self.out.exists(), "the folder was made")
 
-        # from outside the repository, back into it through ..: only following .. finds it
-        path = os.path.join(
-            self.tmp, os.path.relpath(ROOT / "missing-key.json", self.tmp)
-        )
+        path = self.through_dot_dot("missing-key.json")
         fake = FakeAlpaca([])
         with fake:
             done = self.run_download(path, self.out, fake.url, "--shares", "KO")
@@ -451,6 +464,17 @@ class DownloadTest(unittest.TestCase):
             ["KO.csv", "download-report.txt"],
             "files",
         )
+
+        fake = FakeAlpaca([page({})])
+        with fake:
+            done = self.run_download(
+                self.key, self.tmp / "none", fake.url, "--shares", "GM"
+            )
+        self.assert_lines(
+            done.stdout.splitlines(),
+            [ASKED.format(1, "Alpaca's choice"), "GM: no prices"],
+        )
+        self.assertEqual(done.returncode, 1, "exit code when no share has a price")
 
     def test_another_source(self):
         import datetime
@@ -504,16 +528,17 @@ class DownloadTest(unittest.TestCase):
             calls == [(["KO", "PEP"], datetime.date(2016, 1, 1), end)],
             "the source's arguments",
         )
+        self.assert_same_files("other", "alpaca")
+
+    def assert_same_files(self, one, other):
+        """The two folders under the test's folder hold the same files, byte for byte."""
         names = ["KO.csv", "PEP.csv", "download-report.txt"]
-        self.assertEqual(
-            sorted(p.name for p in (self.tmp / "other").iterdir()), names, "other"
-        )
-        self.assertEqual(
-            sorted(p.name for p in (self.tmp / "alpaca").iterdir()), names, "alpaca"
-        )
+        for folder in (one, other):
+            got = sorted(p.name for p in (self.tmp / folder).iterdir())
+            self.assertEqual(got, names, folder)
         for name in names:
-            same = (self.tmp / "other" / name).read_bytes() == (
-                self.tmp / "alpaca" / name
+            same = (self.tmp / one / name).read_bytes() == (
+                self.tmp / other / name
             ).read_bytes()
             self.assertTrue(same, name)
 

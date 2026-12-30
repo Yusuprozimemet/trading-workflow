@@ -1,6 +1,10 @@
 import datetime
 import math
+import os
 import pathlib
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from decimal import Decimal
@@ -270,3 +274,76 @@ class HoldingTest(VerdictHelpers, unittest.TestCase):
         self.assertEqual(a.holding.profit, Decimal("120.04"))
         self.assertEqual(a.profit, Decimal("-1.19"))
         self.assertTrue(a.profit < 0)
+
+
+LINE = re.compile(
+    r"^(worthless|good): pass (\d+), fail (\d+), not enough evidence (\d+) of 100; "
+    r"(\d+) trades on average$"
+)
+
+
+def _run_trial(*extra, kind="dip"):
+    """Run `python -m app try-pass-mark <kind>` with these options, from the repository's root."""
+    env = dict(os.environ, PYTHONPATH=str(ROOT))
+    return subprocess.run(
+        [sys.executable, "-m", "app", "try-pass-mark", kind, *extra],
+        check=False,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+class TryPassMarkTest(unittest.TestCase):
+    """The 200 invented sets take about 25 s a run: the run without --limit is shared."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.done = _run_trial()
+
+    def lines(self, done):
+        """{"worthless": (pass, fail, not enough, trades), "good": (...)} from the two lines."""
+        printed = done.stdout.splitlines()
+        if "invalid choice: 'try-pass-mark'" in done.stderr:
+            self.fail("app knows no try-pass-mark: invalid choice: 'try-pass-mark'")
+        # a fixed message: stderr may hold an absolute path, which break.py refuses
+        self.assertEqual(len(printed), 2, "the trial did not print two lines")
+        found = {}
+        for text in printed:
+            match = LINE.match(text)
+            self.assertIsNotNone(match, f"not the trial's form: {text}")
+            found[match.group(1)] = tuple(int(g) for g in match.groups()[1:])
+        self.assertEqual(sorted(found), ["good", "worthless"])
+        return found
+
+    def test_worthless_rarely_passes(self):
+        found = self.lines(self.done)
+        self.assertLessEqual(found["worthless"][0], 5)
+
+    def test_good_passes(self):
+        found = self.lines(self.done)
+        self.assertGreaterEqual(found["good"][0], 95)
+        self.assertGreaterEqual(found["good"][3], 30)
+        self.assertEqual(self.done.returncode, 0)
+
+    def test_counts_add_up(self):
+        found = self.lines(self.done)
+        for name, (passed, failed, not_enough, _) in found.items():
+            with self.subTest(line=name):
+                self.assertEqual(passed + failed + not_enough, 100)
+
+    def test_without_the_limit(self):
+        limited = _run_trial("--limit", "1")
+        shared = self.lines(self.done)
+        found = self.lines(limited)
+        for name in ("worthless", "good"):
+            self.assertEqual(found[name][1], shared[name][1])
+            self.assertEqual(found[name][3], shared[name][3])
+        self.assertGreater(found["worthless"][0], 5)
+        self.assertEqual(limited.returncode, 1)
+
+    def test_only_dip(self):
+        done = _run_trial(kind="random")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("invalid choice: 'random'", done.stderr)

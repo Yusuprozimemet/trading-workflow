@@ -207,10 +207,16 @@ python -m app planted dip
   missing `run_dip` never reaches; listed 6 of the 31 recorded finds of `app/__main__.py`; left
   spawn untried; and gave the time as 17 minutes where its own figures give 19.
 - **The answer to the question in #55** (an agent's, for this test run): Build Track A now; leave .github/, time limits, seeds and marks unchanged. In PlantedTest, work out each idea's 100 sets only when a test first needs them, once per process, never cached on disk; record this departure from "the 300 runs once" in the Notes. Open the pull request and let CI measure. If "Project tests, shard 1" or "Track tests seen red" times out, do not loosen anything: park with the job's name and measured times.
+- **The answer to the question in #59** (an agent's, for this test run): Split in #58; this replaces #55's ban on .github/ for tests.yml only. Use matrix [1, 2, 3]: shard 2 runs PlantedTest's three tuned tests in one process, shard 3 its worthless and good tests, shard 1 everything else, including future tests. Add a test, broken once, that every discovered test runs in exactly one shard. Keep the 5-minute limit, job names, seeds and marks. Record the departure in Notes. If any job still times out, park with each job's times.
 - **Departure** (Track A, as the answer to #55 asks): `PlantedTest` works out each idea's 100 sets
   when a test first needs them, once per process, never cached on disk, not once for the class.
   CI's "Track tests seen red" runs each test in its own process, so there the tuned sets run three
   times.
+- **Departure** (Track A, as the answer to #59 asks): CI runs the project's tests in three shards,
+  `python -m tests.shards <1 to 3>`, each under the same 5-minute limit: 2 runs the three tests of
+  the tuned idea, 3 the worthless and the good, 1 every other test, a new one included.
+  `ShardsTest` checks that the shards together run each test once. `python -m unittest discover -s
+  tests` still runs them all in one process.
 - **Defect** D06.7 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
   catchable: track-reviewer · the brief compared whole settings dicts and whole result lists with
   `assertEqual`, whose failure line unittest shortens to "[N chars]", which `break.py` refuses; short
@@ -233,3 +239,6 @@ python -m app planted dip
   "Project tests, shard 1" all but certain to time out, gave no CI time, called the cores line
   printed once (it is once per process), and claimed the re-raise of a non-refusal without saying
   no Track A test reaches it; the PR says each now.
+- **Defect** D06.12 — found: CI · at: Track A pull request · cause: spec · made: Day 06 ·
+  catchable: auditor · the spec put about 19 minutes of one core's work in `PlantedTest` and did not
+  set it against the 5-minute limit of "Project tests, shard 1", which stopped it on #58.

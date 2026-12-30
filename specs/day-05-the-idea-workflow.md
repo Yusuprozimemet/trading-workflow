@@ -25,9 +25,11 @@ the newer prices with the limit for luck its turn gives it.
 - `app/__main__.py`: the command `idea` with six words: `propose`, `approve`, `try`, `lock`,
   `final`, `list`, added through a helper as `_add_try_pass_mark` is (`main()` is 47 lines of 60);
   and `test` and `future` on folders of real prices (C05.19).
-- The tests: `tests/test_ideas.py`, every class of this Day's `Test:` lines, each test importing
-  `app.ideas` or `app.record` inside itself (D04.10); and the edit C05.19 makes to
-  `tests/test_tester.py`.
+- The tests: `tests/test_ideas.py`, every class of this Day's `Test:` lines but `FinalTest`,
+  `ListTest` and C05.18's `CommandTest`, which are in `tests/test_final.py` (`tests/test_ideas.py`
+  holds 762 of the 800 lines a test file may hold), and C05.19's `CommandTest`, in
+  `tests/test_tester.py`; each test importing `app.ideas` or `app.record` inside itself (D04.10); and
+  the edit C05.19 makes to `tests/test_tester.py`.
 
 ## Out of scope
 - The planted ideas and BBRSI's card — Day 6. The page and its buttons — Days 7 and 8.
@@ -401,3 +403,47 @@ python -m unittest discover -s tests
 - **Defect** D05.29 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
   catchable: track-reviewer · no test changed the kind given to `fingerprint`, which the spec's
   fingerprint holds; `LockTest.test_fingerprint` does now, and C05.11 does not ask it.
+- **Departure** (Track C): FinalTest and ListTest are in `tests/test_final.py`, where In scope put
+  every class in `tests/test_ideas.py`: that file holds 762 lines, and a test file may hold 800.
+  In scope names `tests/test_final.py` now, changed in Track C's PR after its reviewer found the
+  move outside In scope (D05.38); the spec-auditor's recheck found that Track D's C05.18
+  `CommandTest` would not fit either, and In scope puts it in `tests/test_final.py` too.
+- **Departure** (Track C): `final` refuses incomplete prices and a share the prices lack before it works
+  out the fingerprint again, where "The final test" has the fingerprint first: a refusal that records
+  nothing comes before the one that records `refused`. Incomplete prices with a changed file answer
+  `not complete`, and the next `final` on complete prices records `refused`.
+- **Known limit** (Track C): `final` reads the strategy file twice, in `fingerprint` and in `load` after
+  `opened`; an edit between the two reads, inside one call, is not guarded (as D05.23 for the lock).
+- **Defect** D05.30 — found: track-reviewer · at: Track C brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief's `_cut` removed the find of Track B's break "C05.6 a try
+  handed every day" and did not say so; it is re-recorded on `_older`'s one line now.
+- **Defect** D05.31 — found: track-reviewer · at: Track C brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief moved the tests to a new file without recording it as a
+  departure, imported a name no test used, and gave `three` the card's settings for "3 trades"
+  (1 trade); each is fixed.
+- **Defect** D05.32 — found: track-reviewer · at: Track C brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · no test reached `idea list`'s exit 1; ListTest refuses a home inside
+  the repository now.
+- **Defect** D05.33 — found: break on purpose · at: Track C diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · C05.15's test read the limits only, so a verdict worked out on the
+  first limit passed; the third idea's verdict is asserted now.
+- **Defect** D05.34 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · every final test locked the card's own settings, so a final test or a
+  fingerprint on the card's settings passed; C05.12's test locks try 2, with `rsi_buy` 35.
+- **Defect** D05.35 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no test handed `final` a day after 2026-12-31, prices of no day or
+  prices lacking a share of the card; each is tested now.
+- **Defect** D05.36 — found: track-reviewer · at: Track C diff · cause: process · made: Day 05 ·
+  catchable: self · the PR's draft ticked "under 400 changed lines" with no `Oversized:` line;
+  it has one now.
+- **Defect** D05.37 — found: review · at: Track C diff · cause: process · made: Day 05 ·
+  catchable: self · `break.py --record` wrote the interpreter's absolute path into the 25 manifest
+  commands of Track C's breaks; they say `python` now, as the earlier entries do.
+- **Defect** D05.38 — found: driver reviewer · at: Track C PR · cause: process · made: Day 05 ·
+  catchable: self · Track C moved FinalTest and ListTest into `tests/test_final.py` and recorded it
+  only as a Departure in the Notes, leaving In scope naming `tests/test_ideas.py`: work outside In
+  scope. The PR's reviewer found it; In scope names the new file now, rechecked by the spec-auditor.
+- **Defect** D05.39 — found: driver reviewer · at: Track C PR · cause: process · made: Day 05 ·
+  catchable: self · the PR's `Oversized:` line counted the code's added lines only (124), where its
+  other parts counted added and removed lines; the code is 129 changed lines, and the parts add to
+  the total now.

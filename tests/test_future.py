@@ -98,7 +98,14 @@ def writes_zeros(close, ind, settings):
     return none(close)
 
 
-class FutureTest(unittest.TestCase):
+class Same:
+    def same(self, got, expected):
+        # the whole lines: assertEqual shortens long texts, which a break's report must not hold
+        if got != expected:
+            self.fail(f"{got!r} != {expected!r}")
+
+
+class FutureTest(Same, unittest.TestCase):
     def test_tomorrows_price_is_caught(self):
         from app.future import uses_the_future
         from app.strategy import load
@@ -106,7 +113,7 @@ class FutureTest(unittest.TestCase):
         tomorrow = load(ROOT / "planted" / "tomorrow.py")
         for kind in KINDS:
             with self.subTest(kind=kind):
-                self.assertEqual(
+                self.same(
                     uses_the_future(tomorrow, invented(kind)),
                     "used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled",
                 )
@@ -115,7 +122,7 @@ class FutureTest(unittest.TestCase):
                     settings={"cheat": False}
                 )
                 self.assertIsNone(uses_the_future(switched, invented(kind)))
-                self.assertEqual(
+                self.same(
                     uses_the_future(switched, invented(kind), {"cheat": True}),
                     "used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled",
                 )
@@ -157,7 +164,7 @@ class FutureTest(unittest.TestCase):
                 ]
                 for number, (tested, expected) in enumerate(cases):
                     with self.subTest(case=number):
-                        self.assertEqual(uses_the_future(tested, prices), expected)
+                        self.same(uses_the_future(tested, prices), expected)
 
     def test_honest_strategies_pass(self):
         from app.future import uses_the_future
@@ -191,7 +198,7 @@ class FutureTest(unittest.TestCase):
                 tested = strategy(functools.partial(buys_on_friday, days=days), nothing)
                 reason = uses_the_future(tested, invented(kind))
                 self.assertIsNotNone(reason)
-                self.assertEqual(
+                self.same(
                     reason,
                     "used the future: the decision to buy S01 on 2019-03-01 changes when later prices are doubled",
                 )
@@ -205,13 +212,13 @@ class FutureTest(unittest.TestCase):
         }
         for kind in KINDS:
             with self.subTest(kind=kind):
-                self.assertEqual(
+                self.same(
                     uses_the_future(strategy(buys_under_last, nothing), invented(kind)),
                     expected[kind],
                 )
 
 
-class CommandTest(unittest.TestCase):
+class CommandTest(Same, unittest.TestCase):
     def test_future(self):
         from app.prices import invent, save
 
@@ -247,7 +254,7 @@ class CommandTest(unittest.TestCase):
                     )
                     if "invalid choice: 'future'" in done.stderr:
                         self.fail("app knows no future")
-                    self.assertEqual(done.stdout, stdout)
+                    self.same(done.stdout, stdout)
                     self.assertEqual(done.returncode, code)
                     self.assertEqual(done.stderr, "")
 

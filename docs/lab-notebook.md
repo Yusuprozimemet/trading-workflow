@@ -15,6 +15,20 @@
   prices; the dashboard holds the current figure.
 - **Not proven on Windows:** C01.4's no-`\r` half; CI runs Linux (H01.4).
 
+### Day 02 — The tester: strategy files, next-day trades and costs (closed 30 Dec 2026)
+
+- **PRs:** 5 of 5 expected: the spec change #13, Tracks A #14, B #15 and C #18, and the close.
+- **Criteria:** 13 of 13 ticked, all `new`, each seen red on `main` before its code and broken on
+  purpose at least once (52 breaks, `specs/breaks/day-02.json`).
+- **Defects:** 39. auditor 16, track-reviewer 18, Track B 1, self 1, break on purpose 3.
+  Causes: process 23, spec 16. Escapes: 0.
+  Catchable earlier: 1 of 39 (D02.21 found by break on purpose, catchable by track-reviewer).
+- **Escapes per day:** 0: all 39 are `made: Day 02`
+- **Cost:** the `dashboard-data` branch holds no row for Day 2 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Departure:** Track B ran its breaks before the track-reviewer's read of the diff (D02.27).
+- **Not measured:** the speed of a run that Day 6 needs (H02.2).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

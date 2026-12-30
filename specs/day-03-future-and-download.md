@@ -269,6 +269,9 @@ python -m app future strategies/bbrsi.py --prices invented-1
   into the repository, counted the checked days as ten, named the twenty `SHARES` beside Day 1's,
   gave C03.13's break no find line, and
   (second recheck) gave C03.7's key test the folder test's red and Track B's row no failure line.
+- **Defect** D03.13 — found: driver reviewer · at: spec-change PR · cause: spec · made: Day 03 ·
+  catchable: spec-change PR · this spec change added C03.14 but left Day 3's row in
+  `specs/README.md`'s table of Days at 13 criteria; no gate reads that table. Now 14.
 - **Hand-off** H03.3 → Day 6's spec-auditor (beside H02.2): one check of BBRSI took 3.5 s on the
   spec-auditor's machine, so hundreds of checks are minutes.
 - **Hand-off** H03.1 → the maintainer: after this Day, run the download once, read its report, and

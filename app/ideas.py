@@ -15,7 +15,7 @@ from app.future import uses_the_future
 from app.prices import Prices
 from app.strategy import load
 from app.tester import run
-from app.verdict import above_holding
+from app.verdict import above_holding, limit, luck, verdict
 
 FIELDS = ("name", "kind", "rule", "reason", "strategy", "settings", "shares")
 KINDS = ("dip",)
@@ -23,6 +23,9 @@ PASS_MARK = "good enough with 30 trades or more and a profit above holding after
 NAME = re.compile(r"[a-z0-9-]+")
 # the older prices end here: the newer ones open only for a locked idea
 LAST_OLDER = datetime.date(2024, 10, 31)
+# the newer prices open once, for a locked idea, and run from their first day to this one
+FIRST_NEWER = datetime.date(2024, 11, 1)
+LAST_NEWER = datetime.date(2026, 12, 31)
 
 
 def _open(home):
@@ -98,16 +101,19 @@ def approve(home, name, today):
 
 
 def _older(prices, shares):
-    # the card's shares, in the card's order, and only the days the newer prices do not reach
+    return _cut(prices, shares, LAST_OLDER)
+
+
+def _cut(prices, shares, last):
+    # the card's shares, in the card's order, and only the days up to last
     for share in shares:
         if share not in prices.shares:
             raise ValueError(f"the prices have no {share}")
-    days = [day for day in prices.days if day <= LAST_OLDER]
+    days = [day for day in prices.days if day <= last]
     columns = [prices.shares.index(share) for share in shares]
     closes = prices.closes[: len(days)][:, columns]
     falls = {
-        share: [day for day in prices.falls[share] if day <= LAST_OLDER]
-        for share in shares
+        share: [day for day in prices.falls[share] if day <= last] for share in shares
     }
     return Prices(prices.seed, prices.kind, days, list(shares), closes, falls)
 
@@ -223,3 +229,90 @@ def fingerprint(strategy_path, settings, shares, kind):
     # one JSON list, so two different inputs cannot give the same text
     data = json.dumps([text, settings, list(shares), kind], sort_keys=True)
     return hashlib.sha256(data.encode("utf8")).hexdigest()
+
+
+def final(home, name, prices, today):
+    """Open the newer prices once for a locked idea, and record its verdict; return the record's line."""
+    events = _open(home)
+    mine = _events(events, name)
+    _refused(name, mine)
+    opened = [event for event in mine if event["event"] == "opened"]
+    if opened:
+        day = opened[0]["day"]
+        raise ValueError(f"{name} opened the newer prices on {day}: they open once")
+    _unchanged(home, name, mine)
+    locked = [event for event in mine if event["event"] == "locked"]
+    if not locked:
+        raise ValueError(f"{name} is not locked")
+    card = _stored(home, name)
+    newer = _cut(prices, card["shares"], LAST_NEWER)
+    if not newer.days or newer.days[-1] < LAST_NEWER:
+        end = newer.days[-1] if newer.days else "no day"
+        raise ValueError(f"the newer prices end on {end}: they are not complete")
+    # the fingerprint is checked before the record opens, so a changed idea writes no opened line
+    chosen = locked[-1]
+    digest = fingerprint(
+        card["strategy"], chosen["settings"], card["shares"], card["kind"]
+    )
+    if digest != chosen["fingerprint"]:
+        reason = f"changed after it was locked: {card['strategy']} is not the file that was locked"
+        _refuse(home, name, today, reason)
+    before = len({event["idea"] for event in events if event["event"] == "opened"})
+    the_limit = limit(before)
+    record.add(home, name, "opened", today, limit=the_limit, opened_before=before)
+    return _final_test(home, name, card, chosen["settings"], newer, the_limit, today)
+
+
+def _final_test(home, name, card, settings, newer, the_limit, today):
+    strategy = load(card["strategy"])
+    result = run(strategy, newer, settings, first=FIRST_NEWER)
+    file = f"ideas/{name}/final.json"
+    text = json.dumps(result.to_dict(), indent=2) + "\n"
+    pathlib.Path(home, file).write_bytes(text.encode("utf8"))
+    above = above_holding(result, newer)
+    chance = luck(above.daily)
+    got = verdict(
+        len(result.trades), above.profit, above.profit_costs_doubled, chance, the_limit
+    )
+    return record.add(
+        home,
+        name,
+        "verdict",
+        today,
+        verdict=got,
+        trades=len(result.trades),
+        above_holding=str(above.profit),
+        above_holding_costs_doubled=str(above.profit_costs_doubled),
+        holding=str(above.holding.profit),
+        luck=chance,
+        limit=the_limit,
+        file=file,
+    )
+
+
+def ideas(home):
+    """One line for each idea of the record, in the order proposed: its state and its tries."""
+    events = _open(home)
+    names = []
+    for event in events:
+        if event["idea"] not in names:
+            names.append(event["idea"])
+    lines = []
+    for name in names:
+        mine = [event for event in events if event["idea"] == name]
+        tries = len(_tries(mine))
+        lines.append(f"{name}: {_state(mine[-1])}, tries: {tries}")
+    return lines
+
+
+def _state(event):
+    kind = event["event"]
+    if kind == "try":
+        return event["outcome"]
+    if kind == "refused":
+        return f"refused: {event['reason']}"
+    if kind == "opened":
+        return "opened, no verdict"
+    if kind == "verdict":
+        return event["verdict"]
+    return kind

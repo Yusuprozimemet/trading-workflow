@@ -8,6 +8,7 @@ import numpy as np
 
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
+from app.ideas import ideas
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
@@ -47,6 +48,7 @@ def main(argv=None):
     future.add_argument("--prices", required=True)
     _add_download(commands)
     _add_try_pass_mark(commands)
+    _add_idea(commands)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
@@ -56,6 +58,8 @@ def main(argv=None):
         return _download(args)
     if args.command == "try-pass-mark":
         return _try_pass_mark(args)
+    if args.command == "idea":
+        return _idea(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -97,6 +101,28 @@ def _add_try_pass_mark(commands):
     )
     trial.add_argument("kind", choices=("dip",))
     trial.add_argument("--limit", type=float, default=FIRST_LIMIT)
+
+
+def _add_idea(commands):
+    idea = commands.add_parser(
+        "idea", help="the steps of an idea, from its card to its verdict"
+    )
+    words = idea.add_subparsers(dest="word", required=True)
+    listing = words.add_parser(
+        "list", help="every idea of the record, with its state and its tries"
+    )
+    listing.add_argument("--home", required=True)
+
+
+def _idea(args):
+    try:
+        lines = ideas(args.home)
+    except ValueError as err:
+        print(err)
+        return 1
+    for line in lines:
+        print(line)
+    return 0
 
 
 def _try_pass_mark(args):

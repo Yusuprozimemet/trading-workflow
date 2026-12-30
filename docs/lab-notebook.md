@@ -80,6 +80,28 @@
   after the fact, D05.38), `final`'s order of refusals, and C05.18's Red today one word on.
 - **Not run:** the first real idea, BBRSI, on real prices, which is Phase 1's end and the maintainer's.
 
+### Day 06 — The planted ideas, and BBRSI's card (closed 30 Dec 2026)
+
+- **PRs:** 6 of 6 expected: the spec change #54, Tracks A #58, B #64, C #65 and D #66, and the
+  close; two more answered the session's questions (#56, #60).
+- **Criteria:** 10 of 10 ticked, all `new`, each seen red on `main` before its code; each broken on
+  purpose at least once (27 breaks, `specs/breaks/day-06.json`).
+- **Defects:** 20. auditor 6, track-reviewer 11, Track A 1, review 1, CI 1.
+  Causes: process 11, spec 7, implementation 2. Escapes: 0.
+  Catchable earlier: 3 of 20 (D06.9 found by Track A, catchable by track-reviewer; D06.12 found by CI, catchable by auditor; D06.16 found by review, catchable by track-reviewer).
+- **Escapes per day:** 0: all 20 are `made: Day 06`
+- **Relabelled blind** (Phase 1, Days 4 to 6, 96 lines): stage 94, cause 70, day 95 agree; all tags
+  kept. 24 cause disagreements are faults in a brief tagged `process`, read `implementation` (H06.3).
+- **Cost:** the `dashboard-data` branch holds no row for Day 6 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Finding:** the workflow gives the five planted dip ideas the right answers: the worthless and
+  tuned ideas fail 99 and 100 times in 100, the good one passes 100 times, every cheat is refused.
+  The slowest check (9 min on 8 cores) is what split CI's tests into three shards.
+- **Departures:** three, in the Notes: `PlantedTest`'s sets worked out per process, not once for
+  the class; CI's three shards; each shard stopped at 8 minutes, not 5.
+- **Not run:** the first real idea, BBRSI, on real prices (H06.1), which ends Phase 1 and is the
+  maintainer's; pairs and trend's planted ideas are Phase 5's (H06.2).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

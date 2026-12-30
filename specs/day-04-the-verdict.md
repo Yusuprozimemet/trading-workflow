@@ -324,16 +324,20 @@ python -m app try-pass-mark dip
   `good: pass 100, fail 0, not enough evidence 0 of 100; 74 trades on average`, and exited 0, in
   18 s: the same counts as the trial before the spec, to the set, though the app rounds to the
   cent and the trial did not. The pass mark for dip ideas works as `plan.md` proposes on these
-  seeds; `plan.md`'s "not tried" is the maintainer's to change.
+  seeds; `plan.md`'s "not tried" is the maintainer's to change (H04.4).
 - Two tests no criterion names carry breaks: `HoldingTest.test_short_and_late_tests` (D04.19),
   cited under C04.5, and `TryPassMarkTest.test_only_dip` (In scope's refusal), cited under C04.8.
   Neither was run through `seen-red.py`; each was seen failing on `main` by hand (#37, #38).
 - H04.3 is settled by Track C: `try-pass-mark` is added through `_add_try_pass_mark`.
-- **Hand-off** H04.4 → Day 6's spec-auditor (from D04.26 and D04.28): no criterion sees the
+- **Hand-off** H04.5 → Day 6's spec-auditor (from D04.26 and D04.28): no criterion sees the
   printed average's rounding (half up) or the exit code's conditions on the `good` line; a spec
   that reads the trial's figures again should check them, or say why not.
-- **Hand-off** H04.5 → the maintainer, for CLAUDE.md: a track's test that no criterion names
+- **Hand-off** H04.6 → the maintainer, for CLAUDE.md: a track's test that no criterion names
   still gets broken on purpose, but nothing runs it through `seen-red.py` (#37's fourth test and
   #38's `test_only_dip`, D04.29); a brief could list it with its own `--expect`.
 - With `--limit 1` the command printed `worthless: pass 46, fail 37, not enough evidence 17 of
   100; 43 trades on average`, the good line unchanged, and exited 1: the 46 of the trial.
+- **Defect** D04.30 — found: driver reviewer · at: close · cause: process · made: Day 04 ·
+  catchable: self · the close numbered its two new hand-offs H04.4 and H04.5, though H04.4 was
+  taken by the maintainer's hand-off on `plan.md`'s "not tried" lines; the dashboard keys a
+  hand-off by its ID, so Day 6 citing it would have shown both picked up. Now H04.5 and H04.6.

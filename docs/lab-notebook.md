@@ -51,10 +51,10 @@
 - **Criteria:** 10 of 10 ticked, all `new`, each seen red on `main` before its code (C04.2 to
   C04.4 by the missing file that holds their names, D04.15); each broken on purpose at least once
   (26 breaks, `specs/breaks/day-04.json`).
-- **Defects:** 29. auditor 9, track-reviewer 19, review 1.
-  Causes: process 13, spec 12, implementation 4. Escapes: 0.
-  Catchable earlier: 3 of 29 (D04.22 found by track-reviewer, catchable by auditor; D04.26 found by track-reviewer, catchable by auditor; D04.28 found by track-reviewer, catchable by auditor).
-- **Escapes per day:** 0: all 29 are `made: Day 04`
+- **Defects:** 30. auditor 9, track-reviewer 19, review 1, driver reviewer 1.
+  Causes: process 14, spec 12, implementation 4. Escapes: 0.
+  Catchable earlier: 4 of 30 (D04.22 found by track-reviewer, catchable by auditor; D04.26 found by track-reviewer, catchable by auditor; D04.28 found by track-reviewer, catchable by auditor; D04.30 found by driver reviewer, catchable by self).
+- **Escapes per day:** 0: all 30 are `made: Day 04`
 - **Cost:** the `dashboard-data` branch holds no row for Day 4 at the close (`publish-counts.py`
   found no session of this project on this machine); the dashboard holds the current figure.
 - **Finding:** the pass mark for dip ideas, tried on 100 worthless and 100 good invented sets:

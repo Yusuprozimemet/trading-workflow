@@ -39,7 +39,8 @@ def propose(home, card_path, today):
         if field not in card:
             raise ValueError(f"the card has no {field}")
     name = card["name"]
-    if not NAME.fullmatch(str(name)):
+    # a name that is not text is refused too: it would not make a folder's name
+    if not isinstance(name, str) or not NAME.fullmatch(name):
         raise ValueError(
             f"the name {name} may hold small letters, digits and hyphens only"
         )

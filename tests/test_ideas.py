@@ -85,7 +85,8 @@ class RecordTest(FolderTest):
             for idea, event, fields in steps
         ]
         read = record.read("home")
-        self.assertEqual([line["number"] for line in read], [1, 2, 3, 4, 5])
+        numbers = [line["number"] for line in read]
+        self.assertTrue(numbers == [1, 2, 3, 4, 5], "the lines are not numbered 1 to 5")
         self.assertTrue(added == read, "a line read back is not the line add returned")
         raw = pathlib.Path("home/record.jsonl").read_bytes()
         self.assertTrue(raw.endswith(b"\n"), "the record does not end with a newline")
@@ -154,6 +155,11 @@ class RecordTest(FolderTest):
             with self.assertRaises(ValueError) as ctx:
                 record.read("home")
             self.assertEqual(str(ctx.exception), line)
+        with self.subTest(case="add"):
+            with self.assertRaises(ValueError) as ctx:
+                record.add("home", "d", "proposed", TODAY)
+            self.assertEqual(str(ctx.exception), line)
+            self.assertTrue(self._record_bytes() == bad, "the record changed")
 
 
 class CardTest(FolderTest):
@@ -210,6 +216,11 @@ class CardTest(FolderTest):
                 5,
                 {"strategy": "uses_os.py"},
                 "uses_os.py imports os: a strategy file may import numpy and math only",
+            ),
+            (
+                8,
+                {"name": 5},
+                "the name 5 may hold small letters, digits and hyphens only",
             ),
         ]
         for number, changes, line in cases:
@@ -281,6 +292,13 @@ class ApprovalTest(FolderTest):
         data = path.read_bytes()
         self.assertEqual(data.count(b"a test of the card"), 1)
         path.write_bytes(data.replace(b"a test of the card", b"a test of the cart"))
+        with self.assertRaises(ValueError) as ctx:
+            ideas.approve("home", "dip-one", TODAY)
+        self.assertEqual(
+            str(ctx.exception), "the card of dip-one was changed after it was proposed"
+        )
+        self.assertEqual(self._record_bytes().count(b"\n"), 1)
+        path.unlink()
         with self.assertRaises(ValueError) as ctx:
             ideas.approve("home", "dip-one", TODAY)
         self.assertEqual(

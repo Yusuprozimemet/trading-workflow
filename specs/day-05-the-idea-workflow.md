@@ -122,31 +122,53 @@ date without it.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C05.1 **new** — `propose` with a full card stores `ideas/<name>/card.json` with the pass mark
+- [x] C05.1 **new** — `propose` with a full card stores `ideas/<name>/card.json` with the pass mark
       added, and the record's first line is the `proposed` event with number 1, the day given and
       an empty `prev`. Red today: there is no `app/ideas.py`.
       Test: `CardTest.test_propose_stores_the_card`
       Plan: P18 "Idea card"
-- [ ] C05.2 **new** — `propose` refuses, with the lines given above and no line added to the
+      Evidence: `CardTest.test_propose_stores_the_card` (#43), seen red first on `ba9e87e`'s code.
+      broken: C05.1 the pass mark not added → AssertionError: False is not true : the stored card is not the card with its pass mark
+      broken: C05.1 the first line's prev not empty → AssertionError: '0' != ''
+      broken: C05.1 the card stored unsorted → AssertionError: False is not true : the stored card is not the card dumped
+- [x] C05.2 **new** — `propose` refuses, with the lines given above and no line added to the
       record: a card without `reason`, a name already in the record, the kind `pairs`, a name with
       a capital letter, settings with one of the strategy file's left out, a strategy file that
       imports `os` (the line of Day 2's `load`), and a home inside the repository. Red today: there
       is no `propose`.
       Test: `CardTest.test_propose_refuses`
       Plan: P18 "Idea card"; P12 "the results of real ideas"
-- [ ] C05.3 **new** — `approve` adds the `approved` event; a second `approve` and an `approve` of a
+      Evidence: `CardTest.test_propose_refuses` (#43), seen red first on `ba9e87e`'s code.
+      broken: C05.2 a card without reason → AssertionError: ValueError not raised
+      broken: C05.2 capital letters in a name → AssertionError: ValueError not raised
+      broken: C05.2 a name that is not text → FAILED (errors=1)
+      broken: C05.2 a name proposed twice → AssertionError: ValueError not raised
+      broken: C05.2 the kind pairs built → AssertionError: ValueError not raised
+      broken: C05.2 settings left out allowed → AssertionError: ValueError not raised
+      broken: C05.2 the strategy file not loaded → AssertionError: ValueError not raised
+      broken: C05.2 a home inside the repository → AssertionError: 'kind "pairs" is not built yet' != '<home> is inside the repository: the record of ideas stays outside it'
+- [x] C05.3 **new** — `approve` adds the `approved` event; a second `approve` and an `approve` of a
       name not proposed are refused and add nothing; after one letter of the stored card is
       changed, `approve` is refused with `the card of <name> was changed after it was proposed`.
       Red today: there is no `approve`.
       Test: `ApprovalTest.test_approve_once` and `ApprovalTest.test_a_changed_card`
       Plan: P18 "approval"
-- [ ] C05.4 **new** — Each line of the record holds the SHA-256 of the line before it. After a
+      Evidence: `ApprovalTest.test_approve_once` and `ApprovalTest.test_a_changed_card` (#43), seen red first on `ba9e87e`'s code.
+      broken: C05.3 approved twice → AssertionError: False is not true : the record changed
+      broken: C05.3 a name not proposed approved → AssertionError: 'the card of dip-two was changed after it was proposed' != 'dip-two is not in the record'
+      broken: C05.3 a changed card approved → AssertionError: ValueError not raised
+      broken: C05.3 a missing card approved → FAILED (errors=1)
+- [x] C05.4 **new** — Each line of the record holds the SHA-256 of the line before it. After a
       number is changed in line 3 of a five-line record, `propose` and `approve` answer
       `record.jsonl: the chain breaks at line 4` and add nothing; after line 3 is taken out,
       `record.jsonl: the chain breaks at line 3`. Red today: there is no `app/record.py`.
       Test: `RecordTest.test_chain` and `RecordTest.test_a_changed_line_stops_everything`
       Plan: P11 "Every idea is counted"
-- [ ] C05.5 **new** — `ideas` gives every idea of the record with its state and its number of
+      Evidence: `RecordTest.test_chain` and `RecordTest.test_a_changed_line_stops_everything` (#43), seen red first on `ba9e87e`'s code.
+      broken: C05.4 the chain not checked → AssertionError: ValueError not raised
+      broken: C05.4 prev of the first line → FAILED (errors=1)
+      broken: C05.4 add without reading the record → AssertionError: ValueError not raised
+- [x] C05.5 **new** — `ideas` gives every idea of the record with its state and its number of
       tries, in the order proposed: for a home with `one` proposed, `two` approved, `three`
       (`tests/strategies/listed.py`) failed after 2 tries, `four` (`planted/tomorrow.py`) refused at
       its first try, `five` (BBRSI) locked after 1 try and `six` (BBRSI) with the verdict `pass`,
@@ -156,20 +178,33 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `python -m app idea list --home <home>` prints them. Red today: there is no `ideas`.
       Test: `ListTest.test_every_idea_is_listed`
       Plan: P11 "failures included"; P01 "gets a verdict, and is recorded"
-- [ ] C05.6 **new** — `try_older` hands the strategy 2,304 days of an invented set and no more: a
+      Evidence: `ListTest.test_every_idea_is_listed` (#49), seen red first on `ef61141`'s code.
+      broken: C05.5 no tries counted → AssertionError: False is not true : the list is not the six ideas
+      broken: C05.5 the ideas sorted by name → AssertionError: False is not true : the list is not the six ideas
+      broken: C05.5 a try's outcome not given → AssertionError: False is not true : the list is not the six ideas
+      broken: C05.5 a refusal without its reason → AssertionError: False is not true : the list is not the six ideas
+      broken: C05.5 idea list exits 0 on a refusal → AssertionError: False is not true : a home in the repository was not refused
+- [x] C05.6 **new** — `try_older` hands the strategy 2,304 days of an invented set and no more: a
       strategy written in the test that decides to buy on every day when it is handed more than
       2,304 days makes no trade, and the try's record file holds no day after 2024-10-31. The
       check for a future price gets the same 2,304 days: the test puts a function of its own in
       the check's place and reads what it was handed. Red today: there is no `try_older`.
       Test: `TryTest.test_only_older_prices`
       Plan: P42 "The newer prices open only for a locked idea"
-- [ ] C05.7 **new** — BBRSI on the invented `dip` set of seed 5000 is `good enough` on its first
+      Evidence: `TryTest.test_only_older_prices` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.6 a try handed every day → AssertionError: False is not true : the check was not handed 2304 days
+      broken: C05.6 the check handed every day → AssertionError: False is not true : the check was not handed 2304 days
+- [x] C05.7 **new** — BBRSI on the invented `dip` set of seed 5000 is `good enough` on its first
       try; `tests/strategies/listed.py` with three trades `failed`. Three tries of one idea are
       numbered 1, 2 and 3, each with its settings, its trades and its profit above holding in the
       record and its file beside the card. Red today: there is no `try_older`.
       Test: `TryTest.test_good_enough_and_failed` and `TryTest.test_every_try_is_counted`
       Plan: P43 "Every try is counted"; P18 "count of tries"
-- [ ] C05.8 **new** — A try with `rsi_buy=35` runs with that setting and the card's other
+      Evidence: `TryTest.test_good_enough_and_failed` and `TryTest.test_every_try_is_counted` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.7 good enough above 30 trades only → AssertionError: 'failed' != 'good enough'
+      broken: C05.7 good enough without a profit → AssertionError: 'good enough' != 'failed'
+      broken: C05.7 every try numbered 1 → AssertionError: False is not true : a number
+- [x] C05.8 **new** — A try with `rsi_buy=35` runs with that setting and the card's other
       settings; a try with `rsi_low=35` is refused with `<name> has no setting rsi_low` and adds no
       line, so the idea is not refused and the next try is try 2. A try on a card whose shares
       include `S21`, which the set lacks, is refused with `the prices have no S21` and adds no line. `try_older` on an idea not approved is refused with `<name> is not approved`, and
@@ -178,13 +213,24 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `TryTest.test_settings_of_a_try`, `TryTest.test_no_try_before_approval` and
       `TryTest.test_a_changed_card`
       Plan: P43 "Every try is counted"; P18 "approval"
-- [ ] C05.9 **new** — The first try of an idea whose strategy is `planted/tomorrow.py` records
+      Evidence: `TryTest.test_settings_of_a_try`, `TryTest.test_no_try_before_approval` and `TryTest.test_a_changed_card` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.8 the try's settings ignored → AssertionError: False is not true : the try did not run with its setting
+      broken: C05.8 an unknown setting tried → AssertionError: ValueError not raised
+      broken: C05.8 a missing share tried → AssertionError: "'S21' is not in list" != 'the prices have no S21'
+      broken: C05.8 a try before approval → AssertionError: ValueError not raised
+      broken: C05.8 a try of a changed card → AssertionError: ValueError not raised
+      broken: C05.8 the folder's order of shares → AssertionError: '97.79' != '97.39'
+- [x] C05.9 **new** — The first try of an idea whose strategy is `planted/tomorrow.py` records
       `refused` with the reason of Day 3 and runs no test: the record has no `try` line. A later
       `try_older` or `lock` for it answers `<name> was refused: ` and the reason, and adds
       nothing (`final`'s half is C05.13's, in Track C). Red today: there is no `try_older`.
       Test: `TryTest.test_a_cheat_is_refused_for_good`
       Plan: P44 "the planted cheating idea must be refused"
-- [ ] C05.10 **new** — `lock` after a good-enough try records `locked` with that try's settings and
+      Evidence: `TryTest.test_a_cheat_is_refused_for_good` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.9 a refused idea tried again → AssertionError: False is not true : the record changed
+      broken: C05.9 no check at the first try → AssertionError: ValueError not raised
+      broken: C05.9 the first try's reason not recorded → AssertionError: ValueError not raised
+- [x] C05.10 **new** — `lock` after a good-enough try records `locked` with that try's settings and
       a fingerprint of 64 hex digits; `lock` with try 1 named, after a failed try 2, locks try 1's
       settings. `lock` with no try, `lock` of a failed try, `lock` of try 5 when there are two, and
       `lock` after the stored card's text was edited, are refused with the lines of the table and
@@ -192,13 +238,24 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       there is no `lock`.
       Test: `LockTest.test_lock_stores_settings_and_fingerprint` and `LockTest.test_lock_refuses`
       Plan: P18 "lock"; P30 "A locked idea is stored with a fingerprint of its text and settings"
-- [ ] C05.11 **new** — The fingerprint of a strategy file whose lines end in `\r\n` equals that of
+      Evidence: `LockTest.test_lock_stores_settings_and_fingerprint` and `LockTest.test_lock_refuses` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.10 the lock takes the first try → AssertionError: ValueError not raised
+      broken: C05.10 a missing try locked → AssertionError: ValueError not raised
+      broken: C05.10 a failed try locked → AssertionError: ValueError not raised
+      broken: C05.10 a lock with no try → FAILED (errors=1)
+      broken: C05.10 locked twice → AssertionError: ValueError not raised
+      broken: C05.10 a try after the lock → AssertionError: ValueError not raised
+      broken: C05.10 a changed card locked → AssertionError: ValueError not raised
+- [x] C05.11 **new** — The fingerprint of a strategy file whose lines end in `\r\n` equals that of
       the same file with `\n`; it differs when one digit of the file changes, when one locked
       setting changes, and when one share is taken off the card. Red today: there is no
       fingerprint.
       Test: `LockTest.test_fingerprint`
       Plan: P30 "if the fingerprint differs, it is refused"
-- [ ] C05.12 **new** — `final` on BBRSI locked on the `dip` set of seed 5000 records `opened` and
+      Evidence: `LockTest.test_fingerprint` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.11 line endings kept → AssertionError: False is not true : the crlf file has another fingerprint
+      broken: C05.11 the kind left out → AssertionError: False is not true : another kind kept the fingerprint
+- [x] C05.12 **new** — `final` on BBRSI locked on the `dip` set of seed 5000 records `opened` and
       then `verdict`, with the verdict `pass` and its numbers: the trades, the profit above holding
       after costs and with costs doubled, holding's profit, the chance of luck and the limit
       `0.05`; `final.json` holds no day before 2024-11-01. Each number equals what Day 2's `run`
@@ -206,7 +263,14 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       today: there is no `final`.
       Test: `FinalTest.test_a_final_test_and_its_numbers`
       Plan: P18 "final test, verdict"; P01 "is tested honestly, gets a verdict"
-- [ ] C05.13 **new** — A second `final` for the same idea is refused with
+      Evidence: `FinalTest.test_a_final_test_and_its_numbers` (#49), seen red first on `ef61141`'s code.
+      broken: C05.12 final.json from the first day → AssertionError: False is not true : trades differ
+      broken: C05.12 the chance of luck not recorded → AssertionError: False is not true : luck differs
+      broken: C05.12 holding's profit as the idea's → AssertionError: False is not true : holding differs
+      broken: C05.12 the verdict on the first limit → AssertionError: False is not true : the third verdict did not use its limit
+      broken: C05.12 the card's settings run → AssertionError: False is not true : trades differ
+      broken: C05.12 a day after 2026-12-31 kept → AssertionError: False is not true : the verdict is not pass
+- [x] C05.13 **new** — A second `final` for the same idea is refused with
       `<name> opened the newer prices on <day>: they open once`, and adds nothing. `final` on an
       idea that is not locked is refused with `<name> is not locked`; on a locked idea whose stored
       card's text was then edited, with `the card of <name> was changed after it was proposed`;
@@ -214,30 +278,48 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       the reason; each adds nothing. Red today: there is no `final`.
       Test: `FinalTest.test_the_newer_prices_open_once` and `FinalTest.test_final_needs_a_lock`
       Plan: P31 "opened once for each locked idea"; P42 "once"
-- [ ] C05.14 **new** — When one digit of the strategy file is changed after the lock, `final`
+      Evidence: `FinalTest.test_the_newer_prices_open_once` and `FinalTest.test_final_needs_a_lock` (#49), seen red first on `ef61141`'s code.
+      broken: C05.13 opened twice → AssertionError: ValueError not raised
+      broken: C05.13 final without a lock → FAILED (errors=1)
+      broken: C05.13 a changed card opened → AssertionError: ValueError not raised
+      broken: C05.13 a refused idea not named so → AssertionError: False is not true : the message differs
+- [x] C05.14 **new** — When one digit of the strategy file is changed after the lock, `final`
       records `refused` with
       `changed after it was locked: <strategy file> is not the file that was locked`; the record
       has no `opened` line for the idea, and the idea does not count for the next idea's limit.
       Red today: there is no `final`.
       Test: `FinalTest.test_changed_after_the_lock`
       Plan: P06 "Refused, with the reason"; P30 "if the fingerprint differs, it is refused"
-- [ ] C05.15 **new** — In one home, the first idea's `opened` line holds the limit `0.05`, the
+      Evidence: `FinalTest.test_changed_after_the_lock` (#49), seen red first on `ef61141`'s code.
+      broken: C05.14 the fingerprint not checked → AssertionError: ValueError not raised
+      broken: C05.14 the card's settings fingerprinted → FAILED (errors=1)
+- [x] C05.15 **new** — In one home, the first idea's `opened` line holds the limit `0.05`, the
       second idea's `0.025` and the third's `0.0125`, whatever verdicts the earlier ones got.
       Red today: there is no `final`.
       Test: `FinalTest.test_the_limit_halves_with_each_idea`
       Plan: P38 "the limit for luck gets stricter with each one, whatever its kind"; P43 "the limit for luck gets stricter"
-- [ ] C05.16 **new** — When the strategy raises an error during the final test, the record ends with
+      Evidence: `FinalTest.test_the_limit_halves_with_each_idea` (#49), seen red first on `ef61141`'s code.
+      broken: C05.15 only passes counted → AssertionError: False is not true : the limits do not halve
+      broken: C05.15 only this idea counted → AssertionError: False is not true : the limits do not halve
+- [x] C05.16 **new** — When the strategy raises an error during the final test, the record ends with
       the idea's `opened` line and no `verdict`; `ideas` gives it as `opened, no verdict`; a second
       `final` is refused as in C05.13; and the idea counts for the next idea's limit. Red today:
       there is no `final`.
       Test: `FinalTest.test_a_final_test_that_breaks_stays_opened`
       Plan: P42 "The newer prices open only for a locked idea, once"
-- [ ] C05.17 **new** — `final` on prices that end before 2026-12-31 is refused with
+      Evidence: `FinalTest.test_a_final_test_that_breaks_stays_opened` (#49), seen red first on `ef61141`'s code.
+      broken: C05.16 only verdicts counted → AssertionError: False is not true : the limit is not 0.025
+      broken: C05.16 opened listed as opened → AssertionError: False is not true : broke is not listed
+- [x] C05.17 **new** — `final` on prices that end before 2026-12-31 is refused with
       `the newer prices end on <day>: they are not complete`, and records nothing. Red today: there
       is no `final`.
       Test: `FinalTest.test_newer_prices_not_complete`
       Plan: P31 "so the download comes after that day"
-- [ ] C05.18 **new** — `python -m app idea propose <card file> --home <home>`, then `approve`,
+      Evidence: `FinalTest.test_newer_prices_not_complete` (#49), seen red first on `ef61141`'s code.
+      broken: C05.17 incomplete prices opened → AssertionError: ValueError not raised
+      broken: C05.17 a missing share skipped → AssertionError: ValueError not raised
+      broken: C05.17 prices of no day → FAILED (errors=1)
+- [x] C05.18 **new** — `python -m app idea propose <card file> --home <home>`, then `approve`,
       `try`, `lock` and `final`, each as `python -m app idea <word> <name> --home <home>`, with
       `--prices <folder>` for `try`, `lock` and `final`, `--settings rsi_buy=35` for `try` and `--try 1`
       for `lock`, on BBRSI's card and the saved `dip` set of seed 5000: they print
@@ -250,7 +332,14 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CommandTest.test_idea_from_card_to_verdict` and
       `CommandTest.test_a_changed_record_stops_every_word`
       Plan: P01 "An idea goes in"
-- [ ] C05.19 **new** — `python -m app test` and `python -m app future` on a folder of prices with no
+      Evidence: `CommandTest.test_idea_from_card_to_verdict` and `CommandTest.test_a_changed_record_stops_every_word` (#52), seen red first on `dc11255`'s code.
+      broken: C05.18 the wrong line number printed → AssertionError: False is not true : propose printed another line
+      broken: C05.18 the verdict not printed → AssertionError: False is not true : final printed another line
+      broken: C05.18 the try named not passed to lock → AssertionError: False is not true : lock did not take the try named
+      broken: C05.18 a fixed day without --today → AssertionError: False is not true : a step without --today is not today
+      broken: C05.18 a setting read as a number, not JSON → AssertionError: False is not true : the setting was not read as JSON
+      broken: C05.18 list past a broken chain → AssertionError: False is not true : list did not exit 1
+- [x] C05.19 **new** — `python -m app test` and `python -m app future` on a folder of prices with no
       `invented.txt` use the days up to 2024-10-31 only, and `test` prints
       `the newer prices stay closed: they open for a locked idea, once` after its line (not after
       a refusal, whose output stays one line); on a folder with `invented.txt` they use every day,
@@ -267,7 +356,12 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CommandTest.test_newer_prices_stay_closed_outside_the_workflow` and
       `CommandTest.test_test_prints_and_writes`
       Plan: P42 "The newer prices open only for a locked idea, once"
-- [ ] C05.20 **new** — The check for a future price is handed the settings it checks: with a
+      Evidence: `CommandTest.test_newer_prices_stay_closed_outside_the_workflow` and `CommandTest.test_test_prints_and_writes` (#52); the new test seen red first on `dc11255`'s code, the edited one expects the new line.
+      broken: C05.19 every folder cut → AssertionError: False is not true : test did not use every day of an invented set
+      broken: C05.19 no folder cut → AssertionError: False is not true : test did not keep the newer prices closed
+      broken: C05.19 future handed every day → AssertionError: False is not true : future was handed the newer prices
+      broken: C05.19 the closed line not printed → AssertionError: False is not true : test printed another output
+- [x] C05.20 **new** — The check for a future price is handed the settings it checks: with a
       function of the test's in place of `app.ideas.uses_the_future` that records what it is
       handed and returns `None`, BBRSI's first try is checked once with the card's settings, a
       second try with `rsi_buy=35` is not checked, and `lock` of try 2 checks once with try 2's
@@ -276,6 +370,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       today: there is no `lock`.
       Test: `LockTest.test_the_check_at_the_lock`
       Plan: P44 "the planted cheating idea must be refused"; P42 "The newer prices open only for a locked idea"
+      Evidence: `LockTest.test_the_check_at_the_lock` (#46), seen red first on `bf8ca48`'s code.
+      broken: C05.20 the card's settings checked at the lock → AssertionError: False is not true : the lock's check got other settings
+      broken: C05.20 the lock's reason ignored → AssertionError: ValueError not raised
 
 ## Verify
 ```bash
@@ -475,3 +572,11 @@ python -m unittest discover -s tests
 - **Defect** D05.46 — found: break on purpose · at: Track D diff · cause: process · made: Day 05 ·
   catchable: self · two breaks failed elsewhere than they named (a strategy's error, and a setup
   step before the chain was broken); they were replaced by breaks reaching their own assertions.
+- **Close:** 20 of 20 criteria ticked, each seen red on the code before its track and broken on
+  purpose at least once: 77 breaks, every one recorded by `break.py --record` in its track's PR
+  (`specs/breaks/day-05.json`); `break-lines.py --spec` finds 77 of 77 `broken:` lines agreeing.
+  C05.19's edited `CommandTest.test_test_prints_and_writes` was red by the new line it expects;
+  only the new test of C05.19 has a `seen red:` line in #52. The Day 2 break of C02.13 that Track D
+  retired at `main` (D05.43) stays in `specs/breaks/day-02.json`, pinned; Day 2's spec is unchanged.
+- **Cost** (close): Day 5 has no row on the `dashboard-data` branch:
+  `publish-counts.py` found no session of this project on this machine, as at Day 4's close.

@@ -1,11 +1,14 @@
 import argparse
+import datetime
 import json
 import pathlib
 
 import numpy as np
 
+from app.download import SourceError, alpaca, download
 from app.future import uses_the_future
 from app.prices import KINDS, Prices, check, invent, load, save
+from app.shares import TWENTY
 from app.strategy import load as load_strategy
 from app.tester import _money, run
 
@@ -32,11 +35,14 @@ def main(argv=None):
     )
     future.add_argument("strategy")
     future.add_argument("--prices", required=True)
+    _add_download(commands)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
     if args.command == "future":
         return _future(args)
+    if args.command == "download":
+        return _download(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -51,6 +57,24 @@ def main(argv=None):
     days = {day for share_days, _ in loaded.values() for day in share_days}
     print(f"no gaps: {len(loaded)} shares, {len(days)} days")
     return 0
+
+
+def _add_download(commands):
+    fetch = commands.add_parser(
+        "download",
+        help="download real prices from Alpaca into a folder outside the repository",
+    )
+    fetch.add_argument("--key", required=True)
+    fetch.add_argument("--out", required=True)
+    fetch.add_argument("--end", required=True, type=datetime.date.fromisoformat)
+    fetch.add_argument("--feed", choices=("iex", "sip"))
+    fetch.add_argument(
+        "--url", help="the address to ask in place of Alpaca's, for tests"
+    )
+    fetch.add_argument(
+        "--shares",
+        help="the symbols, with commas between them, in place of the twenty; for tests",
+    )
 
 
 def _test(args):
@@ -87,6 +111,18 @@ def _future(args):
         print(reason)
         return 1
     print("no future price used")
+    return 0
+
+
+def _download(args):
+    shares = TWENTY if args.shares is None else tuple(args.shares.split(","))
+    source = alpaca(args.key, url=args.url, feed=args.feed)
+    try:
+        written = download(args.out, args.end, source, shares)
+    except SourceError as err:
+        print(err)
+        return 1
+    print(f"downloaded: {len(written)} shares")
     return 0
 
 

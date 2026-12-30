@@ -9,7 +9,8 @@ idea passes in at most 5 of 100 price sets and a good one in at least 95.
 
 ## In scope
 - `app/verdict.py`: `luck`, `limit`, `holding`, `above_holding`, `verdict`.
-- `app/__main__.py`: the command `try-pass-mark`.
+- `app/__main__.py`: the command `try-pass-mark dip [--limit <number>]`, `--limit` 0.05 when
+  not given. `dip` is its only kind until Phase 5; the parser refuses any other (exit 2).
 
 ## Out of scope
 - The idea card, tries on older prices, the lock and the count of ideas that opened the newer
@@ -36,15 +37,33 @@ function is written out and tested against the figures below.
 **The limit.** `limit(opened)` is 0.05 halved once for each idea that opened the newer prices
 before: 0.05, 0.025, 0.0125, 0.00625.
 
-**Holding.** `holding(prices, days, money, cost_rate)`: each share gets `money` divided by the
-number of shares, to the cent, bought at the first day's close and sold at the last day's, 0.1% a time, to the cent as the tester
-rounds. `money` is the average of the idea's amount in the market at the close of each day of the
-test but the last: the money that stays in for the next day. To the cent.
+**Holding.** `holding(prices, days, money, cost_rate)`: `prices` is a set as `app.prices` loads or
+invents it, `days` the test's days in order, `money` and `cost_rate` `Decimal`s. Each share of
+`prices.shares` gets `money` divided by the number of shares, to the cent (half up, as everywhere
+here), bought at the first day's close and sold at the last day's, `cost_rate` of the amount and of
+the proceeds a time, each to the cent, as the tester rounds; the shares bought are never rounded.
+Holding's value at a day's close is the sum, over the shares, of shares × close, each to the cent.
+Its profit of a day is that value minus the day before's; on the first day, minus the money put in
+(`each` × the number of shares: 1,714.30 in C04.7, not `money`'s 1,714.29) and the buying costs; on the last, also minus the selling costs (the last day's values are the
+proceeds). It returns a `Holding` (a `NamedTuple`): `each` (the money per share), `proceeds`,
+`cost_bought` and `cost_sold` (lists in the order of `prices.shares`), `daily` (one profit a day),
+`costs` (all four kinds of cost added) and `profit` (the sum of `daily`: the proceeds minus
+`each` × the number of shares and the costs).
 
-**More than holding.** `above_holding(result, prices)` gives, for each day, the idea's profit of
-that day minus holding's, and the two totals: after costs, and with both sides' costs doubled. For
-a dip idea these are the verdict's numbers: its profit is the total above holding, and its chance
-of luck is `luck` of the daily amounts above holding.
+**More than holding.** `above_holding(result, prices)` takes the `Result` of `app.tester.run` on
+`prices` and reads only these fields of it, the ones the record's keys of the same names come from in
+`to_dict` (`days[].day` as a date, not the record's text): `amount`,
+`cost_rate`, `days[].day`, `days[].value`, `days[].in_market`, `profit` and
+`profit_costs_doubled`. `money` is the average of `days[].in_market` over each day of the test but
+the last (the money that stays in for the next day), to the cent; 0 for a test of fewer than two days. With no days at all, `above_holding` gives
+`money` 0, a `Holding` of zeros with empty lists, an empty `daily`, and `profit` `result.profit`. The idea's profit of a day is its
+`value` minus the day before's; on the first day, minus `amount` × the number of shares, the cash it
+started with. It returns an `AboveHolding` (a `NamedTuple`): `money`, `holding` (the `Holding` of
+`holding(prices, [each day], money, cost_rate)`), `daily` (the idea's profit of each day minus
+holding's), `profit` (the sum of `daily`, which is `result.profit` − `holding.profit`) and
+`profit_costs_doubled` (`result.profit_costs_doubled` − (`holding.profit` − `holding.costs`)).
+For a dip idea these are the verdict's numbers: its profit is `profit`, and its chance of luck is
+`luck` of `daily`.
 
 **The verdict.** `verdict(trades, profit, profit_costs_doubled, luck, limit)`:
 
@@ -56,6 +75,14 @@ of luck is `luck` of the daily amounts above holding.
 | 30 or more | a profit | zero or a loss | any | not enough evidence |
 | 30 or more | a profit | a profit | at the limit or over | not enough evidence |
 | 30 or more | a profit | a profit | under the limit | pass |
+
+**The trial.** `try-pass-mark dip` gives each of the 200 sets the verdict of the rules above, with
+`trades` the number of trades of the run, and prints one line for `worthless` (the `random` sets)
+and one for `good` (the `dip` sets). Its average number of trades is rounded to the whole number,
+half up: 43.2 prints 43 and 73.6 prints 74. The limit decides only between `pass` and `not enough
+evidence`, so `fail` and the average number of trades do not depend on `--limit`. It exits 0 when
+the `worthless` line's `pass` is at most 5 and the `good` line's `pass` is at least 95 with an
+average of 30 trades or more (the average as printed), and 1 otherwise.
 
 ## Holding by hand
 
@@ -114,15 +141,16 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `TryPassMarkTest.test_worthless_rarely_passes`
       Plan: P37 "the first job of Phase 1 is to try it on invented prices"; P02 "Not a pass, in at least 95 of 100"
 - [ ] C04.9 **new** — On the `good` line of that command `pass` is at least 95, and the average
-      number of trades is 30 or more. The command exits 0 when both lines meet their mark, and 1
-      otherwise. Red today: `app` knows no `try-pass-mark`.
+      number of trades it prints is 30 or more; with both lines at their mark the command exits 0. Red
+      today: `app` knows no `try-pass-mark`.
       Test: `TryPassMarkTest.test_good_passes`
       Plan: P04 "Pass, in at least 95 of 100 invented price sets"
-- [ ] C04.10 **new** — On each line the three counts add up to 100, and a second run prints the same
-      two lines. With the limit set to 1, the `worthless` line's `pass` is over 5: the limit is
-      what holds it back. Red today: `app` knows no `try-pass-mark`.
+- [ ] C04.10 **new** — On each line the three counts add up to 100. `try-pass-mark dip --limit 1`
+      prints the same `fail` count and average number of trades on each line as the run without
+      `--limit`, its `worthless` line's `pass` is over 5 (the limit is what holds it back), and it
+      exits 1. Red today: `app` knows no `try-pass-mark`.
       Test: `TryPassMarkTest.test_counts_add_up` and `TryPassMarkTest.test_without_the_limit`
-      Plan: P33 "At least 30 trades, a profit after costs"
+      Plan: P34 "chance of luck under 5%"
 
 ## Verify
 ```bash
@@ -149,5 +177,47 @@ python -m app try-pass-mark dip
   for pairs; holding buys once and never rebalances; holding pays costs too.
 - C04.1's and C04.2's figures were computed with `scipy` on 29 Dec 2026; the hand figures of
   "Holding by hand" with a few lines of `decimal`.
-- The 200 price sets take time: keep `TryPassMarkTest` under a minute, since the kit runs every
-  break twice.
+- The 200 price sets take time: the spec-auditor measured 0.15 s a `random` set and 0.22 s a `dip`
+  set, about 35 s a run of the command. `TryPassMarkTest` runs it twice, once without `--limit` in
+  `setUpClass`, shared by its tests, and once with `--limit 1`: keep it under two minutes, since the
+  kit runs every break twice.
+- **Defect** D04.1 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  C04.10's "with the limit set to 1" named no way to set it; the command now takes `--limit`.
+- **Defect** D04.2 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  C04.9's "exits 1 otherwise" was checked by no test; C04.10 now asks exit 1 under `--limit 1`.
+- **Defect** D04.3 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  H02.3 asked this spec to name the record's keys it reads, and it named none, nor what `holding`
+  and `above_holding` return, which C04.5–C04.7 check; both are named in "The rules, exactly".
+  Found by the plan-auditor and the spec-auditor both.
+- **Defect** D04.4 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  each side's profit of a day (its first day, holding's rounding, the days its costs fall on) was
+  undefined, and C04.6 checks only their sum, while `luck` and C04.8's counts read each day; the
+  rule the auditor's stand-in reproduced the trial's counts with is now written out.
+- **Defect** D04.5 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  the average number of trades had no rounding (43.2 and 73.6); half up to the whole number.
+- **Defect** D04.6 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  "under a minute" could not hold three runs of the command; C04.10 now reads its run with
+  `--limit 1` against the shared one (`fail` and trades do not depend on the limit) instead of a
+  third run, and the note gives the measured time.
+- **Defect** D04.7 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  C04.10's `Plan:` named P33; it shows the limit for luck at work, P34.
+- **Defect** D04.8 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  the command's `dip` named no other kind; In scope now says it is the only one and others exit 2.
+- H02.3 (Day 2) is settled by "More than holding": the fields read are named as `to_dict`'s keys.
+- **Defect** D04.9 — found: auditor · at: audit · cause: spec · made: Day 04 · catchable: auditor ·
+  found on the recheck: "the money put in" could be read as `money`, which gives C04.7 120.05 and
+  −1.20 (`each` × 2 is 1,714.30); no rule said when the command exits 1 once that left C04.9; a
+  test of one day divided `money` by zero. Each is now said. The second recheck: a test of no
+  days gave `holding` no first close, and "30 trades on average" did not say rounded or not.
+- **Hand-off** H04.1 → Day 5's spec-auditor (from the plan-auditor on Phase 1): C05.19 prints a new
+  line after `test` on a folder with no `invented.txt`, which changes C02.13's exact output
+  (`tests/test_tester.py`) with no `Replaces:` line.
+- **Hand-off** H04.2 → Day 5's and Day 6's spec-auditors (from the plan-auditor): nothing says
+  whether a try or a final runs on the card's `shares` only, or what a folder missing one of them
+  does; Day 6 does not say which shares the planted ideas' cards carry (`S01`–`S20`).
+- **Hand-off** H04.3 → Track C's brief: `main()` in `app/__main__.py` is 46 lines and the limit is
+  60; add `try-pass-mark` through a helper, as `_add_download` is.
+- **Hand-off** H04.4 → the maintainer, at Day 4's close: `plan.md`'s lines on the dip pass mark and
+  the tuned idea still say "not tried", and its list of things to try still has the hour on
+  ready-made testers, which Day 3 recorded as dropped. Status lines, not commitments: reword them
+  at the stop after Phase 2.

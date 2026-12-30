@@ -32,6 +32,7 @@ class LuckTest(VerdictHelpers, unittest.TestCase):
         self.assertEqual(round(v.luck(series), 4), 0.0066)
         self.assertEqual(round(v.luck([Decimal(x) for x in series]), 4), 0.0066)
         self.assertEqual(round(v.luck([3, -1, 4, -1, 5, -9, 2, 6]), 4), 0.2653)
+        self.assertEqual(round(v.luck([1, 2]), 4), 0.1024)  # one degree of freedom
         self.assertEqual(
             round(v.luck([0.5, -0.2, 0.1, 0.4, -0.3, 0.2, 0.3, -0.1, 0.2, 0.1]), 4),
             0.0872,
@@ -54,6 +55,11 @@ class LuckTest(VerdictHelpers, unittest.TestCase):
         self.assertEqual(v.luck([0.1] * 5), 1.0)
         self.assertEqual(v.luck([0.1] * 3), 1.0)
         self.assertEqual(v.luck([-3] * 5), 1.0)
+        # different amounts that are the same float: a float deviation of exactly 0.0
+        almost = [Decimal("0.1"), Decimal("0.1000000000000000000001")] + [
+            Decimal("0.1")
+        ] * 3
+        self.assertEqual(v.luck(almost), 1.0)
 
     def test_565_days(self):
         v = self.verdict_module()

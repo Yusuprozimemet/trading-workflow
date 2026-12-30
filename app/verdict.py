@@ -48,9 +48,8 @@ def _t_above(t, nu):
 def luck(daily):
     """The one-sided chance that the average of these daily amounts is this far above zero by luck."""
     n = len(daily)
-    if n < 2:
-        return 1.0
-    # compared before any conversion: 0.1 three times has a float deviation of 1.7e-17
+    # no day, one day, or a deviation of zero: compared before any conversion, since 0.1 three
+    # times has a float deviation of 1.7e-17
     if all(x == daily[0] for x in daily):
         return 1.0
     xs = [float(x) for x in daily]

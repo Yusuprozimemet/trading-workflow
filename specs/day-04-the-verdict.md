@@ -230,3 +230,12 @@ python -m app try-pass-mark dip
 - **Defect** D04.12 — found: review · at: Track A diff · cause: implementation · made: Day 04 ·
   catchable: review · the implementer moved the signs-turned case of C04.1 into a test that
   C04.1's `Test:` line does not name, and `limit`'s docstring spoke of "limits opened"; both fixed.
+- **Defect** D04.13 — found: track-reviewer · at: Track A diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · no test reached `luck`'s float deviation of exactly 0.0 nor ν = 1;
+  amounts that differ but give the same float, and 1, 2 (0.1024), are tested now.
+- **Defect** D04.14 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 04 ·
+  catchable: track-reviewer · `luck`'s check of fewer than two days was a branch no test could
+  see, the check of equal amounts already gives 1 there; it is removed.
+- **Defect** D04.15 — found: track-reviewer · at: Track A diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the PR draft did not say that C04.2 to C04.4 were seen red by the
+  missing file, not by the missing name their Red today gives.

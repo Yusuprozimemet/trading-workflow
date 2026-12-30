@@ -343,3 +343,118 @@ class ListTest(FinalWork):
         self.assertTrue(code == 1, "a home in the repository was not refused")
         shown = f"{ROOT / 'home'} is inside the repository: the record of ideas stays outside it\n"
         self.assertTrue(out.getvalue() == shown, "the refusal is not printed")
+
+
+class CommandTest(FinalWork):
+    HOME = ("--home", "home")
+    DAY = ("--today", "2027-01-04")
+
+    def _dip_folder(self):
+        from app.prices import invent, save
+
+        save(invent(5000, "dip"), "dip")
+
+    def _word(self, *args):
+        from app.__main__ import main
+
+        out = io.StringIO()
+        try:
+            with (
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                code = main(["idea", *args])
+        except SystemExit:
+            self.fail(f"app knows no idea {args[0]}")
+        return code, out.getvalue()
+
+    def test_idea_from_card_to_verdict(self):
+        self._dip_folder()
+        self._write_card(
+            "bbrsi.json", name="bbrsi", strategy="bbrsi.py", settings=BBRSI
+        )
+        steps = [
+            (["propose", "bbrsi.json"], "bbrsi: proposed, line 1 of the record\n"),
+            (["approve", "bbrsi"], "bbrsi: approved, line 2 of the record\n"),
+            (
+                ["try", "bbrsi", "--prices", "dip", "--settings", "rsi_buy=35"],
+                "bbrsi: try 1 good enough, line 3 of the record\n",
+            ),
+            (
+                ["lock", "bbrsi", "--prices", "dip", "--try", "1"],
+                "bbrsi: locked, line 4 of the record\n",
+            ),
+            (
+                ["final", "bbrsi", "--prices", "dip"],
+                "bbrsi: pass, line 6 of the record\n",
+            ),
+        ]
+        for args, printed in steps:
+            code, out = self._word(*args, *self.HOME, *self.DAY)
+            self.assertTrue(code == 0, f"{args[0]} did not exit 0")
+            self.assertTrue(out == printed, f"{args[0]} printed another line")
+        code, out = self._word(
+            "final", "bbrsi", "--prices", "dip", *self.HOME, *self.DAY
+        )
+        self.assertTrue(code == 1, "a second final did not exit 1")
+        self.assertTrue(
+            out == "bbrsi opened the newer prices on 2027-01-04: they open once\n",
+            "a second final printed another line",
+        )
+        lines = self._lines()
+        self.assertTrue(len(lines) == 6, "the record does not hold 6 lines")
+        for line in lines:
+            self.assertTrue(
+                self._field(line, "day") == "2027-01-04", "a day is not --today"
+            )
+        settings = self._field(lines[2], "settings")
+        rsi_buy = self._field(settings, "rsi_buy")
+        self.assertTrue(
+            rsi_buy == 35 and isinstance(rsi_buy, int),
+            "the setting was not read as JSON",
+        )
+        self.assertTrue(
+            self._field(lines[3], "try_number") == 1, "the lock has no try 1"
+        )
+
+    def test_a_changed_record_stops_every_word(self):
+        self._dip_folder()
+        self._write_card(
+            "bbrsi.json", name="bbrsi", strategy="bbrsi.py", settings=BBRSI
+        )
+        steps = [
+            ["propose", "bbrsi.json"],
+            ["approve", "bbrsi"],
+            ["try", "bbrsi", "--prices", "dip", "--settings", "rsi_buy=35"],
+            ["lock", "bbrsi", "--prices", "dip", "--try", "1"],
+        ]
+        for args in steps:
+            code, _ = self._word(*args, *self.HOME, *self.DAY)
+            self.assertTrue(code == 0, f"{args[0]} did not exit 0")
+        path = pathlib.Path("home") / "record.jsonl"
+        text = path.read_bytes()
+        self.assertTrue(
+            text.count(b'"trades": 418') == 1, "line 3 does not hold 418 trades"
+        )
+        path.write_bytes(text.replace(b'"trades": 418', b'"trades": 419'))
+        broken = path.read_bytes()
+        self._write_card("other.json", name="other")
+        cases = [
+            ("propose", ["other.json"]),
+            ("approve", ["bbrsi"]),
+            ("try", ["bbrsi", "--prices", "dip"]),
+            ("lock", ["bbrsi", "--prices", "dip"]),
+            ("final", ["bbrsi", "--prices", "dip"]),
+            ("list", []),
+        ]
+        for word, args in cases:
+            with self.subTest(case=word):
+                code, out = self._word(word, *args, *self.HOME)
+                self.assertTrue(code == 1, f"{word} did not stop at the broken chain")
+                self.assertTrue(
+                    out == "record.jsonl: the chain breaks at line 4\n",
+                    f"{word} did not stop at the broken chain",
+                )
+                self.assertTrue(
+                    path.read_bytes() == broken, f"{word} wrote to the record"
+                )

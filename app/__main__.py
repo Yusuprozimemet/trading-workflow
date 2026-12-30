@@ -8,7 +8,7 @@ import numpy as np
 
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
-from app.ideas import ideas
+from app.ideas import LAST_OLDER, _cut, approve, final, ideas, lock, propose, try_older
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
@@ -112,17 +112,82 @@ def _add_idea(commands):
         "list", help="every idea of the record, with its state and its tries"
     )
     listing.add_argument("--home", required=True)
+    word = _idea_word(words, "propose", "record the card of a new idea as proposed")
+    word.add_argument("card")
+    word = _idea_word(words, "approve", "record that a proposed idea is approved")
+    word.add_argument("name")
+    word = _idea_word(words, "try", "run an approved idea on the older prices")
+    word.add_argument("name")
+    word.add_argument("--prices", required=True)
+    word.add_argument(
+        "--settings",
+        action="append",
+        default=None,
+        type=_setting,
+        help="a setting of the try, as <name>=<value>",
+    )
+    word = _idea_word(words, "lock", "lock one try of an idea")
+    word.add_argument("name")
+    word.add_argument("--prices", required=True)
+    word.add_argument("--try", type=int, dest="try_number")
+    word = _idea_word(words, "final", "open the newer prices once for a locked idea")
+    word.add_argument("name")
+    word.add_argument("--prices", required=True)
+
+
+def _idea_word(words, name, help_text):
+    word = words.add_parser(name, help=help_text)
+    word.add_argument("--home", required=True)
+    word.add_argument("--today", type=datetime.date.fromisoformat, default=None)
+    return word
+
+
+def _setting(text):
+    name, _, value = text.partition("=")
+    return (name, json.loads(value))
 
 
 def _idea(args):
     try:
-        lines = ideas(args.home)
+        lines = _idea_lines(args)
     except ValueError as err:
         print(err)
         return 1
     for line in lines:
         print(line)
     return 0
+
+
+def _idea_lines(args):
+    if args.word == "list":
+        return ideas(args.home)
+    today = args.today or datetime.date.today()
+    if args.word == "propose":
+        line = propose(args.home, args.card, today)
+    elif args.word == "approve":
+        line = approve(args.home, args.name, today)
+    elif args.word == "try":
+        settings = dict(args.settings or [])
+        line = try_older(
+            args.home, args.name, _folder_prices(args.prices), today, settings
+        )
+    elif args.word == "lock":
+        line = lock(
+            args.home,
+            args.name,
+            _folder_prices(args.prices),
+            today,
+            try_number=args.try_number,
+        )
+    else:
+        line = final(args.home, args.name, _folder_prices(args.prices), today)
+    if line["event"] == "try":
+        event = f"try {line['try_number']} {line['outcome']}"
+    elif line["event"] == "verdict":
+        event = line["verdict"]
+    else:
+        event = line["event"]
+    return [f"{line['idea']}: {event}, line {line['number']} of the record"]
 
 
 def _try_pass_mark(args):
@@ -170,7 +235,7 @@ def _test(args):
         print(err)
         return 1
     try:
-        prices = _folder_prices(args.prices)
+        prices, closed = _closed(args.prices)
     except ValueError as err:
         print(err)
         return 1
@@ -182,13 +247,15 @@ def _test(args):
         f"{len(result.trades)} trades, profit {_money(result.profit)} "
         f"after costs of {_money(result.costs)}"
     )
+    if closed:
+        print("the newer prices stay closed: they open for a locked idea, once")
     return 0
 
 
 def _future(args):
     try:
         strategy = load_strategy(args.strategy)
-        prices = _folder_prices(args.prices)
+        prices, _ = _closed(args.prices)
     except ValueError as err:
         print(err)
         return 1
@@ -229,6 +296,14 @@ def _folder_prices(folder):
         closes=closes,
         falls={share: [] for share in shares},
     )
+
+
+def _closed(folder):
+    """The folder's prices, cut to the older days unless it holds invented.txt."""
+    prices = _folder_prices(folder)
+    if (pathlib.Path(folder) / "invented.txt").exists():
+        return prices, False
+    return _cut(prices, prices.shares, LAST_OLDER), True
 
 
 if __name__ == "__main__":

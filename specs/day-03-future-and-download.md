@@ -279,3 +279,23 @@ python -m app future strategies/bbrsi.py --prices invented-1
   when the report says `no gaps`. Day 4 does not wait for it; the BBRSI run after Day 6 does.
 - **Hand-off** H03.2 → Phase 3 (the daily run): download the whole history again each day, never
   only the last day (`plan.md`, "What can go wrong").
+- **Defect** D03.14 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 03 · catchable: auditor ·
+  C03.3's "on or before the 31st" passes code comparing only the checked day; the test asserts 2016-01-04.
+- **Defect** D03.15 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 03 · catchable: auditor ·
+  no criterion pins the earliest day before the first share, or before `buy`; a case each added.
+- **Defect** D03.16 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 03 · catchable: auditor ·
+  no criterion sees the last day but one checked; a buy decided only on 2026-12-30 added.
+- **Defect** D03.17 — found: track-reviewer · at: Track A brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the tomorrow test loaded its file before importing `app.future`, red for another reason.
+- **Defect** D03.18 — found: track-reviewer · at: Track A brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the brief listed nine of the ten recorded finds in `app/__main__.py`.
+- **Defect** D03.19 — found: track-reviewer · at: Track A diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the PR draft's Defect lines had made-up IDs and an `at:` and `cause:` off the lists.
+- **Defect** D03.20 — found: track-reviewer · at: Track A diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  no test passed `settings`, as Day 5 will; a strategy cheating only by those given is caught.
+- **Defect** D03.21 — found: track-reviewer · at: Track A diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the closes' copies were untested; a strategy writing zeros must leave the prices as they were.
+- **Defect** D03.22 — found: track-reviewer · at: Track A diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  `future`'s refusal of a faulty folder was untested, and a PR claim about it was wrong.
+- **Defect** D03.23 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 03 · catchable: track-reviewer ·
+  the command test carried an unrecorded `timeout=300`; removed.

@@ -1,0 +1,15 @@
+{
+  "name": "bbrsi",
+  "kind": "dip",
+  "rule": "Buy when the close is below the lower Bollinger band (20 days, 2 standard deviations) and the RSI (14 days) is under 30; sell when the RSI is over 70 or the close is above the upper band. Each trade happens at the next day's close, with the same money for each trade.",
+  "reason": "Shares that fall sharply below their usual range tend to come back. It is the idea the maintainer believes in most; the rule comes from the old notebooks and is almost freqtrade's BbandRsi, with the textbook settings, not the notebooks' tuned ones.",
+  "strategy": "strategies/bbrsi.py",
+  "settings": {
+    "band_days": 20,
+    "band_width": 2.0,
+    "rsi_days": 14,
+    "rsi_buy": 30,
+    "rsi_sell": 70
+  },
+  "shares": ["KO", "PEP", "V", "MA", "HD", "LOW", "UPS", "FDX", "XOM", "CVX", "GM", "F", "JPM", "BAC", "VZ", "T", "UNP", "CSX", "LMT", "NOC"]
+}

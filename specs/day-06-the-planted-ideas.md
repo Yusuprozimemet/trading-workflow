@@ -273,3 +273,7 @@ python -m app planted dip
   catchable: track-reviewer · two planned breaks of the judge's cheat and changed checks would have
   been caught by an `AttributeError` on a stand-in's empty reason, not by an assertion, and no break
   reached the 95 boundary; the breaks make the checks true instead, and a ninth reaches the boundary.
+- **Defect** D06.20 — found: track-reviewer · at: Track D brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief compared the card's settings and shares as whole lists, over
+  80 characters, which unittest shortens to "[N chars]" and `break.py` refuses, so the breaks of a
+  setting or a share could not be recorded; each setting and each share is compared on its own now.

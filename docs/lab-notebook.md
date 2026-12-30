@@ -63,6 +63,23 @@
 - **Departures:** none from the criteria; two tests no criterion names carry breaks (Notes).
 - **Not run:** the first real idea on real prices, which is Phase 1's end and the maintainer's.
 
+### Day 05 — The idea workflow: card, approval, tries, lock, one final test (closed 30 Dec 2026)
+
+- **PRs:** 6 of 6 expected: the spec change #40, Tracks A #43, B #46, C #49 and D #52, and the close.
+- **Criteria:** 20 of 20 ticked, all `new`, each seen red on `main` before its code; each broken on
+  purpose at least once (77 breaks, `specs/breaks/day-05.json`). C05.19 replaces Day 2's C02.13.
+- **Defects:** 46. auditor 11, spec-change PR 1, track-reviewer 28, break on purpose 3, review 1, driver reviewer 2.
+  Causes: process 23, spec 12, implementation 11. Escapes: 0.
+  Catchable earlier: 7 of 46 (D05.28 found by break on purpose, catchable by track-reviewer; D05.33 found by break on purpose, catchable by track-reviewer; D05.37 found by review, catchable by self; D05.38 found by driver reviewer, catchable by self; D05.39 found by driver reviewer, catchable by self; D05.41 found by track-reviewer, catchable by auditor; D05.46 found by break on purpose, catchable by self).
+- **Escapes per day:** 0: all 46 are `made: Day 05`
+- **Cost:** the `dashboard-data` branch holds no row for Day 5 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Finding:** the track-reviewer found 28 of the 46 defects, more than every other layer together;
+  the three breaks on purpose that found one each showed a test reading less than its criterion.
+- **Departures:** three, in the Notes: Track C's tests in `tests/test_final.py` (In scope changed
+  after the fact, D05.38), `final`'s order of refusals, and C05.18's Red today one word on.
+- **Not run:** the first real idea, BBRSI, on real prices, which is Phase 1's end and the maintainer's.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

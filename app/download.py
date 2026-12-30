@@ -43,15 +43,16 @@ def alpaca(key_file, url=None, feed=None):
                 query["page_token"] = token
             address = (url or ALPACA) + "?" + urllib.parse.urlencode(query)
             request = urllib.request.Request(address, headers=headers)
-            # The error text carries the status only: the key is never printed.
             try:
-                with urllib.request.urlopen(request) as response:
-                    status = response.status
-                    answer = json.loads(response.read())
+                response = urllib.request.urlopen(request)
             except urllib.error.HTTPError as err:
-                raise SourceError(f"Alpaca answered {err.code}") from None
-            if status != 200:
-                raise SourceError(f"Alpaca answered {status}")
+                response = err  # an answer too: one path for every status
+            with response:
+                status = response.getcode()
+                # The text carries the status only: the key is never printed.
+                if status != 200:
+                    raise SourceError(f"Alpaca answered {status}") from None
+                answer = json.loads(response.read())
             for share, bars in (answer.get("bars") or {}).items():
                 rows.extend((share, bar["t"][:10], bar["c"]) for bar in bars)
             token = answer.get("next_page_token")

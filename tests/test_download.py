@@ -126,12 +126,17 @@ class DownloadTest(unittest.TestCase):
                 ),
                 page(
                     {
-                        "KO": [bar("2016-01-04", 42.4)],
+                        "KO": [bar("2016-01-04", 42.4), bar("2016-01-05", 42.5)],
                         "PEP": [bar("2016-01-05", 100.25)],
                     },
                     "TOKEN-TWO",
                 ),
-                page({"V": [bar("2016-01-04", 75), bar("2016-01-05", 75.5)]}),
+                page(
+                    {
+                        "V": [bar("2016-01-04", 75), bar("2016-01-05", 75.5)],
+                        "XOM": [bar("2016-01-04", 90)],
+                    }
+                ),
             ]
         )
         with fake:
@@ -170,7 +175,17 @@ class DownloadTest(unittest.TestCase):
         import app.download  # noqa: F401
 
         fake = FakeAlpaca(
-            [page({"KO": [bar("2016-01-04", 42.404), bar("2016-01-05", 42.415)]})]
+            [
+                page(
+                    {
+                        "KO": [
+                            bar("2016-01-04", 42.404),
+                            bar("2016-01-05", 42.415),
+                            bar("2016-01-06", 42.425),
+                        ]
+                    }
+                )
+            ]
         )
         with fake:
             done = self.run_download(self.key, self.out, fake.url, "--shares", "KO")
@@ -179,7 +194,10 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(
             sorted(p.name for p in self.out.iterdir()), ["KO.csv"], "files"
         )
-        self.assert_file("KO.csv", b"day,close\n2016-01-04,42.40\n2016-01-05,42.42\n")
+        self.assert_file(
+            "KO.csv",
+            b"day,close\n2016-01-04,42.40\n2016-01-05,42.42\n2016-01-06,42.43\n",
+        )
 
     def test_the_key_is_never_printed(self):
         import app.download  # noqa: F401
@@ -242,6 +260,7 @@ class DownloadTest(unittest.TestCase):
         fake = FakeAlpaca([page({})])
         with fake:
             self.run_download(self.key, self.out, fake.url)
+        self.assertEqual(list(self.out.glob("*.csv")), [], "a share with no rows")
         self.assertEqual(len(fake.requests), 1, "requests")
         symbols = [
             "KO,PEP,V,MA,HD,LOW,UPS,FDX,XOM,CVX,GM,F,JPM,BAC,VZ,T,UNP,CSX,LMT,NOC"

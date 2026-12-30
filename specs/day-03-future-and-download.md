@@ -309,3 +309,19 @@ python -m app future strategies/bbrsi.py --prices invented-1
   `future`'s refusal of a faulty folder was untested, and a PR claim about it was wrong.
 - **Defect** D03.23 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 03 · catchable: track-reviewer ·
   the command test carried an unrecorded `timeout=300`; removed.
+- **Defect** D03.24 — found: track-reviewer · at: Track B brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the tests' `--end 2026-12-31` is refused from today by Track C's C03.14; they use `2026-06-30`.
+- **Defect** D03.25 — found: track-reviewer · at: Track B brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  whole-dict and twenty-name checks shorten to `[N chars]`, `assertNotIn` prints all output; split.
+- **Defect** D03.26 — found: track-reviewer · at: Track B brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  test_cents asked GM (C03.10's) and a second run reused `out`: Track C would break them; dropped.
+- **Defect** D03.27 — found: track-reviewer · at: Track B brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  `out` was never made a Path, the day key was unnamed, one recorded find was missing from the list.
+- **Defect** D03.28 — found: track-reviewer · at: Track B brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  seen-red's `--expect` matches once for five tests; the whole run must end `failures=1, errors=4`.
+- **Defect** D03.29 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 03 · catchable: track-reviewer ·
+  untested: half up (no close told it from half even), a status other than 200 not raised by urllib.
+- **Defect** D03.30 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 03 · catchable: track-reviewer ·
+  untested: no file for a share with no rows, each day once, rows of a share not asked for.
+- **Defect** D03.31 — found: track-reviewer · at: Track B diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  two planned breaks missed their assertions: C03.8's named no `sys`, C03.9's failed on stdout.

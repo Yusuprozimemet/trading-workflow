@@ -45,6 +45,24 @@
   `<folder>: no prices` when no file was written.
 - **Not run:** the download on real prices, and Alpaca's answer as the spec assumes it (H03.1).
 
+### Day 04 — The verdict: more than holding, the chance of luck, the pass mark (closed 30 Dec 2026)
+
+- **PRs:** 5 of 5 expected: the spec change #35, Tracks A #36, B #37 and C #38, and the close.
+- **Criteria:** 10 of 10 ticked, all `new`, each seen red on `main` before its code (C04.2 to
+  C04.4 by the missing file that holds their names, D04.15); each broken on purpose at least once
+  (26 breaks, `specs/breaks/day-04.json`).
+- **Defects:** 30. auditor 9, track-reviewer 19, review 1, driver reviewer 1.
+  Causes: process 14, spec 12, implementation 4. Escapes: 0.
+  Catchable earlier: 4 of 30 (D04.22 found by track-reviewer, catchable by auditor; D04.26 found by track-reviewer, catchable by auditor; D04.28 found by track-reviewer, catchable by auditor; D04.30 found by driver reviewer, catchable by self).
+- **Escapes per day:** 0: all 30 are `made: Day 04`
+- **Cost:** the `dashboard-data` branch holds no row for Day 4 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Finding:** the pass mark for dip ideas, tried on 100 worthless and 100 good invented sets:
+  worthless passes 3 times, good 100 (74 trades on average), the counts of the trial before any
+  code. Without the limit for luck, 46 worthless sets would pass.
+- **Departures:** none from the criteria; two tests no criterion names carry breaks (Notes).
+- **Not run:** the first real idea on real prices, which is Phase 1's end and the maintainer's.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

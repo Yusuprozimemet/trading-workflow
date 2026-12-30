@@ -95,37 +95,61 @@ buy, 0.44 and 0.44 to sell: 1.74. Holding's profit is 20.11; the idea's was 39.4
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C04.1 **new** — `luck` gives, to four decimals: 0.0066 for 1, 2, 3, 4, 5; 0.2653 for 3, −1, 4,
+- [x] C04.1 **new** — `luck` gives, to four decimals: 0.0066 for 1, 2, 3, 4, 5; 0.2653 for 3, −1, 4,
       −1, 5, −9, 2, 6; 0.0872 for 0.5, −0.2, 0.1, 0.4, −0.3, 0.2, 0.3, −0.1, 0.2, 0.1. It gives 1
       for one day, for no day, and for five days of the same amount. The same amounts with their
       signs turned give 1 minus the figure. Red today: there is no `app/verdict.py`.
       Test: `LuckTest.test_three_series_by_hand` and `LuckTest.test_no_evidence_is_one`
       Plan: P34 "chance of luck under 5%"
-- [ ] C04.2 **new** — For 565 days, a series whose t is 1.6476 has a `luck` of 0.0500 and one whose
+      Evidence: `LuckTest.test_three_series_by_hand` and `LuckTest.test_no_evidence_is_one` (#36), seen red first on `cc2b2cd`'s code.
+      broken: C04.1 the deviation divided by days → AssertionError: 0.0045 != 0.0066
+      broken: C04.1 the sign of t ignored → AssertionError: 0.0066 != 0.9934
+      broken: C04.1 one degree of freedom takes the odd series → AssertionError: 0.0069 != 0.1024
+      broken: C04.1 equal amounts compared as floats → AssertionError: 0.0 != 1.0
+      broken: C04.1 a float deviation of zero → FAILED (errors=1)
+- [x] C04.2 **new** — For 565 days, a series whose t is 1.6476 has a `luck` of 0.0500 and one whose
       t is 1.9642 of 0.0250, to four decimals; a higher average with the same deviation gives a
       smaller figure. Red today: there is no `luck`.
       Test: `LuckTest.test_565_days`
       Plan: P34 "chance of luck under 5%"
-- [ ] C04.3 **new** — `limit` gives 0.05, 0.025, 0.0125 and 0.00625 for 0, 1, 2 and 3 ideas before.
+      Evidence: `LuckTest.test_565_days` (#36), seen red first on `cc2b2cd`'s code, by the missing `app/verdict.py` that holds `luck` (D04.15).
+      broken: C04.2 the even series one term short → AssertionError: 0.0503 != 0.05
+- [x] C04.3 **new** — `limit` gives 0.05, 0.025, 0.0125 and 0.00625 for 0, 1, 2 and 3 ideas before.
       Red today: there is no `limit`.
       Test: `LimitTest.test_halves_each_time`
       Plan: P34 "2.5% for the second idea that opens the newer prices"
-- [ ] C04.4 **new** — `verdict` gives the table's six rows, and at the edges: 29 trades with a loss,
+      Evidence: `LimitTest.test_halves_each_time` (#36), seen red first on `cc2b2cd`'s code, by the missing `app/verdict.py` that holds `limit` (D04.15).
+      broken: C04.3 the first limit halved → AssertionError: Lists differ: [0.025, 0.0125, 0.00625, 0.003125] != [0.05, 0.025, 0.0125, 0.00625]
+- [x] C04.4 **new** — `verdict` gives the table's six rows, and at the edges: 29 trades with a loss,
       not enough evidence; 30 trades with a loss of one cent, fail; 30 trades and a profit of
       exactly 0, not enough evidence; a chance of luck equal to the limit, not enough evidence. Red
       today: there is no `verdict`.
       Test: `VerdictTest.test_the_six_rows` and `VerdictTest.test_the_edges`
       Plan: P33 "still a profit with costs doubled"; P35 "A loss with 30 or more trades is a fail"
-- [ ] C04.5 **new** — `holding` on Day 2's eight days with 857.14 gives proceeds of 439.28 and
+      Evidence: `VerdictTest.test_the_six_rows` and `VerdictTest.test_the_edges` (#36), seen red first on `cc2b2cd`'s code, by the missing `app/verdict.py` that holds `verdict` (D04.15).
+      broken: C04.4 luck equal to the limit passes → AssertionError: 'pass' != 'not enough evidence'
+      broken: C04.4 30 trades are too few → AssertionError: 'not enough evidence' != 'fail'
+      broken: C04.4 a profit of zero fails → AssertionError: 'fail' != 'not enough evidence'
+      broken: C04.4 zero with costs doubled passes → AssertionError: 'pass' != 'not enough evidence'
+- [x] C04.5 **new** — `holding` on Day 2's eight days with 857.14 gives proceeds of 439.28 and
       439.71, costs of 0.43, 0.43, 0.44 and 0.44, and a profit of 20.11. Red today: there is no `holding`.
       Test: `HoldingTest.test_holding_by_hand`
       Plan: P36 "what holding the same shares would have made"
-- [ ] C04.6 **new** — `above_holding` on Day 2's run gives 857.14 as the average in the market,
+      Evidence: `HoldingTest.test_holding_by_hand` (#37), seen red first on `b1b3e72`'s code. The breaks of `HoldingTest.test_short_and_late_tests`, which no criterion names (D04.19), are here too: it checks the rules this criterion's figures rest on.
+      broken: holding always starting on the set's first row → AssertionError: Lists differ: [Decimal('514.28'), Decimal('407.14')] != [Decimal('397.54'), Decimal('458.03')]
+      broken: no case for a test of one day's money in the market → FAILED (errors=1)
+      broken: no case for holding over no days → FAILED (errors=1)
+      broken: holding's buying costs taken off the last day → AssertionError: Decimal('0.00') != Decimal('-0.86') : day 1
+      broken: holding's selling costs on the money put in, not the proceeds → AssertionError: Lists differ: [Decimal('0.43'), Decimal('0.43')] != [Decimal('0.44'), Decimal('0.44')]
+- [x] C04.6 **new** — `above_holding` on Day 2's run gives 857.14 as the average in the market,
       19.31 above holding after costs and 15.00 with costs doubled; its eight daily amounts add up
       to 19.31. Red today: there is no `above_holding`.
       Test: `HoldingTest.test_above_holding_by_hand`
       Plan: P36 "with the same amount of money in the market on average"; P41 "counted against holding the same shares"
-- [ ] C04.7 **new** — On the eight days below, where both shares rise 1% a day, an idea that holds
+      Evidence: `HoldingTest.test_above_holding_by_hand` (#37), seen red first on `b1b3e72`'s code.
+      broken: holding's costs not doubled in the profit with costs doubled → AssertionError: Decimal('13.26') != Decimal('15.00')
+      broken: the idea's first day counted from one share's amount → AssertionError: Decimal('1019.31') != Decimal('19.31')
+- [x] C04.7 **new** — On the eight days below, where both shares rise 1% a day, an idea that holds
       both from day 2 to day 8 has a profit of 118.85 and is not above holding: holding gets
       857.15 a share (1,714.29 on average in the market), its profit is 120.04, and
       `above_holding`'s total is −1.19. `AAA`: 20.00, 20.20, 20.40, 20.61, 20.81, 21.02, 21.23,
@@ -133,24 +157,36 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `above_holding`.
       Test: `HoldingTest.test_a_rising_market_is_no_profit`
       Plan: P41 "Dip and trend ideas are counted against holding the same shares"
-- [ ] C04.8 **new** — `python -m app try-pass-mark dip` runs BBRSI's final test, the decisions from
+      Evidence: `HoldingTest.test_a_rising_market_is_no_profit` (#37), seen red first on `b1b3e72`'s code.
+      broken: holding's first day counted from money, not each times the shares → AssertionError: Decimal('120.05') != Decimal('120.04')
+      broken: money rounded half even → AssertionError: Decimal('857.14') != Decimal('857.15')
+- [x] C04.8 **new** — `python -m app try-pass-mark dip` runs BBRSI's final test, the decisions from
       2024-11-01 on, with the limit 0.05, on the invented `random` sets of seeds 1000 to 1099 and
       the `dip` sets of seeds 5000 to 5099, and prints two lines of the form
       `worthless: pass 3, fail 37, not enough evidence 60 of 100; 43 trades on average`. On the
       `worthless` line `pass` is at most 5. Red today: `app` knows no `try-pass-mark`.
       Test: `TryPassMarkTest.test_worthless_rarely_passes`
       Plan: P37 "the first job of Phase 1 is to try it on invented prices"; P02 "Not a pass, in at least 95 of 100"
-- [ ] C04.9 **new** — On the `good` line of that command `pass` is at least 95, and the average
+      Evidence: `TryPassMarkTest.test_worthless_rarely_passes` (#38), seen red first on `a398e29`'s code. The break of `TryPassMarkTest.test_only_dip`, In scope's refusal of any kind but `dip`, which no criterion names, is here too.
+      broken: C04.8 the chance of luck left out of the verdict → AssertionError: 46 not less than or equal to 5
+      broken: a kind other than dip accepted → AssertionError: 0 != 2
+- [x] C04.9 **new** — On the `good` line of that command `pass` is at least 95, and the average
       number of trades it prints is 30 or more; with both lines at their mark the command exits 0. Red
       today: `app` knows no `try-pass-mark`.
       Test: `TryPassMarkTest.test_good_passes`
       Plan: P04 "Pass, in at least 95 of 100 invented price sets"
-- [ ] C04.10 **new** — On each line the three counts add up to 100. `try-pass-mark dip --limit 1`
+      Evidence: `TryPassMarkTest.test_good_passes` (#38), seen red first on `a398e29`'s code.
+      broken: C04.9 the good line on worthless prices → AssertionError: 4 not greater than or equal to 95
+- [x] C04.10 **new** — On each line the three counts add up to 100. `try-pass-mark dip --limit 1`
       prints the same `fail` count and average number of trades on each line as the run without
       `--limit`, its `worthless` line's `pass` is over 5 (the limit is what holds it back), and it
       exits 1. Red today: `app` knows no `try-pass-mark`.
       Test: `TryPassMarkTest.test_counts_add_up` and `TryPassMarkTest.test_without_the_limit`
       Plan: P34 "chance of luck under 5%"
+      Evidence: `TryPassMarkTest.test_counts_add_up` and `TryPassMarkTest.test_without_the_limit` (#38), seen red first on `a398e29`'s code.
+      broken: C04.10 the exit code blind to worthless passes → AssertionError: 0 != 1
+      broken: C04.10 fail counted for not enough evidence → AssertionError: 77 != 100
+      broken: C04.10 --limit ignored → AssertionError: 3 not greater than 5
 
 ## Verify
 ```bash
@@ -283,3 +319,25 @@ python -m app try-pass-mark dip
 - **Defect** D04.29 — found: track-reviewer · at: Track C diff · cause: process · made: Day 04 ·
   catchable: track-reviewer · same-as: D04.15 · the PR draft ticked "each new test seen red" with
   a fifth test not run through `seen-red.py`, and said every failure message was fixed words.
+- **Close, 30 Dec 2026.** `python -m app try-pass-mark dip` on the merged code printed
+  `worthless: pass 3, fail 37, not enough evidence 60 of 100; 43 trades on average` and
+  `good: pass 100, fail 0, not enough evidence 0 of 100; 74 trades on average`, and exited 0, in
+  18 s: the same counts as the trial before the spec, to the set, though the app rounds to the
+  cent and the trial did not. The pass mark for dip ideas works as `plan.md` proposes on these
+  seeds; `plan.md`'s "not tried" is the maintainer's to change (H04.4).
+- Two tests no criterion names carry breaks: `HoldingTest.test_short_and_late_tests` (D04.19),
+  cited under C04.5, and `TryPassMarkTest.test_only_dip` (In scope's refusal), cited under C04.8.
+  Neither was run through `seen-red.py`; each was seen failing on `main` by hand (#37, #38).
+- H04.3 is settled by Track C: `try-pass-mark` is added through `_add_try_pass_mark`.
+- **Hand-off** H04.5 → Day 6's spec-auditor (from D04.26 and D04.28): no criterion sees the
+  printed average's rounding (half up) or the exit code's conditions on the `good` line; a spec
+  that reads the trial's figures again should check them, or say why not.
+- **Hand-off** H04.6 → the maintainer, for CLAUDE.md: a track's test that no criterion names
+  still gets broken on purpose, but nothing runs it through `seen-red.py` (#37's fourth test and
+  #38's `test_only_dip`, D04.29); a brief could list it with its own `--expect`.
+- With `--limit 1` the command printed `worthless: pass 46, fail 37, not enough evidence 17 of
+  100; 43 trades on average`, the good line unchanged, and exited 1: the 46 of the trial.
+- **Defect** D04.30 — found: driver reviewer · at: close · cause: process · made: Day 04 ·
+  catchable: self · the close numbered its two new hand-offs H04.4 and H04.5, though H04.4 was
+  taken by the maintainer's hand-off on `plan.md`'s "not tried" lines; the dashboard keys a
+  hand-off by its ID, so Day 6 citing it would have shown both picked up. Now H04.5 and H04.6.

@@ -344,3 +344,7 @@ python -m unittest discover -s tests
   Day 2's and Day 3's breaks there unowned; the test cards' shares, which decide `pass`, were
   unsaid; `Replaces: C02.13` would retire C02.13's refusals unstated; the settings of the first
   try's check and the text of a recorded refusal were unsaid. Each is said now.
+- **Defect** D05.12 — found: spec-change PR · at: spec-change PR · cause: process · made: Day 05 ·
+  catchable: self · the spec change added C05.20 but left the index of Days in `specs/README.md` at
+  19 criteria for Day 5, where Day 1's and Day 3's spec changes updated theirs; the PR's reviewer found it,
+  and the index says 20 now.

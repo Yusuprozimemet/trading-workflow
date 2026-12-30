@@ -35,7 +35,7 @@ class PlantedTest(unittest.TestCase):
     def _has(self, results, *keys):
         for result in results:
             for key in keys:
-                self.assertIn(key, result, f"a result has no {key!r}")
+                self.assertIn(key, sorted(result), f"a result has no {key!r}")
 
     def test_worthless_does_not_pass(self):
         results = _sets("worthless")

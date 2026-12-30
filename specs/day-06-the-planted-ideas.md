@@ -224,3 +224,12 @@ python -m app planted dip
   the spec's table (and `checks/pass_mark_dip.py`) locks the most profitable try only if it is good
   enough: 68 tuned sets opened the newer prices, not 53. The implementer stopped on the count, and
   the main session changed `_best`.
+- **Defect** D06.10 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 06 ·
+  catchable: track-reviewer · the tests' `_has` asserted a key in the whole result, whose failure
+  line prints the result's `reason`, which can hold the strategy's absolute path from Track B on;
+  it asserts against the sorted keys now.
+- **Defect** D06.11 — found: track-reviewer · at: Track A diff · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the PR draft called CI's time limits a risk where its own times make
+  "Project tests, shard 1" all but certain to time out, gave no CI time, called the cores line
+  printed once (it is once per process), and claimed the re-raise of a non-refusal without saying
+  no Track A test reaches it; the PR says each now.

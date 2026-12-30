@@ -447,3 +447,31 @@ python -m unittest discover -s tests
   catchable: self · the PR's `Oversized:` line counted the code's added lines only (124), where its
   other parts counted added and removed lines; the code is 129 changed lines, and the parts add to
   the total now.
+- **Departure** (Track D): C05.18's Red today says `app` knows no `idea`; Track C built `idea list`,
+  so on `main` its tests stop at `app knows no idea propose`, the same missing command one word on.
+- **Known limit** (Track D): a strategy that raises inside `idea final` ends the command in a
+  traceback, and the record keeps its `opened` line (C05.16); no criterion asks for one line there.
+  A folder without `invented.txt` whose days all fall after 2024-10-31 is cut to no days, untested.
+- **Defect** D05.40 — found: track-reviewer · at: Track D brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief had `_idea_lines` return one string, which `_idea` prints a
+  character a line; it returns a list now.
+- **Defect** D05.41 — found: track-reviewer · at: Track D brief · cause: spec · made: Day 05 ·
+  catchable: auditor · C05.18's Red today predates Track C's `idea list`, and the brief's seen-red
+  differed from it unsaid; the Departure above says so.
+- **Defect** D05.42 — found: track-reviewer · at: Track D brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief kept `assertEqual` on `test`'s two-line output, whose failure
+  prints `[N chars]`, which `break.py` refuses; it is compared with `assertTrue` now.
+- **Defect** D05.43 — found: track-reviewer · at: Track D diff · cause: process · made: Day 05 ·
+  catchable: self · the PR draft said C02.13's breaks go unchecked as C05.19 replaces it, where a
+  `Replaces:` counts only once ticked, and that the Notes held the departure before they did; the
+  break "C02.13 the line gives the profit with costs doubled", whose report the edited test
+  changes, is retired at `main`, as re-recording it would change Day 2's spec.
+- **Defect** D05.44 — found: track-reviewer · at: Track D diff · cause: process · made: Day 05 ·
+  catchable: self · the PR draft said every word reads the record before the prices; `try`, `lock`
+  and `final` load the folder first, so a bad folder answers before a broken chain. The PR says so.
+- **Defect** D05.45 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no test reached `lock --try` with another try after it, nor a word
+  without `--today`; `test_a_changed_record_stops_every_word` does both now.
+- **Defect** D05.46 — found: break on purpose · at: Track D diff · cause: process · made: Day 05 ·
+  catchable: self · two breaks failed elsewhere than they named (a strategy's error, and a setup
+  step before the chain was broken); they were replaced by breaks reaching their own assertions.

@@ -426,11 +426,18 @@ class CommandTest(FinalWork):
             ["propose", "bbrsi.json"],
             ["approve", "bbrsi"],
             ["try", "bbrsi", "--prices", "dip", "--settings", "rsi_buy=35"],
+            # try 2 runs without --today, and the lock names try 1, not the last try
+            ["try", "bbrsi", "--prices", "dip"],
             ["lock", "bbrsi", "--prices", "dip", "--try", "1"],
         ]
-        for args in steps:
-            code, _ = self._word(*args, *self.HOME, *self.DAY)
+        for number, args in enumerate(steps, start=1):
+            day = () if number == 4 else self.DAY
+            code, _ = self._word(*args, *self.HOME, *day)
             self.assertTrue(code == 0, f"{args[0]} did not exit 0")
+        lines = self._lines()
+        today = datetime.date.today().isoformat()
+        self.assertTrue(lines[3]["day"] == today, "a step without --today is not today")
+        self.assertTrue(lines[4]["try_number"] == 1, "lock did not take the try named")
         path = pathlib.Path("home") / "record.jsonl"
         text = path.read_bytes()
         self.assertTrue(
@@ -450,7 +457,7 @@ class CommandTest(FinalWork):
         for word, args in cases:
             with self.subTest(case=word):
                 code, out = self._word(word, *args, *self.HOME)
-                self.assertTrue(code == 1, f"{word} did not stop at the broken chain")
+                self.assertTrue(code == 1, f"{word} did not exit 1")
                 self.assertTrue(
                     out == "record.jsonl: the chain breaks at line 4\n",
                     f"{word} did not stop at the broken chain",

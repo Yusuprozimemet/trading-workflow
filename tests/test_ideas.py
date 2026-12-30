@@ -509,6 +509,9 @@ class TryTest(WorkTest):
         trades = json.loads(pathlib.Path("home/ideas/back/try-1.json").read_bytes())
         shares = [trade["share"] for trade in trades["trades"]]
         self.assertTrue(shares == ["S20"], "the try did not take the card's order")
+        # bought at the next day's close of S20, the folder's last column
+        bought_at = trades["trades"][0]["bought_at"]
+        self.assertEqual(bought_at, f"{dip.closes[1, 19]:.2f}")
 
     def test_no_try_before_approval(self):
         ideas = self._ideas()

@@ -371,3 +371,33 @@ python -m unittest discover -s tests
   catchable: track-reviewer · no test reached a missing card file nor `record.add` on a broken
   chain, and one list was compared with `assertEqual` against the brief; both are tested, and the
   list compared with fixed words, now.
+- **Defect** D05.20 — found: track-reviewer · at: Track B brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief's seen-red step took `seen-red.py`'s exit 0 alone, which one
+  matching failure gives; it asks for 11 failures and no error on `main` now.
+- **Defect** D05.21 — found: track-reviewer · at: Track B brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief checked C05.8's `rsi_low` on a second idea whose next try
+  was try 1, where the spec has the next try of one idea be try 2; it is one idea now.
+- **Defect** D05.22 — found: track-reviewer · at: Track B brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief looped over `settings` with no word for `None`, a
+  `TypeError`; it says `settings or {}` now.
+- **Defect** D05.23 — found: track-reviewer · at: Track B brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · a try and a lock read the card, and a lock the strategy file, twice
+  in one call; an edit between the two reads is not guarded. Accepted, and said in the PR.
+- **Defect** D05.24 — found: track-reviewer · at: Track B diff · cause: process · made: Day 05 ·
+  catchable: track-reviewer · Track A's break "C05.2 the strategy file not loaded" had a find the
+  new code repeats three times; it is re-recorded with a find that occurs once.
+- **Defect** D05.25 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no test locked an idea of two tries without naming one, so a lock of
+  the first try passed, and none checked that `pick`'s try 2 failed; one does now.
+- **Defect** D05.26 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no try had exactly 30 trades, nor 30 with no profit above holding, so
+  `> 30` or a pass mark without the profit passed; two tries of 30 trades test both now.
+- **Defect** D05.27 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · every card held S01–S20 in the folder's order, so dropping the card's
+  order passed; a card with its shares reversed is tried now.
+- **Defect** D05.28 — found: break on purpose · at: Track B diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · the reversed card's test read only the trade's share name, which the
+  card gives whatever columns are read, so the break of the columns passed; it reads S20's price now.
+- **Defect** D05.29 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no test changed the kind given to `fingerprint`, which the spec's
+  fingerprint holds; `LockTest.test_fingerprint` does now, and C05.11 does not ask it.

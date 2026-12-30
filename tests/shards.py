@@ -1,0 +1,63 @@
+"""Run one CI shard of the project's tests: `python -m tests.shards <number>`.
+
+SLOW names the tests that need a shard of their own; shard 1 runs every other test, so a new test
+runs without being named here. `.github/workflows/tests.yml` runs one job per shard, and
+`tests/test_shards.py` checks that together they run each test once. All of them in one process:
+`python -m unittest discover -s tests`.
+"""
+
+import pathlib
+import sys
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+PLANTED = "test_planted.PlantedTest."
+SLOW = {
+    # the three share the tuned idea's 100 sets, worked out once per process: keep them together
+    2: (
+        PLANTED + "test_tuned_does_not_pass",
+        PLANTED + "test_tuned_counts_27_tries",
+        PLANTED + "test_tuning_reaches_the_newer_prices",
+    ),
+    3: (
+        PLANTED + "test_worthless_does_not_pass",
+        PLANTED + "test_good_passes",
+    ),
+}
+
+
+def every_test():
+    """Every test that discovery finds; a file that does not load is one failing test."""
+
+    def flat(suite):
+        for item in suite:
+            if isinstance(item, unittest.TestSuite):
+                yield from flat(item)
+            else:
+                yield item
+
+    return list(flat(unittest.TestLoader().discover(str(HERE))))
+
+
+def part(shard, tests):
+    """The tests of one shard."""
+    if shard == 1:
+        named = {name for names in SLOW.values() for name in names}
+        return [test for test in tests if test.id() not in named]
+    return [test for test in tests if test.id() in SLOW[shard]]
+
+
+def main(argv):
+    if len(argv) != 1 or argv[0] not in [str(n) for n in (1, *SLOW)]:
+        print(f"usage: python -m tests.shards <1 to {1 + len(SLOW)}>", file=sys.stderr)
+        return 2
+    tests = part(int(argv[0]), every_test())
+    if not tests:
+        print("this shard has no test", file=sys.stderr)
+        return 1
+    result = unittest.TextTestRunner().run(unittest.TestSuite(tests))
+    return 0 if result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

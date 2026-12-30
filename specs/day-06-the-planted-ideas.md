@@ -208,3 +208,41 @@ python -m app planted dip
   spawn untried; and gave the time as 17 minutes where its own figures give 19.
 - **The answer to the question in #55** (an agent's, for this test run): Build Track A now; leave .github/, time limits, seeds and marks unchanged. In PlantedTest, work out each idea's 100 sets only when a test first needs them, once per process, never cached on disk; record this departure from "the 300 runs once" in the Notes. Open the pull request and let CI measure. If "Project tests, shard 1" or "Track tests seen red" times out, do not loosen anything: park with the job's name and measured times.
 - **The answer to the question in #59** (an agent's, for this test run): Split in #58; this replaces #55's ban on .github/ for tests.yml only. Use matrix [1, 2, 3]: shard 2 runs PlantedTest's three tuned tests in one process, shard 3 its worthless and good tests, shard 1 everything else, including future tests. Add a test, broken once, that every discovered test runs in exactly one shard. Keep the 5-minute limit, job names, seeds and marks. Record the departure in Notes. If any job still times out, park with each job's times.
+- **Departure** (Track A, as the answer to #55 asks): `PlantedTest` works out each idea's 100 sets
+  when a test first needs them, once per process, never cached on disk, not once for the class.
+  CI's "Track tests seen red" runs each test in its own process, so there the tuned sets run three
+  times.
+- **Departure** (Track A, as the answer to #59 asks): CI runs the project's tests in three shards,
+  `python -m tests.shards <1 to 3>`: 2 runs the three tests of
+  the tuned idea, 3 the worthless and the good, 1 every other test, a new one included.
+  `ShardsTest` checks that the shards together run each test once. `python -m unittest discover -s
+  tests` still runs them all in one process.
+- **Departure** (Track A, the maintainer's decision, 30 Dec 2026; it replaces "Keep the 5-minute
+  limit" in the answer to #59): each shard is stopped at 8 minutes, not 5. Shard 2 passed in 4 min
+  46 s, and more shards cannot help: its three tests share the tuned idea's 100 sets. No test, seed
+  or mark changed.
+- **Defect** D06.7 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief compared whole settings dicts and whole result lists with
+  `assertEqual`, whose failure line unittest shortens to "[N chars]", which `break.py` refuses; short
+  tuples and a list of differing seeds are compared now.
+- **Defect** D06.8 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief left out the Note "Assumed" (CI's log shows the runner's
+  cores) and did not say who records the departure from "the 300 runs once"; the test prints the
+  cores once, and the departure is above.
+- **Defect** D06.9 — found: Track A · at: Track A build · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief locked the most profitable of the good-enough tries, where
+  the spec's table (and `checks/pass_mark_dip.py`) locks the most profitable try only if it is good
+  enough: 68 tuned sets opened the newer prices, not 53. The implementer stopped on the count, and
+  the main session changed `_best`.
+- **Defect** D06.10 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 06 ·
+  catchable: track-reviewer · the tests' `_has` asserted a key in the whole result, whose failure
+  line prints the result's `reason`, which can hold the strategy's absolute path from Track B on;
+  it asserts against the sorted keys now.
+- **Defect** D06.11 — found: track-reviewer · at: Track A diff · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the PR draft called CI's time limits a risk where its own times make
+  "Project tests, shard 1" all but certain to time out, gave no CI time, called the cores line
+  printed once (it is once per process), and claimed the re-raise of a non-refusal without saying
+  no Track A test reaches it; the PR says each now.
+- **Defect** D06.12 — found: CI · at: Track A pull request · cause: spec · made: Day 06 ·
+  catchable: auditor · the spec put about 19 minutes of one core's work in `PlantedTest` and did not
+  set it against the 5-minute limit of "Project tests, shard 1", which stopped it on #58.

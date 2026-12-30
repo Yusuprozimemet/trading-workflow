@@ -291,9 +291,9 @@ class PrePushTest(unittest.TestCase):
         return jobs[key]
 
     def test_each_shard_of_the_projects_tests_has_a_time_budget_and_a_job(self):
-        # The dashboard flags a shard near the 5 minutes it is stopped at.
+        # The dashboard flags a shard near the 8 minutes it is stopped at.
         job = self.job_of("project")
-        self.assertEqual(job.get("timeout-minutes"), 5, "a shard of the project's tests has no 5-minute budget")
+        self.assertEqual(job.get("timeout-minutes"), 8, "a shard of the project's tests has no 8-minute budget")
         shards = ((job.get("strategy") or {}).get("matrix") or {}).get("shard") or []
         self.assertTrue(shards, "the project's job has no shard")
         self.assertEqual(shards, list(range(1, len(shards) + 1)))

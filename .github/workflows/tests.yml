@@ -17,20 +17,21 @@ permissions:
 
 jobs:
   # PROJECT: the project's own tests: Python 3.12, what requirements.txt names (numpy), and
-  # `python -m unittest discover -s tests`. The same command is in PROJECT_TESTS in
-  # tooling/gates/pre-push.py.
+  # each shard's part of `python -m unittest discover -s tests` (tests/shards.py). The whole
+  # command is in PROJECT_TESTS in tooling/gates/pre-push.py.
   #
   # Keep the name's "Project tests, shard N": the dashboard reads the slowest shard by it. A suite
-  # near 5 minutes has outgrown its shard: split it over more numbers in the matrix, each running
-  # its part by ${{ matrix.shard }}, rather than raising the limit.
+  # near 8 minutes has outgrown its shard: split it over more numbers in the matrix, each running
+  # its part by ${{ matrix.shard }}, rather than raising the limit. It was raised once, from 5, by
+  # the maintainer: shard 2's three tests share one set of runs that takes most of 5 minutes (#58).
   project:
     name: Project tests, shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        shard: [1]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +40,7 @@ jobs:
       - name: Install what the tests need
         run: python -m pip install -r requirements.txt
       - name: Run the project's tests
-        run: python -m unittest discover -s tests
+        run: python -m tests.shards ${{ matrix.shard }}
 
   dashboard:
     name: Dashboard tests

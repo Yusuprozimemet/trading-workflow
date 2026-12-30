@@ -289,7 +289,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 ```bash
 python -m unittest discover -s tests
 python -m app invent --seed 1 --kind random --out invented-1
-python -m app test strategies/bbrsi.py --prices invented-1   # prints "231 trades, profit …"
+python -m app test strategies/bbrsi.py --prices invented-1 | cut -d, -f1   # 231 trades
 ```
 
 ## Notes
@@ -429,6 +429,10 @@ python -m app test strategies/bbrsi.py --prices invented-1   # prints "231 trade
   catchable: review · the first check that a refusal comes with no traceback compared the whole of
   stderr, so its failure printed the traceback's absolute paths and break.py refused to record it; it
   checks for the word with a fixed message now (Track C).
+- **Defect** D02.40 — found: CI · at: close · cause: spec · made: Day 02 · catchable: auditor ·
+  Verify's last comment, `# prints "231 trades, profit …"`, is read by the replay as a line the output
+  must start with, split at ", ", so no output could match; the line now cuts the output at its first
+  comma and wants `231 trades` (the close, #19).
 - **Departure** (Track B, D02.27): the breaks on purpose ran before the track-reviewer's read of
   the diff, the reverse of CLAUDE.md's order; that read then found four gaps (D02.29–D02.32), and
   five more breaks were recorded after their fixes.

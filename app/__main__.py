@@ -2,6 +2,7 @@ import argparse
 import datetime
 import json
 import pathlib
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 
@@ -11,6 +12,15 @@ from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
 from app.tester import _money, run
+from app.verdict import (
+    FAIL,
+    FIRST_LIMIT,
+    NOT_ENOUGH,
+    PASS,
+    above_holding,
+    luck,
+    verdict,
+)
 
 
 def main(argv=None):
@@ -36,6 +46,7 @@ def main(argv=None):
     future.add_argument("strategy")
     future.add_argument("--prices", required=True)
     _add_download(commands)
+    _add_try_pass_mark(commands)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
@@ -43,6 +54,8 @@ def main(argv=None):
         return _future(args)
     if args.command == "download":
         return _download(args)
+    if args.command == "try-pass-mark":
+        return _try_pass_mark(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -75,6 +88,53 @@ def _add_download(commands):
         "--shares",
         help="the symbols, with commas between them, in place of the twenty; for tests",
     )
+
+
+def _add_try_pass_mark(commands):
+    trial = commands.add_parser(
+        "try-pass-mark",
+        help="try the pass mark on 100 worthless and 100 good invented price sets",
+    )
+    trial.add_argument("kind", choices=("dip",))
+    trial.add_argument("--limit", type=float, default=FIRST_LIMIT)
+
+
+def _try_pass_mark(args):
+    root = pathlib.Path(__file__).resolve().parent.parent
+    bbrsi = load_strategy(root / "strategies" / "bbrsi.py")
+    rows = {
+        "worthless": _trial_line("random", 1000, bbrsi, args.limit),
+        "good": _trial_line("dip", 5000, bbrsi, args.limit),
+    }
+    for name, (passed, failed, not_enough, average) in rows.items():
+        print(
+            f"{name}: pass {passed}, fail {failed}, not enough evidence {not_enough} "
+            f"of 100; {average} trades on average"
+        )
+    worthless, good = rows["worthless"], rows["good"]
+    ok = worthless[0] <= 5 and good[0] >= 95 and good[3] >= 30
+    return 0 if ok else 1
+
+
+def _trial_line(kind, first_seed, bbrsi, the_limit):
+    """Pass, fail and not enough counts over 100 invented sets, and the average trades."""
+    counts = {PASS: 0, FAIL: 0, NOT_ENOUGH: 0}
+    total = 0
+    for seed in range(first_seed, first_seed + 100):
+        prices = invent(seed, kind)
+        result = run(bbrsi, prices, first=datetime.date(2024, 11, 1))
+        above = above_holding(result, prices)
+        got = verdict(
+            len(result.trades),
+            above.profit,
+            above.profit_costs_doubled,
+            luck(above.daily),
+            the_limit,
+        )
+        counts[got] += 1
+        total += len(result.trades)
+    average = (Decimal(total) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return counts[PASS], counts[FAIL], counts[NOT_ENOUGH], average
 
 
 def _test(args):

@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 
+from app import planted
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
 from app.ideas import LAST_OLDER, _cut, approve, final, ideas, lock, propose, try_older
@@ -49,6 +50,7 @@ def main(argv=None):
     _add_download(commands)
     _add_try_pass_mark(commands)
     _add_idea(commands)
+    _add_planted(commands)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
@@ -60,6 +62,8 @@ def main(argv=None):
         return _try_pass_mark(args)
     if args.command == "idea":
         return _idea(args)
+    if args.command == "planted":
+        return _planted_command(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -101,6 +105,14 @@ def _add_try_pass_mark(commands):
     )
     trial.add_argument("kind", choices=("dip",))
     trial.add_argument("--limit", type=float, default=FIRST_LIMIT)
+
+
+def _add_planted(commands):
+    kind = commands.add_parser(
+        "planted",
+        help="run the planted ideas of one kind, whose right answers are known, and judge them",
+    )
+    kind.add_argument("kind", choices=("dip", "pairs", "trend"))
 
 
 def _add_idea(commands):
@@ -188,6 +200,16 @@ def _idea_lines(args):
     else:
         event = line["event"]
     return [f"{line['idea']}: {event}, line {line['number']} of the record"]
+
+
+def _planted_command(args):
+    if args.kind != "dip":
+        print(f'kind "{args.kind}" is not built yet')
+        return 1
+    lines, all_right = planted.judge(*planted.run_dip())
+    for line in lines:
+        print(line)
+    return 0 if all_right else 1
 
 
 def _try_pass_mark(args):

@@ -443,3 +443,7 @@ python -m unittest discover -s tests
   catchable: self · Track C moved FinalTest and ListTest into `tests/test_final.py` and recorded it
   only as a Departure in the Notes, leaving In scope naming `tests/test_ideas.py`: work outside In
   scope. The PR's reviewer found it; In scope names the new file now, rechecked by the spec-auditor.
+- **Defect** D05.39 — found: driver reviewer · at: Track C PR · cause: process · made: Day 05 ·
+  catchable: self · the PR's `Oversized:` line counted the code's added lines only (124), where its
+  other parts counted added and removed lines; the code is 129 changed lines, and the parts add to
+  the total now.

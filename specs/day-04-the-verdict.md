@@ -239,3 +239,21 @@ python -m app try-pass-mark dip
 - **Defect** D04.15 — found: track-reviewer · at: Track A diff · cause: process · made: Day 04 ·
   catchable: track-reviewer · the PR draft did not say that C04.2 to C04.4 were seen red by the
   missing file, not by the missing name their Red today gives.
+- **Defect** D04.16 — found: track-reviewer · at: Track B brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the brief ran seen-red once on all three tests with one `--expect`,
+  which one test's message alone would satisfy; it now runs once per test.
+- **Defect** D04.17 — found: track-reviewer · at: Track B brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the brief looked up each day's row with `list.index`, millions of
+  compares over Track C's 200 sets; the first row is found once now.
+- **Defect** D04.18 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · C04.5's test compared the eight daily amounts as one list, whose
+  failure message `break.py` refuses ("[N chars]"); each day is compared on its own now.
+- **Defect** D04.19 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · no test started holding after the set's first row, nor ran a test
+  of one day or none, which Track C's trial and the spec's rules need; a fourth test does now.
+- **Defect** D04.20 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 04 ·
+  catchable: track-reviewer · same-as: D04.14 · `above_holding`'s case for no days gave what the
+  general path gives, a branch no test could see; it is removed.
+- **Defect** D04.21 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the PR draft ticked the pre-push and track-reviewer boxes before
+  either had run.

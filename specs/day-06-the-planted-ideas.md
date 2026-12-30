@@ -266,7 +266,7 @@ python -m app planted dip
   catchable: track-reviewer · the brief left out the Note "Assumed" (CI's log shows the runner's
   cores) and did not say who records the departure from "the 300 runs once"; the test prints the
   cores once, and the departure is above.
-- **Defect** D06.9 — found: Track A · at: Track A build · cause: process · made: Day 06 ·
+- **Defect** D06.9 — found: Track A · at: Track A build · cause: implementation · made: Day 06 ·
   catchable: track-reviewer · the brief locked the most profitable of the good-enough tries, where
   the spec's table (and `checks/pass_mark_dip.py`) locks the most profitable try only if it is good
   enough: 68 tuned sets opened the newer prices, not 53. The implementer stopped on the count, and
@@ -324,14 +324,25 @@ python -m app planted dip
   the newer prices), tuned in 100 of 100 (53, 27 tries each), good a pass in 100 of 100, the three
   cheats and the changed idea refused; exit 0, in 9 min 10 s.
 - **Relabelled blind** (Phase 1's last close; Days 4, 5 and 6, 96 Defect lines, none relabelled
-  before): the defect-rater agrees on the stage of 94, the cause of 70 and the day of 95. Every tag
-  is kept. 24 of the 26 cause disagreements are one pattern: a fault in a track's brief, found by
-  the track-reviewer before any code, tagged `process` and read `implementation` by the rater;
-  kept, since no code existed to "not do" what the spec said, but `specs/README.md` does not say
-  so (H06.3). D05.37 (rater: `environment`, `made: none`): kept, the session ran `break.py --record`
-  with the interpreter's full path and did not read the manifest it wrote. D05.41 (rater:
-  `process`): kept `spec`, the stale Red today was the spec's text. D04.22 (rater: stage unclear)
-  and D06.3 (rater: before merge): kept, their `at:` fields say a Track C brief and the audit.
+  before): the defect-rater agrees on the stage of 94, the cause of 70 and the day of 95. Of the 26
+  cause disagreements, 24 are tagged `process` and read `implementation` by the rater. 20 of them
+  are faults in a track's brief, found by the track-reviewer before any code: kept, since no code
+  existed to "not do" what the spec said, but `specs/README.md` does not say so (H06.3). The other
+  four were found with code written, each decided on its own: D04.13 and D04.19 (a diff's tests
+  reached too little) changed to `implementation` in Day 4's Notes, as D05.28 and D05.33, test gaps
+  found in a diff, were tagged; D06.9 (the implementer built the brief's lock rule, which the spec's
+  table contradicts, and stopped on the count) changed to `implementation`, the code did not do what
+  the spec said; D04.18 (a diff's test compared eight amounts as one list, whose failure text
+  `break.py` refuses) kept `process`: the code met the spec, and the fault was in fitting the record
+  of the breaks. D05.37 (rater: `environment`, `made: none`): kept, the session ran
+  `break.py --record` with the interpreter's full path and did not read the manifest it wrote.
+  D05.41 (rater: `process`): kept `spec`, the stale Red today was the spec's text. D04.22 (rater:
+  stage unclear) and D06.3 (rater: before merge): kept, their `at:` fields say a Track C brief and
+  the audit.
 - **Hand-off** H06.3 → the maintainer, for `specs/README.md`: say which `cause:` a fault in a
   track's brief takes when the track-reviewer finds it before any code (a wrong test or a wrong
-  piece of planned code); Phase 1 tags it `process` and a blind reader `implementation` (24 times).
+  piece of planned code); Phase 1 tags it `process` and a blind reader `implementation` (20 times).
+- **Defect** D06.21 — found: driver reviewer · at: close PR · cause: process · made: Day 06 ·
+  catchable: self · the close's first relabel decision kept 24 `process` tags as faults "found
+  before any code", where D04.13, D04.18 and D04.19 were found in a diff and D06.9 at Track A's
+  build; those four are decided on their own above, and H06.3 counts 20.

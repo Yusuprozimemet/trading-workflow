@@ -266,7 +266,7 @@ python -m app try-pass-mark dip
 - **Defect** D04.12 — found: review · at: Track A diff · cause: implementation · made: Day 04 ·
   catchable: review · the implementer moved the signs-turned case of C04.1 into a test that
   C04.1's `Test:` line does not name, and `limit`'s docstring spoke of "limits opened"; both fixed.
-- **Defect** D04.13 — found: track-reviewer · at: Track A diff · cause: process · made: Day 04 ·
+- **Defect** D04.13 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 04 ·
   catchable: track-reviewer · no test reached `luck`'s float deviation of exactly 0.0 nor ν = 1;
   amounts that differ but give the same float, and 1, 2 (0.1024), are tested now.
 - **Defect** D04.14 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 04 ·
@@ -284,7 +284,7 @@ python -m app try-pass-mark dip
 - **Defect** D04.18 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
   catchable: track-reviewer · C04.5's test compared the eight daily amounts as one list, whose
   failure message `break.py` refuses ("[N chars]"); each day is compared on its own now.
-- **Defect** D04.19 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
+- **Defect** D04.19 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 04 ·
   catchable: track-reviewer · no test started holding after the set's first row, nor ran a test
   of one day or none, which Track C's trial and the spec's rules need; a fourth test does now.
 - **Defect** D04.20 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 04 ·

@@ -52,7 +52,7 @@
   C04.4 by the missing file that holds their names, D04.15); each broken on purpose at least once
   (26 breaks, `specs/breaks/day-04.json`).
 - **Defects:** 30. auditor 9, track-reviewer 19, review 1, driver reviewer 1.
-  Causes: process 14, spec 12, implementation 4. Escapes: 0.
+  Causes: process 12, spec 12, implementation 6 (D04.13 and D04.19 retagged by Phase 1's blind relabel, at Day 6's close). Escapes: 0.
   Catchable earlier: 4 of 30 (D04.22 found by track-reviewer, catchable by auditor; D04.26 found by track-reviewer, catchable by auditor; D04.28 found by track-reviewer, catchable by auditor; D04.30 found by driver reviewer, catchable by self).
 - **Escapes per day:** 0: all 30 are `made: Day 04`
 - **Cost:** the `dashboard-data` branch holds no row for Day 4 at the close (`publish-counts.py`
@@ -86,12 +86,13 @@
   close; two more answered the session's questions (#56, #60).
 - **Criteria:** 10 of 10 ticked, all `new`, each seen red on `main` before its code; each broken on
   purpose at least once (27 breaks, `specs/breaks/day-06.json`).
-- **Defects:** 20. auditor 6, track-reviewer 11, Track A 1, review 1, CI 1.
-  Causes: process 11, spec 7, implementation 2. Escapes: 0.
-  Catchable earlier: 3 of 20 (D06.9 found by Track A, catchable by track-reviewer; D06.12 found by CI, catchable by auditor; D06.16 found by review, catchable by track-reviewer).
-- **Escapes per day:** 0: all 20 are `made: Day 06`
-- **Relabelled blind** (Phase 1, Days 4 to 6, 96 lines): stage 94, cause 70, day 95 agree; all tags
-  kept. 24 cause disagreements are faults in a brief tagged `process`, read `implementation` (H06.3).
+- **Defects:** 21. auditor 6, track-reviewer 11, Track A 1, review 1, CI 1, driver reviewer 1.
+  Causes: process 11, spec 7, implementation 3. Escapes: 0.
+  Catchable earlier: 4 of 21 (D06.9 found by Track A, catchable by track-reviewer; D06.12 found by CI, catchable by auditor; D06.16 found by review, catchable by track-reviewer; D06.21 found by driver reviewer, catchable by self).
+- **Escapes per day:** 0: all 21 are `made: Day 06`
+- **Relabelled blind** (Phase 1, Days 4 to 6, 96 lines): stage 94, cause 70, day 95 agree. 20 cause
+  disagreements are faults in a brief tagged `process`, read `implementation`: kept (H06.3). Three
+  found with code written changed to `implementation` (D04.13, D04.19, D06.9); the rest kept.
 - **Cost:** the `dashboard-data` branch holds no row for Day 6 at the close (`publish-counts.py`
   found no session of this project on this machine); the dashboard holds the current figure.
 - **Finding:** the workflow gives the five planted dip ideas the right answers: the worthless and

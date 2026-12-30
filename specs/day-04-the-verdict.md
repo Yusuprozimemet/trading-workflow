@@ -221,3 +221,12 @@ python -m app try-pass-mark dip
   the tuned idea still say "not tried", and its list of things to try still has the hour on
   ready-made testers, which Day 3 recorded as dropped. Status lines, not commitments: reword them
   at the stop after Phase 2.
+- **Defect** D04.10 — found: track-reviewer · at: Track A brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · same-as: D01.19 · Track A's brief imported `app.verdict` at the top
+  of the test module, which CI's "Track tests seen red" refuses; each test now imports it.
+- **Defect** D04.11 — found: track-reviewer · at: Track A brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the brief's case for a deviation of zero, five floats `0.1`, has a
+  deviation of exactly 0.0 and never reached the check of the given values; three are tested now.
+- **Defect** D04.12 — found: review · at: Track A diff · cause: implementation · made: Day 04 ·
+  catchable: review · the implementer moved the signs-turned case of C04.1 into a test that
+  C04.1's `Test:` line does not name, and `limit`'s docstring spoke of "limits opened"; both fixed.

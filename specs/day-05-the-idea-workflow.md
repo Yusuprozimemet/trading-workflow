@@ -348,3 +348,26 @@ python -m unittest discover -s tests
   catchable: self · the spec change added C05.20 but left the index of Days in `specs/README.md` at
   19 criteria for Day 5, where Day 1's and Day 3's spec changes updated theirs; the PR's reviewer found it,
   and the index says 20 now.
+- **Defect** D05.13 — found: track-reviewer · at: Track A brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief compared whole dicts and long bytes with `assertEqual`,
+  whose failure text holds `[N chars]`, which `break.py` refuses; they are compared with fixed words now.
+- **Defect** D05.14 — found: track-reviewer · at: Track A brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the brief left open what `subTest` gets, and a home inside the
+  repository as a parameter would put an absolute path in every failure's header; `case=<number>` only now.
+- **Defect** D05.15 — found: track-reviewer · at: Track A brief · cause: process · made: Day 05 ·
+  catchable: track-reviewer · C05.2's and C05.3's tests are red on `main` by the missing
+  `app/ideas.py`, not by the missing `propose` and `approve` their Red today gives; the brief did
+  not say so, and the PR does now.
+- **Defect** D05.16 — found: track-reviewer · at: Track A diff · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the PR draft ticked "under 400 changed lines" on a diff of 453; the PR
+  carries an `Oversized:` line now.
+- **Defect** D05.17 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · `propose` checked `str(name)`, so a card named `5` passed the name
+  check and raised `TypeError`; a name that is not text is refused with the name's line, and tested.
+- **Defect** D05.18 — found: track-reviewer · at: Track A diff · cause: process · made: Day 05 ·
+  catchable: track-reviewer · the PR draft said `propose` checks in the table's order, where `load`
+  runs before the check of the settings, which needs the loaded strategy; it says so now.
+- **Defect** D05.19 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 05 ·
+  catchable: track-reviewer · no test reached a missing card file nor `record.add` on a broken
+  chain, and one list was compared with `assertEqual` against the brief; both are tested, and the
+  list compared with fixed words, now.

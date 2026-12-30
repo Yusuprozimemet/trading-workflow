@@ -229,6 +229,16 @@ python -m app future strategies/bbrsi.py --prices invented-1
   Day 3 writes the download"; the hour on a ready-made tester; the look at the Alpaca account's
   terms; and one run of `test_prices.py` on Windows. Track B starts once the maintainer has said
   whether each was done or dropped; nothing in the repository can check the deny rule.
+- **The gate is open** — the maintainer's answers to #25, 30 Dec 2026, which settle H01.1 and H01.4:
+  the deny rule is **done** (a folder outside the repository for the real prices and the key, and a
+  `Read` deny rule for it in the maintainer's own Claude settings; it stops the Read tool, and a
+  script a session runs could still open the files); the hour on a ready-made tester is
+  **dropped**, since Day 2 built the tester; `test_prices.py` on Windows is **done** (at 7ea5112,
+  Python 3.12.10: `Ran 22 tests`, `OK`), so C01.4's no-`\r` half is seen there too; the look at the
+  Alpaca account is **done in part**: the account is on the free "Basic" plan. Track B may start.
+- **Hand-off** H03.4 → the maintainer, before the first real download: read the terms that govern
+  the Basic plan. Section 2(b) of Alpaca's market data agreement (19 Oct 2026) leaves "Basic" data
+  that comes with a brokerage account to the brokerage agreements, which nobody has read yet.
 - H01.2 (Day 1) is settled by C03.14: `download` itself refuses an `--end` that has not passed.
 - **Defect** D03.1 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
   C03.9's every half said nothing happens, so it passed whole on code with no `download`; it now

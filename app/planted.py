@@ -14,10 +14,12 @@ import shutil
 import tempfile
 
 import app.prices
+import app.strategy
 from app import ideas, record
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BBRSI = ROOT / "strategies" / "bbrsi.py"
+PLANTED = ROOT / "planted"
 # plan.md's settings, the same as strategies/bbrsi.py's SETTINGS
 PLAN = {
     "band_days": 20,
@@ -52,7 +54,7 @@ def one_set(idea, seed):
         shutil.rmtree(home)
 
 
-def _card(home, strategy=BBRSI):
+def _card(home, strategy=BBRSI, settings=None):
     """Write the planted card at the home's top, where ideas/ does not look; return its path."""
     card = {
         "name": NAME,
@@ -60,7 +62,7 @@ def _card(home, strategy=BBRSI):
         "rule": "buy below the lower band on a low RSI; sell on a high RSI or above the upper band",
         "reason": "a planted idea whose right answer is known",
         "strategy": str(strategy),
-        "settings": dict(PLAN),
+        "settings": dict(PLAN if settings is None else settings),
         "shares": list(app.prices.SHARES),
     }
     path = pathlib.Path(home, "card.json")
@@ -68,7 +70,7 @@ def _card(home, strategy=BBRSI):
     return path
 
 
-def _walk(home, card_path, prices, tries):
+def _walk(home, card_path, prices, tries, before_final=None):
     """The whole way of Day 5: propose, approve, try, lock the best try, then the final test."""
     ideas.propose(home, card_path, TODAY)
     ideas.approve(home, NAME, TODAY)
@@ -78,6 +80,8 @@ def _walk(home, card_path, prices, tries):
         best = _best(home)
         if best is not None:
             ideas.lock(home, NAME, prices, TODAY, try_number=best["try_number"])
+            if before_final is not None:
+                before_final()
             ideas.final(home, NAME, prices, TODAY)
     except ValueError:
         # a refusal is a result; any other error is a bug and must not look like one
@@ -139,3 +143,38 @@ def the_sets(idea, seeds, workers=None):
     workers = os.cpu_count() if workers is None else workers
     with multiprocessing.get_context("spawn").Pool(workers) as pool:
         return pool.starmap(one_set, [(idea, seed) for seed in seeds], chunksize=1)
+
+
+def cheat(file_name):
+    """Run one cheating strategy from planted/ on invented prices, as an honest idea is run."""
+    strategy = PLANTED / file_name
+    settings = app.strategy.load(strategy).settings
+    prices = app.prices.invent(1000, "random")
+    home = tempfile.mkdtemp(prefix="planted-")
+    try:
+        card_path = _card(home, strategy, settings)
+        return _walk(home, card_path, prices, [None])
+    finally:
+        shutil.rmtree(home)
+
+
+def changed_after_its_lock(edit=True):
+    """Lock the good idea on a copy of bbrsi.py, and edit the copy before its final test when edit is True."""
+    prices = app.prices.invent(5000, "dip")
+    home = tempfile.mkdtemp(prefix="planted-")
+    try:
+        copy = pathlib.Path(home, "bbrsi.py")
+        shutil.copyfile(BBRSI, copy)
+        card_path = _card(home, copy)
+        before_final = (lambda: _edit_rsi_buy(copy)) if edit else None
+        return _walk(home, card_path, prices, [None], before_final)
+    finally:
+        shutil.rmtree(home)
+
+
+def _edit_rsi_buy(path):
+    """Change rsi_buy from 30 to 31 in the copy's bytes, so that its fingerprint no longer matches."""
+    text = path.read_bytes()
+    if text.count(b'"rsi_buy": 30,') != 1:
+        raise ValueError("rsi_buy is not written once in the copy")
+    path.write_bytes(text.replace(b'"rsi_buy": 30,', b'"rsi_buy": 31,'))

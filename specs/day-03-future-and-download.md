@@ -327,3 +327,22 @@ python -m app future strategies/bbrsi.py --prices invented-1
   two planned breaks missed their assertions: C03.8's named no `sys`, C03.9's failed on stdout.
 - **Defect** D03.32 — found: CI · at: Track B PR · cause: process · made: Day 03 · catchable: self ·
   `app/shares.py` was rewritten after the last `ruff check`: SIM905; a tuple literal, C03.12's break re-recorded.
+- **Departure** (Track C): `download` takes a `feed=None` keyword the spec's signature has not: the
+  report's first line names the feed, and nothing else carries it to `download` (Track B's hand-off).
+- **Departure** (Track C): Day 1's check runs on the folder only when at least one file was written.
+  With none it adds `<folder>: no prices`, a path in the report, beside the `<SHARE>: no prices`
+  lines that already say it. A share with no prices gets no share line, only that problem.
+- **Defect** D03.33 — found: track-reviewer · at: Track C brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  C03.11's test read a report file Track B never writes: an error with a temporary path, not its red.
+- **Defect** D03.34 — found: track-reviewer · at: Track C brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the refusal tests' fakes were not entered: on `main` the request would have hung the red run.
+- **Defect** D03.35 — found: track-reviewer · at: Track C brief · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the two departures were not marked for the record; the report reused the name `lines`; no `datetime`.
+- **Defect** D03.36 — found: review · at: Track C diff · cause: process · made: Day 03 · catchable: track-reviewer ·
+  the brief's `..` cases began inside the repository, so a check not following `..` refused them too.
+- **Defect** D03.37 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 03 · catchable: self ·
+  two tests grew past the 60-line limit of a function; parts moved into helpers.
+- **Defect** D03.38 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 03 · catchable: track-reviewer ·
+  untested: the repository's own folder as `--out`, and a download where no share has a price.
+- **Defect** D03.39 — found: track-reviewer · at: Track C diff · cause: process · made: Day 03 · catchable: self ·
+  the PR draft said the departures were in the Notes before they were, and a line's length uncounted.

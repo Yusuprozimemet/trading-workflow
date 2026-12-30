@@ -5,7 +5,7 @@ import pathlib
 
 import numpy as np
 
-from app.download import SourceError, alpaca, download
+from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
@@ -115,15 +115,19 @@ def _future(args):
 
 
 def _download(args):
+    refused = refusal(args.out, args.key, args.end)
+    if refused is not None:
+        print(refused)
+        return 1
     shares = TWENTY if args.shares is None else tuple(args.shares.split(","))
     source = alpaca(args.key, url=args.url, feed=args.feed)
     try:
-        written = download(args.out, args.end, source, shares)
+        lines = download(args.out, args.end, source, shares, feed=args.feed)
     except SourceError as err:
         print(err)
         return 1
-    print(f"downloaded: {len(written)} shares")
-    return 0
+    print("\n".join(lines))
+    return 0 if lines[-1] == "no gaps" else 1
 
 
 def _folder_prices(folder):

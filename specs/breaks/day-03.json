@@ -1,0 +1,3 @@
+[
+ {"what": "C03.13 an order address in the app", "file": "app/__main__.py", "find": "import argparse", "replace": "import argparse  # https://paper-api.alpaca.markets/v2/orders", "command": ["python", "-m", "unittest", "tests.test_no_orders.NoOrdersTest.test_no_order_address"], "report": "AssertionError: app/__main__.py: holds /orders", "blob": "c6e33eacb287ed1258853fd6cc7b7180f88e1b1f"}
+]

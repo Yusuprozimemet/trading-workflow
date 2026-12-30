@@ -257,3 +257,29 @@ python -m app try-pass-mark dip
 - **Defect** D04.21 — found: track-reviewer · at: Track B diff · cause: process · made: Day 04 ·
   catchable: track-reviewer · the PR draft ticked the pre-push and track-reviewer boxes before
   either had run.
+- **Defect** D04.22 — found: track-reviewer · at: Track C brief · cause: spec · made: Day 04 ·
+  catchable: auditor · H04.3 counted `main()` in `app/__main__.py` as 46 lines; it is 44 as
+  `code-size.py` counts, 47 with the new command.
+- **Defect** D04.23 — found: track-reviewer · at: Track C brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the brief's tests put the last line of the command's stderr in their
+  failure message, an absolute path once the command crashes, which `break.py` refuses; they fail
+  with fixed words now.
+- **Defect** D04.24 — found: track-reviewer · at: Track C brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the test of In scope's refusal checked only exit 2, which `main`
+  also gives for an unknown command; it checks that argparse names `random` now.
+- **Defect** D04.25 — found: track-reviewer · at: Track C brief · cause: process · made: Day 04 ·
+  catchable: track-reviewer · the test's helper and the command's function had one name,
+  `_try_pass_mark`, in two modules; the test's is `_run_trial` now.
+- **Defect** D04.26 — found: track-reviewer · at: Track C brief · cause: spec · made: Day 04 ·
+  catchable: auditor · no criterion can see the exit code's conditions on the `good` line (95
+  passes, 30 trades on average): good prints 100 and 74 under both limits; told in the PR.
+- **Defect** D04.27 — found: track-reviewer · at: Track C diff · cause: implementation ·
+  made: Day 04 · catchable: track-reviewer · same-as: D04.23 · `test_only_dip`'s `assertIn` put
+  argparse's whole usage text, which differs between Python versions, in its failure message;
+  fixed words now.
+- **Defect** D04.28 — found: track-reviewer · at: Track C diff · cause: spec · made: Day 04 ·
+  catchable: auditor · no criterion checks the printed average's value, so rounding down in place
+  of half up (73 for 73.63, where the rules say 74) passes every test; told in the PR.
+- **Defect** D04.29 — found: track-reviewer · at: Track C diff · cause: process · made: Day 04 ·
+  catchable: track-reviewer · same-as: D04.15 · the PR draft ticked "each new test seen red" with
+  a fifth test not run through `seen-red.py`, and said every failure message was fixed words.

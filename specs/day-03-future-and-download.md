@@ -325,3 +325,5 @@ python -m app future strategies/bbrsi.py --prices invented-1
   untested: no file for a share with no rows, each day once, rows of a share not asked for.
 - **Defect** D03.31 — found: track-reviewer · at: Track B diff · cause: process · made: Day 03 · catchable: track-reviewer ·
   two planned breaks missed their assertions: C03.8's named no `sys`, C03.9's failed on stdout.
+- **Defect** D03.32 — found: CI · at: Track B PR · cause: process · made: Day 03 · catchable: self ·
+  `app/shares.py` was rewritten after the last `ruff check`: SIM905; a tuple literal, C03.12's break re-recorded.

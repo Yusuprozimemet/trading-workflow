@@ -93,7 +93,7 @@ no gaps
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C03.1 **new** — `planted/tomorrow.py` buys when the next day's close is higher and
+- [x] C03.1 **new** — `planted/tomorrow.py` buys when the next day's close is higher and
       sells when it is lower. On the invented prices of seed 1, `uses_the_future` gives exactly
       `used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled`,
       both kinds. A strategy written in the test that sells when the next close is lower and
@@ -103,38 +103,60 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: there is no `app/future.py`.
       Test: `FutureTest.test_tomorrows_price_is_caught` and `FutureTest.test_the_order_of_the_reason`
       Plan: P29 "the idea used the future and is refused"; P16 "a future price"
-- [ ] C03.2 **new** — `uses_the_future` gives `None` for `strategies/bbrsi.py` and for
+      Evidence: `FutureTest.test_tomorrows_price_is_caught` and `FutureTest.test_the_order_of_the_reason` (#24), seen red first on `87552b5`'s code.
+      broken: C03.1 the last day but one is not checked → AssertionError: None != 'used the future: the decision to buy S01 on 2026-12-30 changes when later prices are doubled'
+      broken: C03.1 halved before doubled → AssertionError: 'used the future: the decision to buy S12 on 2016-02-15 changes when later prices are halved' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
+      broken: C03.1 sell before buy → AssertionError: 'used the future: the decision to sell S01 on 2016-02-15 changes when later prices are doubled' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
+      broken: C03.1 the settings given are ignored → AssertionError: None != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
+- [x] C03.2 **new** — `uses_the_future` gives `None` for `strategies/bbrsi.py` and for
       `tests/strategies/listed.py` on the invented prices of seed 1, both kinds. Red today: there is
       no `uses_the_future`.
       Test: `FutureTest.test_honest_strategies_pass`
       Plan: P29 "Run the test again with every price after a day changed"
-- [ ] C03.3 **new** — A strategy written in the test, which buys on a Friday when the next Monday's
+      Evidence: `FutureTest.test_honest_strategies_pass` (#24), seen red first on `87552b5`'s code.
+      broken: C03.2 the checked day's own close is changed → AssertionError: 'used the future: the decision to sell S01 on 2016-02-15 changes when later prices are doubled' is not None
+      broken: C03.2 the buy gets the closes themselves → AssertionError: False is not true : the prices were changed
+- [x] C03.3 **new** — A strategy written in the test, which buys on a Friday when the next Monday's
       close is higher and decides nothing on the other days, is caught. A strategy that buys when the
       close is under the last close of the whole prices is caught, and its reason names a day on or
       before the 31st.
       Red today: there is no `uses_the_future`.
       Test: `FutureTest.test_one_weekday_only` and `FutureTest.test_last_close_of_all`
       Plan: P29 "If a decision made on or before that day changes too"
-- [ ] C03.4 **new** — `python -m app future planted/tomorrow.py --prices <folder>` prints
+      Evidence: `FutureTest.test_one_weekday_only` and `FutureTest.test_last_close_of_all` (#24), seen red first on `87552b5`'s code.
+      broken: C03.3 the latest differing day is named → AssertionError: 'used the future: the decision to buy S03 on 2016-02-15 changes when later prices are doubled' != 'used the future: the decision to buy S03 on 2016-01-04 changes when later prices are doubled'
+- [x] C03.4 **new** — `python -m app future planted/tomorrow.py --prices <folder>` prints
       the reason and exits 1; for `strategies/bbrsi.py` it prints `no future price used` and exits
       0. Red today: `app` knows no `future`.
       Test: `CommandTest.test_future`
       Plan: P44 "the planted cheating idea must be refused"
-- [ ] C03.5 **new** — Against a made-up Alpaca on `127.0.0.1` that gives three shares in three
+      Evidence: `CommandTest.test_future` (#24), seen red first on `87552b5`'s code.
+      broken: C03.4 the command passes a cheat → AssertionError: 'None\n' != 'no future price used\n'
+      broken: C03.4 a refused folder is not caught → AssertionError: '' != 'nothing-here: no prices\n'
+- [x] C03.5 **new** — Against a made-up Alpaca on `127.0.0.1` that gives three shares in three
       pages, `download` with `--url` and those three as `--shares` asks with the query and the two headers given above, the third request
       carrying the second answer's `page_token`; it writes the three files, each day once and oldest
       first, a close of `42.404` as `42.40` and of `42.415` as `42.42`. Red today: there is no
       `app/download.py`.
       Test: `DownloadTest.test_pages_and_query` and `DownloadTest.test_cents`
       Plan: P22 "its setting `all`; the default corrects nothing), downloaded by a script"
-- [ ] C03.6 **new** — The report of that download has the `asked:` line, a line a share with its
+      Evidence: `DownloadTest.test_pages_and_query` and `DownloadTest.test_cents` (#28), seen red first on `22a4ea2`'s code.
+      broken: C03.5 the next page asked without its token → AssertionError: None != ['TOKEN-ONE'] : page_token
+      broken: C03.5 the prices not corrected → AssertionError: Lists differ: ['raw'] != ['all']
+      broken: C03.5 the close rounded on the float → AssertionError: b'day,close\n2016-01-04,42.40\n2016-01-05,42.41\n2016-01-06,42.42\n' != b'day,close\n2016-01-04,42.40\n2016-01-05,42.42\n2016-01-06,42.43\n' : KO.csv
+      broken: C03.5 half even in place of half up → AssertionError: b'day,close\n2016-01-04,42.40\n2016-01-05,42.42\n2016-01-06,42.42\n' != b'day,close\n2016-01-04,42.40\n2016-01-05,42.42\n2016-01-06,42.43\n' : KO.csv
+- [x] C03.6 **new** — The report of that download has the `asked:` line, a line a share with its
       number of days and its first and last day, and `no gaps`; the command exits 0. With one day
       left out of one share by the made-up source, the last lines are the problems of Day 1's check
       and the command exits 1. Red today: Track B's `download` writes no report and prints
       `downloaded: 3 shares`.
       Test: `DownloadTest.test_report_no_gaps` and `DownloadTest.test_report_names_a_gap`
       Plan: P16 "a missing day"
-- [ ] C03.7 **new** — `download` refuses an `--out` folder inside the repository with
+      Evidence: `DownloadTest.test_report_no_gaps` and `DownloadTest.test_report_names_a_gap` (#31), seen red first on `15b7e61`'s code.
+      broken: C03.6 the report ignores Day 1's check → AssertionError: line 4 reads 'no gaps', not 'PEP: 2016-01-05 is missing'
+      broken: C03.6 exit 0 on a problem → AssertionError: 0 != 1 : exit code
+      broken: C03.6 the report saved under another name → AssertionError: Lists differ: ['KO.csv', 'report.txt'] != ['KO.csv', 'download-report.txt']
+- [x] C03.7 **new** — `download` refuses an `--out` folder inside the repository with
       `<folder> is inside the repository: real prices stay outside it`, and a key file inside it
       with `<file> is inside the repository: the key stays outside it`; it asks nothing of the
       source in either case. A path that reaches into the repository through `..` is refused the
@@ -146,13 +168,20 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `DownloadTest.test_refuses_a_folder_in_the_repository` and
       `DownloadTest.test_refuses_a_key_in_the_repository`
       Plan: P23 "Prices and the key sit in a folder outside the repository"; P12 "stay on this computer"
-- [ ] C03.8 **new** — When the made-up Alpaca answers 403, the command prints
+      Evidence: `DownloadTest.test_refuses_a_folder_in_the_repository` and `DownloadTest.test_refuses_a_key_in_the_repository` (#31), seen red first on `15b7e61`'s code.
+      broken: C03.7 the folder not refused → AssertionError: line 1 reads 'Alpaca answered 500', not 'refused-prices is inside the repository: real prices stay outside it'
+      broken: C03.7 .. not followed → AssertionError: 1 != 0 : requests of the .. path
+      broken: C03.7 the repository's own folder not refused → AssertionError: False is not true : the repository's own folder is not refused
+      broken: C03.7 the key not refused → AssertionError: the key file was read: FileNotFoundError
+- [x] C03.8 **new** — When the made-up Alpaca answers 403, the command prints
       `Alpaca answered 403` and exits 1, and what it prints holds neither the key's `key_id` nor its
       `secret`; after a download that succeeds, no file it wrote and nothing it printed holds them
       either. Red today: there is no `download`.
       Test: `DownloadTest.test_the_key_is_never_printed`
       Plan: P12 "the key"
-- [ ] C03.9 **new** — When the made-up Alpaca answers 500 to the third page, it has received the
+      Evidence: `DownloadTest.test_the_key_is_never_printed` (#28), seen red first on `22a4ea2`'s code.
+      broken: C03.8 the key printed → AssertionError: True is not false : the key_id is printed
+- [x] C03.9 **new** — When the made-up Alpaca answers 500 to the third page, it has received the
       requests for pages one, two and three, the command prints `Alpaca answered 500` and exits 1,
       and the folder holds what it held before: files of an earlier download are unchanged, byte
       for byte, and no report is written. The test fails on `invalid choice: 'download'` first, as
@@ -160,22 +189,31 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Alpaca receives no request.
       Test: `DownloadTest.test_a_failed_download_changes_nothing`
       Plan: P46 "Prices are saved once"
-- [ ] C03.10 **new** — A share the source gives no price for gets no file, the report's problems
+      Evidence: `DownloadTest.test_a_failed_download_changes_nothing` (#28), seen red first on `22a4ea2`'s code.
+      broken: C03.9 a file written before every page has arrived → AssertionError: b'x' != b'day,close\n2015-12-31,40.00\n' : KO.csv
+- [x] C03.10 **new** — A share the source gives no price for gets no file, the report's problems
       are exactly `GM: no prices`, and the command exits 1. Red today: Track B's `download` writes
       no report and exits 0.
       Test: `DownloadTest.test_a_share_with_no_prices`
       Plan: P17 "its report shows no gaps"
-- [ ] C03.11 **new** — `download` with a source written in the test, a function that gives rows for
+      Evidence: `DownloadTest.test_a_share_with_no_prices` (#31), seen red first on `15b7e61`'s code.
+      broken: C03.10 a share with no prices not named → AssertionError: line 3 reads 'no gaps', not 'GM: no prices'
+      broken: C03.10 the folder checked with no file written → AssertionError: 3 != 2 : number of lines
+- [x] C03.11 **new** — `download` with a source written in the test, a function that gives rows for
       two shares, writes the same files and report as it would from Alpaca's answer, and asks
       nothing of any address. Red today: Track B's `download` writes no report.
       Test: `DownloadTest.test_another_source`
       Plan: P46 "another source can be put in its place"
-- [ ] C03.12 **new** — `app/shares.py` lists the twenty symbols, in `plan.md`'s order of pairs: KO,
+      Evidence: `DownloadTest.test_another_source` (#31), seen red first on `15b7e61`'s code.
+      broken: C03.11 the source asked to the wrong end → AssertionError: False is not true : the source's arguments
+- [x] C03.12 **new** — `app/shares.py` lists the twenty symbols, in `plan.md`'s order of pairs: KO,
       PEP, V, MA, HD, LOW, UPS, FDX, XOM, CVX, GM, F, JPM, BAC, VZ, T, UNP, CSX, LMT, NOC; without
       `--shares` the download asks for exactly these. Red today: there is no `app/shares.py`.
       Test: `DownloadTest.test_the_twenty_shares`
       Plan: P28 "twenty US shares"
-- [ ] C03.13 **hold** — No file under `app/` or `strategies/` names an address other than
+      Evidence: `DownloadTest.test_the_twenty_shares` (#28), seen red first on `22a4ea2`'s code.
+      broken: C03.12 the first pair swapped → AssertionError: 'PEP,KO,V,MA,HD,LOW,UPS,FDX,XOM,CVX,GM,F,JPM,BAC,VZ,T,UNP,CSX,LMT,NOC' != 'KO,PEP,V,MA,HD,LOW,UPS,FDX,XOM,CVX,GM,F,JPM,BAC,VZ,T,UNP,CSX,LMT,NOC'
+- [x] C03.13 **hold** — No file under `app/` or `strategies/` names an address other than
       `data.alpaca.markets` and `127.0.0.1`, or holds `/orders` or `paper-api`; the test's failure
       names the file by its path from the repository, as `app/__main__.py`. The word `borders` is
       not an order address: a case inside the test gives the test's own search a comment holding
@@ -185,7 +223,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       that line.
       Test: `NoOrdersTest.test_no_order_address` and `NoOrdersTest.test_borders_is_not_an_order`
       Plan: P10 "No orders, not even practice orders at a broker"
-- [ ] C03.14 **new** — `download` with an `--end` of today or later (the test uses `2999-12-31`)
+      Evidence: `NoOrdersTest.test_no_order_address` and `NoOrdersTest.test_borders_is_not_an_order` (#23), green on `main` before and after every track: a hold, so its proof is the break below.
+      broken: C03.13 an order address in the app → AssertionError: app/__main__.py: holds /orders
+- [x] C03.14 **new** — `download` with an `--end` of today or later (the test uses `2999-12-31`)
       prints `--end 2999-12-31 has not passed yet: download after it`, exits 1, reads no key file
       and asks nothing of the made-up Alpaca, which answers 500 to every request. Red today: Track B's
       `download` asks it and prints `Alpaca answered 500`.
@@ -193,6 +233,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       exactly" is printed.
       Test: `DownloadTest.test_an_end_not_yet_passed`
       Plan: P31 "so the download comes after that day"
+      Evidence: `DownloadTest.test_an_end_not_yet_passed` (#31), seen red first on `15b7e61`'s code.
+      broken: C03.14 an end of today allowed → AssertionError: None != '--end 2026-12-30 has not passed yet: download after it' : the end of today
+      broken: C03.14 the key read before the refusals → AssertionError: the key file was read: FileNotFoundError
 
 ## Verify
 ```bash
@@ -346,3 +389,9 @@ python -m app future strategies/bbrsi.py --prices invented-1
   untested: the repository's own folder as `--out`, and a download where no share has a price.
 - **Defect** D03.39 — found: track-reviewer · at: Track C diff · cause: process · made: Day 03 · catchable: self ·
   the PR draft said the departures were in the Notes before they were, and a line's length uncounted.
+- **The close** (30 Dec 2026): 14 of 14 ticked, 13 `new` each seen red on the `main` its track
+  branched from, and the hold C03.13 broken once in Track 0; 29 breaks in `specs/breaks/day-03.json`,
+  29 of 29 `broken:` lines agree with it (`break-lines.py`). Verify run at `eab5c02`: on seed 1,
+  `strategies/bbrsi.py` prints `no future price used` and exits 0, `planted/tomorrow.py` prints C03.1's
+  reason and exits 1. H03.1, H03.2 and H03.4 stay open and are the maintainer's or Phase 3's; H03.3
+  waits for Day 6's spec-auditor. The download has not been run on real prices: that is H03.1.

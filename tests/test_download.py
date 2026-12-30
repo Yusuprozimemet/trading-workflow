@@ -376,7 +376,10 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 0, "requests")
         self.assertFalse((ROOT / "refused-prices").exists(), "the folder was made")
 
-        path = os.path.join("..", ROOT.name, "refused-prices")
+        # from outside the repository, back into it through ..: only following .. finds it
+        path = os.path.join(
+            self.tmp, os.path.relpath(ROOT / "refused-prices", self.tmp)
+        )
         fake = FakeAlpaca([])
         with fake:
             done = self.run_download(self.key, path, fake.url, "--shares", "KO")
@@ -408,7 +411,10 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 0, "requests")
         self.assertFalse(self.out.exists(), "the folder was made")
 
-        path = os.path.join("..", ROOT.name, "missing-key.json")
+        # from outside the repository, back into it through ..: only following .. finds it
+        path = os.path.join(
+            self.tmp, os.path.relpath(ROOT / "missing-key.json", self.tmp)
+        )
         fake = FakeAlpaca([])
         with fake:
             done = self.run_download(path, self.out, fake.url, "--shares", "KO")

@@ -1,13 +1,16 @@
-"""Day 06, C06.1 to C06.4: the worthless, tuned and good planted ideas, on 100 invented price sets each.
+"""Day 06, C06.1 to C06.6: the worthless, tuned and good planted ideas, on 100 invented price sets
+each; the three cheats and the idea changed after its lock.
 
 Each price set runs in a temporary home of its own. The sets are worked out when a test first
 needs them, once per process, never cached on disk: the answer to the question in #55.
 """
 
 import os
+import pathlib
 import sys
 import unittest
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 SEEDS = {
     "worthless": range(1000, 1100),
     "tuned": range(1000, 1100),
@@ -101,3 +104,33 @@ class PlantedTest(unittest.TestCase):
         self._has(results, "end")
         n = sum(r["end"] == "pass" for r in results)
         self.assertGreaterEqual(n, 95, "good sets passed")
+
+
+CHEATS = ("tomorrow.py", "whole_history_high.py", "centred_average.py")
+FUTURE = "used the future: "
+CHANGED = "changed after it was locked: "
+
+
+class PlantedCheatTest(unittest.TestCase):
+    def test_the_three_cheats_are_refused(self):
+        for name in CHEATS:
+            with self.subTest(name):
+                result = _planted().cheat(name)
+                self.assertEqual(result["end"], "refused", name)
+                reason = result["reason"] or ""
+                self.assertEqual(reason[: len(FUTURE)], FUTURE, name)
+                self.assertFalse(result["opened"], f"{name} opened the newer prices")
+                self.assertEqual(len(result["tries"]), 0, f"{name}'s tries")
+
+    def test_changed_after_its_lock_is_refused(self):
+        bbrsi = ROOT / "strategies" / "bbrsi.py"
+        before = bbrsi.read_bytes()
+        changed = _planted().changed_after_its_lock()
+        self.assertEqual(changed["end"], "refused")
+        reason = changed["reason"] or ""
+        self.assertEqual(reason[: len(CHANGED)], CHANGED)
+        self.assertFalse(changed["opened"], "the changed idea opened the newer prices")
+        same = _planted().changed_after_its_lock(edit=False)
+        self.assertEqual(same["end"], "pass")
+        # the edit is made in the home's copy, never in the repository's file
+        self.assertTrue(bbrsi.read_bytes() == before, "strategies/bbrsi.py was changed")

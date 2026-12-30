@@ -544,7 +544,7 @@ specs/
 |---:|---|---:|
 | 1 | [Prices: invented, saved and checked](day-01-prices.md) | 11 |
 | 2 | [The tester: strategy files, next-day trades and costs](day-02-the-tester.md) | 13 |
-| 3 | [The check for a future price, and the download](day-03-future-and-download.md) | 13 |
+| 3 | [The check for a future price, and the download](day-03-future-and-download.md) | 14 |
 | 4 | [The verdict: more than holding, the chance of luck, the pass mark](day-04-the-verdict.md) | 10 |
 | 5 | [The idea workflow: card, approval, tries, lock, one final test](day-05-the-idea-workflow.md) | 19 |
 | 6 | [The planted ideas, and BBRSI's card](day-06-the-planted-ideas.md) | 10 |

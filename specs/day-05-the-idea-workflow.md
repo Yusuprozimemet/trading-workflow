@@ -25,9 +25,11 @@ the newer prices with the limit for luck its turn gives it.
 - `app/__main__.py`: the command `idea` with six words: `propose`, `approve`, `try`, `lock`,
   `final`, `list`, added through a helper as `_add_try_pass_mark` is (`main()` is 47 lines of 60);
   and `test` and `future` on folders of real prices (C05.19).
-- The tests: `tests/test_ideas.py`, every class of this Day's `Test:` lines, each test importing
-  `app.ideas` or `app.record` inside itself (D04.10); and the edit C05.19 makes to
-  `tests/test_tester.py`.
+- The tests: `tests/test_ideas.py`, every class of this Day's `Test:` lines but `FinalTest`,
+  `ListTest` and C05.18's `CommandTest`, which are in `tests/test_final.py` (`tests/test_ideas.py`
+  holds 762 of the 800 lines a test file may hold), and C05.19's `CommandTest`, in
+  `tests/test_tester.py`; each test importing `app.ideas` or `app.record` inside itself (D04.10); and
+  the edit C05.19 makes to `tests/test_tester.py`.
 
 ## Out of scope
 - The planted ideas and BBRSI's card — Day 6. The page and its buttons — Days 7 and 8.
@@ -401,8 +403,11 @@ python -m unittest discover -s tests
 - **Defect** D05.29 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 05 ·
   catchable: track-reviewer · no test changed the kind given to `fingerprint`, which the spec's
   fingerprint holds; `LockTest.test_fingerprint` does now, and C05.11 does not ask it.
-- **Departure** (Track C): FinalTest and ListTest are in `tests/test_final.py`, not `tests/test_ideas.py`
-  as In scope says: that file holds 762 lines, and a test file may hold 800.
+- **Departure** (Track C): FinalTest and ListTest are in `tests/test_final.py`, where In scope put
+  every class in `tests/test_ideas.py`: that file holds 762 lines, and a test file may hold 800.
+  In scope names `tests/test_final.py` now, changed in Track C's PR after its reviewer found the
+  move outside In scope (D05.38); the spec-auditor's recheck found that Track D's C05.18
+  `CommandTest` would not fit either, and In scope puts it in `tests/test_final.py` too.
 - **Departure** (Track C): `final` refuses incomplete prices and a share the prices lack before it works
   out the fingerprint again, where "The final test" has the fingerprint first: a refusal that records
   nothing comes before the one that records `refused`. Incomplete prices with a changed file answer
@@ -434,3 +439,7 @@ python -m unittest discover -s tests
 - **Defect** D05.37 — found: review · at: Track C diff · cause: process · made: Day 05 ·
   catchable: self · `break.py --record` wrote the interpreter's absolute path into the 25 manifest
   commands of Track C's breaks; they say `python` now, as the earlier entries do.
+- **Defect** D05.38 — found: driver reviewer · at: Track C PR · cause: process · made: Day 05 ·
+  catchable: self · Track C moved FinalTest and ListTest into `tests/test_final.py` and recorded it
+  only as a Departure in the Notes, leaving In scope naming `tests/test_ideas.py`: work outside In
+  scope. The PR's reviewer found it; In scope names the new file now, rechecked by the spec-auditor.

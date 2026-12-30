@@ -261,3 +261,15 @@ python -m app planted dip
   catchable: track-reviewer · the two new strategies' docstrings said "below the highest close" and
   "the average of the two days either side", not the spec's 80% and five days; corrected before the
   commit.
+- **Defect** D06.17 — found: track-reviewer · at: Track C brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief compared each printed line with `assertEqual`, which
+  shortens a line over 80 characters (a `WRONG: tuned` line is 83) to "[N chars]", and gave the
+  changed idea's stand-in reason a `/tmp` path that a break of `_shown` would print; the lines are
+  compared with `assertTrue` now and the path is gone.
+- **Defect** D06.18 — found: track-reviewer · at: Track C brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief put C06.8's six cases and the boundary inside one test,
+  likely over CLAUDE.md's 60 lines a function; module-level helpers build them now.
+- **Defect** D06.19 — found: track-reviewer · at: Track C diff · cause: process · made: Day 06 ·
+  catchable: track-reviewer · two planned breaks of the judge's cheat and changed checks would have
+  been caught by an `AttributeError` on a stand-in's empty reason, not by an assertion, and no break
+  reached the 95 boundary; the breaks make the checks true instead, and a ninth reaches the boundary.

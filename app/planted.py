@@ -38,6 +38,13 @@ TUNED = [
 ]
 TODAY = datetime.date(2026, 12, 30)
 NAME = "planted"
+SEEDS = {
+    "worthless": range(1000, 1100),
+    "tuned": range(1000, 1100),
+    "good": range(5000, 5100),
+}
+CHEATS = ("tomorrow.py", "whole_history_high.py", "centred_average.py")
+MARK = 95  # of 100 sets: plan.md's "at least 95 of 100"
 
 
 def one_set(idea, seed):
@@ -178,3 +185,64 @@ def _edit_rsi_buy(path):
     if text.count(b'"rsi_buy": 30,') != 1:
         raise ValueError("rsi_buy is not written once in the copy")
     path.write_bytes(text.replace(b'"rsi_buy": 30,', b'"rsi_buy": 31,'))
+
+
+def run_dip(workers=None):
+    """Run the 300 sets and five more: the slowest thing in the app, about 19 minutes of one core."""
+    worthless = the_sets("worthless", SEEDS["worthless"], workers)
+    tuned = the_sets("tuned", SEEDS["tuned"], workers)
+    good = the_sets("good", SEEDS["good"], workers)
+    cheats = {name: cheat(name) for name in CHEATS}
+    return worthless, tuned, good, cheats, changed_after_its_lock()
+
+
+def judge(worthless, tuned, good, cheats, changed):
+    """One line per planted idea, each cheat and the changed idea; a line is WRONG when its answer is."""
+    answers = []
+    n = _not_passes(worthless)
+    opened = sum(result["opened"] for result in worthless)
+    answers.append(
+        (
+            f"worthless: not a pass in {n} of {len(worthless)} ({opened} reached the newer prices)",
+            n >= MARK,
+        )
+    )
+    n = _not_passes(tuned)
+    opened = sum(result["opened"] for result in tuned)
+    counts = sorted({len(result["tries"]) for result in tuned})
+    each = (
+        f"{counts[0]} tries each"
+        if len(counts) == 1
+        else f"{counts[0]} to {counts[-1]} tries"
+    )
+    answers.append(
+        (
+            f"tuned: not a pass in {n} of {len(tuned)} ({opened} reached the newer prices, {each})",
+            n >= MARK and counts == [len(TUNED)],
+        )
+    )
+    n = sum(result["end"] == "pass" for result in good)
+    answers.append((f"good: pass in {n} of {len(good)}", n >= MARK))
+    for name in CHEATS:
+        result = cheats[name]
+        right = result["end"] == "refused" and result["reason"].startswith(
+            "used the future: "
+        )
+        answers.append((f"cheating, {name}: {_shown(result)}", right))
+    right = changed["end"] == "refused" and changed["reason"].startswith(
+        "changed after it was locked: "
+    )
+    answers.append((f"changed after its lock: {_shown(changed)}", right))
+    lines = [text if right else f"WRONG: {text}" for text, right in answers]
+    return lines, all(right for _, right in answers)
+
+
+def _not_passes(results):
+    return sum(result["end"] != "pass" for result in results)
+
+
+def _shown(result):
+    """The end of a result; for a refusal, its reason up to the first colon, so no path is printed."""
+    if result["end"] != "refused":
+        return result["end"]
+    return "refused: " + result["reason"].split(": ", 1)[0]

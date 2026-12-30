@@ -3,6 +3,7 @@
 A step refuses before it writes anything: no folder, no card and no record line.
 """
 
+import datetime
 import hashlib
 import json
 import pathlib
@@ -10,12 +11,18 @@ import re
 
 from app import record
 from app.download import _inside
+from app.future import uses_the_future
+from app.prices import Prices
 from app.strategy import load
+from app.tester import run
+from app.verdict import above_holding
 
 FIELDS = ("name", "kind", "rule", "reason", "strategy", "settings", "shares")
 KINDS = ("dip",)
 PASS_MARK = "good enough with 30 trades or more and a profit above holding after costs on the older prices"
 NAME = re.compile(r"[a-z0-9-]+")
+# the older prices end here: the newer ones open only for a locked idea
+LAST_OLDER = datetime.date(2024, 10, 31)
 
 
 def _open(home):
@@ -88,3 +95,131 @@ def approve(home, name, today):
         raise ValueError(f"{name} is already approved")
     _unchanged(home, name, mine)
     return record.add(home, name, "approved", today)
+
+
+def _older(prices, shares):
+    # the card's shares, in the card's order, and only the days the newer prices do not reach
+    for share in shares:
+        if share not in prices.shares:
+            raise ValueError(f"the prices have no {share}")
+    days = [day for day in prices.days if day <= LAST_OLDER]
+    columns = [prices.shares.index(share) for share in shares]
+    closes = prices.closes[: len(days)][:, columns]
+    falls = {
+        share: [day for day in prices.falls[share] if day <= LAST_OLDER]
+        for share in shares
+    }
+    return Prices(prices.seed, prices.kind, days, list(shares), closes, falls)
+
+
+def _refused(name, mine):
+    for event in mine:
+        if event["event"] == "refused":
+            raise ValueError(f"{name} was refused: {event['reason']}")
+
+
+def _stored(home, name):
+    return json.loads(_card(home, name).read_text(encoding="utf8"))
+
+
+def _refuse(home, name, today, reason):
+    record.add(home, name, "refused", today, reason=reason)
+    raise ValueError(f"{name} was refused: {reason}")
+
+
+def _tries(mine):
+    return [event for event in mine if event["event"] == "try"]
+
+
+def try_older(home, name, prices, today, settings=None):
+    """Run the idea on the older prices and record the try; return the record's line."""
+    events = _open(home)
+    mine = _events(events, name)
+    _refused(name, mine)
+    if not any(event["event"] == "approved" for event in mine):
+        raise ValueError(f"{name} is not approved")
+    _unchanged(home, name, mine)
+    if any(event["event"] == "locked" for event in mine):
+        raise ValueError(f"{name} is locked")
+    card = _stored(home, name)
+    strategy = load(card["strategy"])
+    for key in settings or {}:
+        if key not in strategy.settings:
+            raise ValueError(f"{name} has no setting {key}")
+    older = _older(prices, card["shares"])
+    chosen = {**card["settings"], **(settings or {})}
+    tries = _tries(mine)
+    # the check for a future price runs once, on the idea's first try
+    if not tries:
+        reason = uses_the_future(strategy, older, chosen)
+        if reason is not None:
+            _refuse(home, name, today, reason)
+    result = run(strategy, older, chosen)
+    above = above_holding(result, older)
+    k = len(tries) + 1
+    file = f"ideas/{name}/try-{k}.json"
+    text = json.dumps(result.to_dict(), indent=2) + "\n"
+    pathlib.Path(home, file).write_bytes(text.encode("utf8"))
+    good = len(result.trades) >= 30 and above.profit > 0
+    return record.add(
+        home,
+        name,
+        "try",
+        today,
+        try_number=k,
+        settings=chosen,
+        trades=len(result.trades),
+        above_holding=str(above.profit),
+        outcome="good enough" if good else "failed",
+        file=file,
+    )
+
+
+def lock(home, name, prices, today, try_number=None):
+    """Lock the idea on one of its tries, with a fingerprint of its text; return the record's line."""
+    events = _open(home)
+    mine = _events(events, name)
+    _refused(name, mine)
+    _unchanged(home, name, mine)
+    if any(event["event"] == "locked" for event in mine):
+        raise ValueError(f"{name} is locked")
+    tries = _tries(mine)
+    if not tries:
+        raise ValueError(f"{name} has not been tried")
+    if try_number is None:
+        chosen = tries[-1]
+    else:
+        named = [event for event in tries if event["try_number"] == try_number]
+        if not named:
+            raise ValueError(f"{name} has no try {try_number}")
+        chosen = named[0]
+    k = chosen["try_number"]
+    if chosen["outcome"] == "failed":
+        raise ValueError(f"try {k} of {name} failed: nothing to lock")
+    card = _stored(home, name)
+    strategy = load(card["strategy"])
+    older = _older(prices, card["shares"])
+    settings = chosen["settings"]
+    reason = uses_the_future(strategy, older, settings)
+    if reason is not None:
+        _refuse(home, name, today, reason)
+    digest = fingerprint(card["strategy"], settings, card["shares"], card["kind"])
+    return record.add(
+        home,
+        name,
+        "locked",
+        today,
+        try_number=k,
+        settings=settings,
+        fingerprint=digest,
+    )
+
+
+def fingerprint(strategy_path, settings, shares, kind):
+    """A sha256 of the strategy's text, its settings, its shares and its kind."""
+    # the line endings are made \n first, so the same file on another system keeps its digest
+    text = pathlib.Path(strategy_path).read_bytes().decode("utf8")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    # one JSON list, so two different inputs cannot give the same text
+    data = json.dumps([text, settings, list(shares), kind], sort_keys=True)
+    return hashlib.sha256(data.encode("utf8")).hexdigest()

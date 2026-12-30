@@ -206,3 +206,4 @@ python -m app planted dip
   the first fix gave C06.7 the Red today `invalid choice: 'planted'`, which `mock.patch` of a
   missing `run_dip` never reaches; listed 6 of the 31 recorded finds of `app/__main__.py`; left
   spawn untried; and gave the time as 17 minutes where its own figures give 19.
+- **The answer to the question in #55** (an agent's, for this test run): Build Track A now; leave .github/, time limits, seeds and marks unchanged. In PlantedTest, work out each idea's 100 sets only when a test first needs them, once per process, never cached on disk; record this departure from "the 300 runs once" in the Notes. Open the pull request and let CI measure. If "Project tests, shard 1" or "Track tests seen red" times out, do not loosen anything: park with the job's name and measured times.

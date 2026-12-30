@@ -247,18 +247,21 @@ class CardTest(FolderTest):
             self.assertTrue(self._record_bytes() == before, "the record changed")
             self.assertEqual(self._record_bytes().count(b"\n"), 1)
         with self.subTest(case=7):
-            home = str(ROOT / "no-such-home")
-            self._write_card("card.json", kind="pairs")
-            with self.assertRaises(ValueError) as ctx:
-                ideas.propose(home, "card.json", TODAY)
-            self.assertEqual(
-                str(ctx.exception).replace(home, "<home>"),
-                "<home> is inside the repository: the record of ideas stays outside it",
-            )
-            self.assertFalse(
-                (ROOT / "no-such-home").exists(),
-                "a home inside the repository was made",
-            )
+            self._refuse_a_home_in_the_repository(ideas)
+
+    def _refuse_a_home_in_the_repository(self, ideas):
+        # the kind pairs too, so that without the home's check nothing is written in the repository
+        home = str(ROOT / "no-such-home")
+        self._write_card("card.json", kind="pairs")
+        with self.assertRaises(ValueError) as ctx:
+            ideas.propose(home, "card.json", TODAY)
+        self.assertEqual(
+            str(ctx.exception).replace(home, "<home>"),
+            "<home> is inside the repository: the record of ideas stays outside it",
+        )
+        self.assertFalse(
+            (ROOT / "no-such-home").exists(), "a home inside the repository was made"
+        )
 
 
 class ApprovalTest(FolderTest):

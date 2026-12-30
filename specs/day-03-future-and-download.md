@@ -1,6 +1,6 @@
 # Day 03 — The check for a future price, and the download
 
-**Phase:** 0 · **Depends on:** Day 2 · **Expected PRs:** 4
+**Phase:** 0 · **Depends on:** Day 2 · **Expected PRs:** 6
 
 ## Goal
 A strategy that uses a later price is refused with the reason, and a script downloads real prices
@@ -22,8 +22,10 @@ price source only.
 
 | Track | Owner | Work |
 |---|---|---|
+| 0 | | the test that no order address is named, before any address is: C03.13 |
 | A | | the check for a future price: C03.1–C03.4 |
-| B | | the download: C03.5–C03.13 |
+| B | | the download's fetch from Alpaca and its files: C03.5, C03.8, C03.9, C03.12. Starts only after the maintainer has reported H01.4 (Notes). Its `download` refuses nothing, runs no check and writes no report: on an answer other than 200 it prints `Alpaca answered <status>` and exits 1; once every page has arrived it writes the files (none for a share with no rows), prints `downloaded: <n> shares`, n the files written, and exits 0 |
+| C | | the download's report, its refusals and another source: C03.6, C03.7, C03.10, C03.11, C03.14. Adds the refusals, Day 1's check, the report and its exit code in place of Track B's `downloaded:` line |
 
 ## The check, exactly
 
@@ -34,14 +36,16 @@ close after that day halved. If a buy or a sell decision on that day or an earli
 the decision on the prices as they are, the strategy used the future. The reason names the earliest
 such day, and on that day the first share:
 
-`used the future: the decision to buy S04 on 2016-02-15 changes when later prices are doubled`
+`used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled`
 
 It goes through those days from the earliest, for each first doubled and then halved, and stops at
 the first difference: the reason names the earliest day whose decision differs, on that day the
 first share in the order of the files, and `buy` before `sell`.
 
 Every 397th day: few enough to be quick, since Day 6 runs the check hundreds of times, and not a
-multiple of five, so the days fall on every weekday.
+multiple of five, so the days fall on every weekday. On the invented prices that is eight days,
+2016-02-15 (a Monday) to 2026-10-09, and the last day but one, 2026-12-30: nine in all; one check of BBRSI is
+19 runs of its decisions (the spec-auditor measured 3.5 s).
 
 ## The download, exactly
 
@@ -57,7 +61,15 @@ the symbols to ask for in place of the twenty.
   `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`. While the answer holds a `next_page_token`, it asks
   again with `page_token`. An answer is JSON:
   `{"bars": {"KO": [{"t": "2016-01-04T05:00:00Z", "c": 42.4}]}, "next_page_token": null}`.
-- A bar's day is the first ten characters of its `t`; its close is its `c`, rounded to the cent.
+- A bar's day is the first ten characters of its `t`; its close is its `c`, rounded to the cent
+  half up on its decimal text (`Decimal(str(c))` with `ROUND_HALF_UP`): `42.415` is `42.42`.
+- Before it reads the key file or asks anything, it refuses, prints one line and exits 1:
+  an `--out` folder or a key file inside the repository (the folder that holds `app/`, paths
+  resolved, `..` followed, compared with `os.path.normcase` so that case does not matter on
+  Windows), and an `--end` that is not before today (`--end <day> has not passed yet: download
+  after it`).
+- An answer other than 200 is `Alpaca answered <status>` (`Alpaca answered 403`,
+  `Alpaca answered 500`), printed, exit 1; the text never holds the key.
 - Nothing is written until every page has arrived. Then the twenty files of Day 1 are written, the
   set is checked as Day 1 checks it, and `download-report.txt` is written beside them:
 
@@ -68,19 +80,28 @@ KO: 2766 days, 2016-01-04 to 2026-12-31
 no gaps
 ```
 
-- The numbers above are examples. The last line is `no gaps`, or the problems, one a line. The command prints the report and exits
-  0 only with `no gaps`.
-- A price source is a function that takes the shares, the first and the last day and gives rows of
-  share, day and close. Alpaca is one; `download(..., source=...)` takes another.
+- The numbers above are examples. The share lines come in the order of the shares asked. With
+  `--feed`, the first line ends `feed: iex` or `feed: sip`. The last line is `no gaps`, or the
+  problems, one a line. The command prints the report and exits 0 only with `no gaps`.
+- A share the source gives no price for gets no file, and its problem is `GM: no prices`
+  (for GM), beside the problems Day 1's check finds in the files written.
+- A price source is a function `source(shares, first, last)` that gives rows of share, day and
+  close. `download(out, end, source, shares=app.shares.TWENTY)` (`app.prices.SHARES` stays the invented S01 to S20) writes the files and the report and returns
+  the report's lines; `alpaca(key_file, url=None, feed=None)` makes Alpaca's source, and only it
+  reads the key file. With another source no key is read or needed.
 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 - [ ] C03.1 **new** — `planted/tomorrow.py` buys when the next day's close is higher and
-      sells when it is lower. On the invented prices of seed 1, `uses_the_future` gives a reason
-      that starts with `used the future: the decision to `, names one of `S01` to `S20`, and names
-      2016-02-15, the 31st day. Red today: there is no `app/future.py`.
-      Test: `FutureTest.test_tomorrows_price_is_caught`
+      sells when it is lower. On the invented prices of seed 1, `uses_the_future` gives exactly
+      `used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled`,
+      both kinds. A strategy written in the test that sells when the next close is lower and
+      decides no buys gets a reason naming `sell`, 2016-02-15 and `doubled`; one that buys when the
+      next close is under 0.6 times the close gets
+      `used the future: the decision to buy S01 on 2016-02-15 changes when later prices are halved`.
+      Red today: there is no `app/future.py`.
+      Test: `FutureTest.test_tomorrows_price_is_caught` and `FutureTest.test_the_order_of_the_reason`
       Plan: P29 "the idea used the future and is refused"; P16 "a future price"
 - [ ] C03.2 **new** — `uses_the_future` gives `None` for `strategies/bbrsi.py` and for
       `tests/strategies/listed.py` on the invented prices of seed 1, both kinds. Red today: there is
@@ -102,41 +123,51 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C03.5 **new** — Against a made-up Alpaca on `127.0.0.1` that gives three shares in three
       pages, `download` with `--url` and those three as `--shares` asks with the query and the two headers given above, the third request
       carrying the second answer's `page_token`; it writes the three files, each day once and oldest
-      first, a close of `42.404` as `42.40` and of `42.405` as `42.41`. Red today: there is no
+      first, a close of `42.404` as `42.40` and of `42.415` as `42.42`. Red today: there is no
       `app/download.py`.
       Test: `DownloadTest.test_pages_and_query` and `DownloadTest.test_cents`
       Plan: P22 "its setting `all`; the default corrects nothing), downloaded by a script"
 - [ ] C03.6 **new** — The report of that download has the `asked:` line, a line a share with its
       number of days and its first and last day, and `no gaps`; the command exits 0. With one day
       left out of one share by the made-up source, the last lines are the problems of Day 1's check
-      and the command exits 1. Red today: there is no `download`.
+      and the command exits 1. Red today: Track B's `download` writes no report and prints
+      `downloaded: 3 shares`.
       Test: `DownloadTest.test_report_no_gaps` and `DownloadTest.test_report_names_a_gap`
       Plan: P16 "a missing day"
 - [ ] C03.7 **new** — `download` refuses an `--out` folder inside the repository with
       `<folder> is inside the repository: real prices stay outside it`, and a key file inside it
       with `<file> is inside the repository: the key stays outside it`; it asks nothing of the
       source in either case. A path that reaches into the repository through `..` is refused the
-      same. Red today: there is no `download`.
+      same. In these tests the made-up Alpaca answers 500 to every request, so that no code writes
+      into the repository. The key test gives a key path inside the repository that does not exist, so nothing is
+      written there. Red today: Track B's `download` refuses nothing: for the folder it asks the
+      made-up Alpaca and prints `Alpaca answered 500`; for the key it reads the missing file and
+      fails with `FileNotFoundError`.
       Test: `DownloadTest.test_refuses_a_folder_in_the_repository` and
       `DownloadTest.test_refuses_a_key_in_the_repository`
       Plan: P23 "Prices and the key sit in a folder outside the repository"; P12 "stay on this computer"
 - [ ] C03.8 **new** — When the made-up Alpaca answers 403, the command prints
-      `Alpaca answered 403` and exits 1; neither what it prints nor any file it writes holds the
-      key's `key_id` or `secret`. Red today: there is no `download`.
+      `Alpaca answered 403` and exits 1, and what it prints holds neither the key's `key_id` nor its
+      `secret`; after a download that succeeds, no file it wrote and nothing it printed holds them
+      either. Red today: there is no `download`.
       Test: `DownloadTest.test_the_key_is_never_printed`
       Plan: P12 "the key"
-- [ ] C03.9 **new** — When the third page fails, the folder holds what it held before: files of an
-      earlier download are unchanged, byte for byte, and no report is written. Red today: there is
-      no `download`.
+- [ ] C03.9 **new** — When the made-up Alpaca answers 500 to the third page, it has received the
+      requests for pages one, two and three, the command prints `Alpaca answered 500` and exits 1,
+      and the folder holds what it held before: files of an earlier download are unchanged, byte
+      for byte, and no report is written. The test fails on `invalid choice: 'download'` first, as
+      `tests/test_tester.py` does for `test`. Red today: `app` knows no `download`, so the made-up
+      Alpaca receives no request.
       Test: `DownloadTest.test_a_failed_download_changes_nothing`
       Plan: P46 "Prices are saved once"
-- [ ] C03.10 **new** — A share the source gives no price for is a problem,
-      `GM: no prices`, and the command exits 1. Red today: there is no `download`.
+- [ ] C03.10 **new** — A share the source gives no price for gets no file, the report's problems
+      are exactly `GM: no prices`, and the command exits 1. Red today: Track B's `download` writes
+      no report and exits 0.
       Test: `DownloadTest.test_a_share_with_no_prices`
       Plan: P17 "its report shows no gaps"
 - [ ] C03.11 **new** — `download` with a source written in the test, a function that gives rows for
       two shares, writes the same files and report as it would from Alpaca's answer, and asks
-      nothing of any address. Red today: there is no `download`.
+      nothing of any address. Red today: Track B's `download` writes no report.
       Test: `DownloadTest.test_another_source`
       Plan: P46 "another source can be put in its place"
 - [ ] C03.12 **new** — `app/shares.py` lists the twenty symbols, in `plan.md`'s order of pairs: KO,
@@ -145,11 +176,23 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `DownloadTest.test_the_twenty_shares`
       Plan: P28 "twenty US shares"
 - [ ] C03.13 **hold** — No file under `app/` or `strategies/` names an address other than
-      `data.alpaca.markets` and `127.0.0.1`, or holds `/orders` or `paper-api`. To break: put
-      `https://paper-api.alpaca.markets/v2/orders` into `app/download.py`, which the test must
-      find; and put the word `borders` into a comment, which it must not.
-      Test: `NoOrdersTest.test_no_order_address`
+      `data.alpaca.markets` and `127.0.0.1`, or holds `/orders` or `paper-api`; the test's failure
+      names the file by its path from the repository, as `app/__main__.py`. The word `borders` is
+      not an order address: a case inside the test gives the test's own search a comment holding
+      it and expects nothing found. To break, once: put
+      `https://paper-api.alpaca.markets/v2/orders` into `app/__main__.py` as a comment on its first line, the find `import argparse` and the
+      replacement `import argparse  # https://paper-api.alpaca.markets/v2/orders`. No track edits
+      that line.
+      Test: `NoOrdersTest.test_no_order_address` and `NoOrdersTest.test_borders_is_not_an_order`
       Plan: P10 "No orders, not even practice orders at a broker"
+- [ ] C03.14 **new** — `download` with an `--end` of today or later (the test uses `2999-12-31`)
+      prints `--end 2999-12-31 has not passed yet: download after it`, exits 1, reads no key file
+      and asks nothing of the made-up Alpaca, which answers 500 to every request. Red today: Track B's
+      `download` asks it and prints `Alpaca answered 500`.
+      "Today" is the computer's local date; when two refusals apply, the first in "The download,
+      exactly" is printed.
+      Test: `DownloadTest.test_an_end_not_yet_passed`
+      Plan: P31 "so the download comes after that day"
 
 ## Verify
 ```bash
@@ -163,14 +206,71 @@ python -m app future strategies/bbrsi.py --prices invented-1
   `next_page_token` in the answer and the bar's `t` and `c`: read on 29 Dec 2026 from Alpaca's own
   description of its API (`alpacahq/alpaca-docs`, `oas/data/openapi.yaml`). not run: the
   maintainer, at the first download.
-- **Assumed** — the two header names, and that a daily bar's `t` starts with its market day: from
-  memory of Alpaca's documents, not read again. not run: the maintainer, at the first download.
-- **Known limit:** the check looks at about eight days of the prices. A file that uses a later
+- **Assumed** — the two header names, and that a daily bar's `t` starts with its market day: read
+  on 30 Dec 2026 by the spec-auditor in the same file (`APCA-API-KEY-ID`, `APCA-API-SECRET-KEY`; a
+  daily bar's example `t` is `2022-02-28T05:00:00Z`). That file describes `all` as splits and
+  dividends only; spin-offs are `plan.md`'s claim, already under its "Not checked". not run: the
+  maintainer, at the first download.
+- **Known limit:** the check looks at nine days of the prices. A file that uses a later
   price only on days between them, and in none of the decisions up to them, is not caught.
 - `plan.md` leaves open which prices the free plan gives. The report's first line names the feed
   that was asked for, so the first download settles it.
-- C03.13 starts as a hold: it is true before Track B, since no address is there yet. It is broken
-  both ways in Track B's PR.
+- C03.13 starts as a hold: it is true before Track B, since no address is there yet. Its test
+  lands in Track 0, broken once there in `app/__main__.py`; `borders` is a case of the test, not a
+  break, since `break.py` records only a break the check sees.
+- Day 1's 24 recorded breaks (`specs/breaks/day-01.json`) each find a text that occurs once, and
+  every closed Day is replayed on `main`: no track repeats C01.6's line `            print(problem)`
+  in `app/__main__.py`, and no track edits a line of `app/prices.py` a break finds. New tests
+  import `app.future`, `app.download` and `app.shares` inside their methods, as
+  `tests/test_prices.py` does, so that `track-red.py` sees each red and not "a test module did
+  not load".
+- **Gate** before Track B: H01.1 and H01.4 (Day 1) are the maintainer's and still unreported: the
+  deny rule, in the maintainer's own settings, for the folder of real prices and the key "before
+  Day 3 writes the download"; the hour on a ready-made tester; the look at the Alpaca account's
+  terms; and one run of `test_prices.py` on Windows. Track B starts once the maintainer has said
+  whether each was done or dropped; nothing in the repository can check the deny rule.
+- H01.2 (Day 1) is settled by C03.14: `download` itself refuses an `--end` that has not passed.
+- **Defect** D03.1 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  C03.9's every half said nothing happens, so it passed whole on code with no `download`; it now
+  asks for the three requests, `Alpaca answered 500` and exit 1, and fails on `invalid choice`.
+- **Defect** D03.2 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  H01.2 (who refuses an `--end` not yet passed) was handed to this spec and not decided; C03.14.
+- **Defect** D03.3 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  H01.1 and H01.4 (the deny rule before the download, the hour, the terms, the Windows run) were
+  not named; now a gate before Track B.
+- **Defect** D03.4 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  the sample reason named S04 where the spec's own order rules give S01 on seed 1, and no
+  criterion checked those rules; C03.1 now asserts the whole line, a `sell` and a `halved` case.
+- **Defect** D03.5 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  the cents case `42.405` gives `42.41` under every rounding; the method is named and the case is
+  `42.415`.
+- **Defect** D03.6 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  C03.8's "no file it writes" checked nothing on a 403, where nothing is written; it now reads the
+  files of a download that succeeds.
+- **Defect** D03.7 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  C03.10 did not say whether GM.csv is written, and a header-only file gives a line a day from
+  Day 1's check; no file is written.
+- **Defect** D03.8 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  C03.13's `borders` half could not be a break (`break.py` records only a break the check sees),
+  and the hold's test sat in Track B, not a Track 0.
+- **Defect** D03.9 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  Day 2's note on Day 1's recorded breaks (`print(problem)`, `app/prices.py`, imports inside the
+  methods) was not carried to Day 3, whose tracks also edit `app/__main__.py`.
+- **Defect** D03.10 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  not defined: the `asked:` line's feed with `--feed`, the order of the share lines, what "the
+  repository" is, whether a key is read with another source, `download`'s parameters, and what a
+  failure other than 403 prints.
+- **Defect** D03.11 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  Track B held 9 criteria and a made-up server, likely over 400 lines; split into B and C, and
+  the hold given a Track 0 (6 PRs, from 4). "About eight days" is nine.
+- **Defect** D03.12 — found: auditor · at: audit · cause: spec · made: Day 03 · catchable: auditor ·
+  the recheck: this spec change's own split left Track C's Red today lines stale (Track B's
+  `download` exists by then), did not say which track writes the report, let C03.7's red run write
+  into the repository, counted the checked days as ten, named the twenty `SHARES` beside Day 1's,
+  gave C03.13's break no find line, and
+  (second recheck) gave C03.7's key test the folder test's red and Track B's row no failure line.
+- **Hand-off** H03.3 → Day 6's spec-auditor (beside H02.2): one check of BBRSI took 3.5 s on the
+  spec-auditor's machine, so hundreds of checks are minutes.
 - **Hand-off** H03.1 → the maintainer: after this Day, run the download once, read its report, and
   look at AT&T in April 2022 and FedEx in June 2026 (`plan.md`, "Not checked"). Phase 0 is done
   when the report says `no gaps`. Day 4 does not wait for it; the BBRSI run after Day 6 does.

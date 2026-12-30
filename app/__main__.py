@@ -4,6 +4,7 @@ import pathlib
 
 import numpy as np
 
+from app.future import uses_the_future
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.strategy import load as load_strategy
 from app.tester import _money, run
@@ -26,9 +27,16 @@ def main(argv=None):
     test.add_argument("strategy")
     test.add_argument("--prices", required=True)
     test.add_argument("--out")
+    future = commands.add_parser(
+        "future", help="check whether a strategy file uses a later price"
+    )
+    future.add_argument("strategy")
+    future.add_argument("--prices", required=True)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
+    if args.command == "future":
+        return _future(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -64,6 +72,21 @@ def _test(args):
         f"{len(result.trades)} trades, profit {_money(result.profit)} "
         f"after costs of {_money(result.costs)}"
     )
+    return 0
+
+
+def _future(args):
+    try:
+        strategy = load_strategy(args.strategy)
+        prices = _folder_prices(args.prices)
+    except ValueError as err:
+        print(err)
+        return 1
+    reason = uses_the_future(strategy, prices)
+    if reason is not None:
+        print(reason)
+        return 1
+    print("no future price used")
     return 0
 
 

@@ -1,0 +1,141 @@
+"""The planted ideas: invented ideas whose right answer is known, each run the whole way of Day 5 in a temporary home of its own.
+
+Each set of invented prices gets a home made in the system's temporary folder and removed after its
+run, so no idea sees another's record or prices. Standard library and numpy only.
+"""
+
+import datetime
+import decimal
+import json
+import multiprocessing
+import os
+import pathlib
+import shutil
+import tempfile
+
+import app.prices
+from app import ideas, record
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BBRSI = ROOT / "strategies" / "bbrsi.py"
+# plan.md's settings, the same as strategies/bbrsi.py's SETTINGS
+PLAN = {
+    "band_days": 20,
+    "band_width": 2.0,
+    "rsi_days": 14,
+    "rsi_buy": 30,
+    "rsi_sell": 70,
+}
+PRICES = {"worthless": "random", "tuned": "random", "good": "dip"}
+# the 27 tries, in the order the spec gives: band_days, then band_width, then rsi_buy
+TUNED = [
+    {"band_days": b, "band_width": w, "rsi_buy": r}
+    for b in (10, 20, 30)
+    for w in (1.5, 2.0, 2.5)
+    for r in (25, 30, 35)
+]
+TODAY = datetime.date(2026, 12, 30)
+NAME = "planted"
+
+
+def one_set(idea, seed):
+    """Run one planted idea on one set of invented prices, in a home of its own; return its result."""
+    if idea not in PRICES:
+        raise ValueError(f"no planted idea {idea!r}")
+    prices = app.prices.invent(seed, PRICES[idea])
+    tries = TUNED if idea == "tuned" else [None]
+    home = tempfile.mkdtemp(prefix="planted-")
+    try:
+        card_path = _card(home)
+        return _walk(home, card_path, prices, tries)
+    finally:
+        shutil.rmtree(home)
+
+
+def _card(home, strategy=BBRSI):
+    """Write the planted card at the home's top, where ideas/ does not look; return its path."""
+    card = {
+        "name": NAME,
+        "kind": "dip",
+        "rule": "buy below the lower band on a low RSI; sell on a high RSI or above the upper band",
+        "reason": "a planted idea whose right answer is known",
+        "strategy": str(strategy),
+        "settings": dict(PLAN),
+        "shares": list(app.prices.SHARES),
+    }
+    path = pathlib.Path(home, "card.json")
+    path.write_bytes(json.dumps(card, indent=2).encode("utf8"))
+    return path
+
+
+def _walk(home, card_path, prices, tries):
+    """The whole way of Day 5: propose, approve, try, lock the best try, then the final test."""
+    ideas.propose(home, card_path, TODAY)
+    ideas.approve(home, NAME, TODAY)
+    try:
+        for settings in tries:
+            ideas.try_older(home, NAME, prices, TODAY, settings)
+        best = _best(home)
+        if best is not None:
+            ideas.lock(home, NAME, prices, TODAY, try_number=best["try_number"])
+            ideas.final(home, NAME, prices, TODAY)
+    except ValueError:
+        # a refusal is a result; any other error is a bug and must not look like one
+        if not _refused_last(home):
+            raise
+    return _result(home)
+
+
+def _best(home):
+    """The try with the highest profit above holding, the first of equal ones, if it was good enough.
+
+    The best try is chosen among all the tries, as the spec's trial does; a best try that failed is
+    not locked, even when a less profitable one was good enough.
+    """
+    best = None
+    for line in _mine(home):
+        if line["event"] != "try":
+            continue
+        profit = decimal.Decimal(line["above_holding"])
+        if best is None or profit > decimal.Decimal(best["above_holding"]):
+            best = line
+    if best is None or best["outcome"] != "good enough":
+        return None
+    return best
+
+
+def _refused_last(home):
+    lines = _mine(home)
+    return bool(lines) and lines[-1]["event"] == "refused"
+
+
+def _mine(home):
+    return [line for line in record.read(home) if line["idea"] == NAME]
+
+
+def _result(home):
+    """The idea's end, reason, opened, tries and locked settings, read from its record."""
+    lines = _mine(home)
+    refused = [line for line in lines if line["event"] == "refused"]
+    verdicts = [line for line in lines if line["event"] == "verdict"]
+    locked = [line for line in lines if line["event"] == "locked"]
+    if verdicts:
+        end = verdicts[-1]["verdict"]
+    elif refused:
+        end = "refused"
+    else:
+        end = "not locked"
+    return {
+        "end": end,
+        "reason": refused[-1]["reason"] if refused else None,
+        "opened": any(line["event"] == "opened" for line in lines),
+        "tries": [line["settings"] for line in lines if line["event"] == "try"],
+        "locked": locked[-1]["settings"] if locked else None,
+    }
+
+
+def the_sets(idea, seeds, workers=None):
+    """The results of the seeds, in the seeds' order, run in worker processes started as Windows starts them."""
+    workers = os.cpu_count() if workers is None else workers
+    with multiprocessing.get_context("spawn").Pool(workers) as pool:
+        return pool.starmap(one_set, [(idea, seed) for seed in seeds], chunksize=1)

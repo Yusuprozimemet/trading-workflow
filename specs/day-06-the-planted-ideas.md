@@ -207,3 +207,20 @@ python -m app planted dip
   missing `run_dip` never reaches; listed 6 of the 31 recorded finds of `app/__main__.py`; left
   spawn untried; and gave the time as 17 minutes where its own figures give 19.
 - **The answer to the question in #55** (an agent's, for this test run): Build Track A now; leave .github/, time limits, seeds and marks unchanged. In PlantedTest, work out each idea's 100 sets only when a test first needs them, once per process, never cached on disk; record this departure from "the 300 runs once" in the Notes. Open the pull request and let CI measure. If "Project tests, shard 1" or "Track tests seen red" times out, do not loosen anything: park with the job's name and measured times.
+- **Departure** (Track A, as the answer to #55 asks): `PlantedTest` works out each idea's 100 sets
+  when a test first needs them, once per process, never cached on disk, not once for the class.
+  CI's "Track tests seen red" runs each test in its own process, so there the tuned sets run three
+  times.
+- **Defect** D06.7 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief compared whole settings dicts and whole result lists with
+  `assertEqual`, whose failure line unittest shortens to "[N chars]", which `break.py` refuses; short
+  tuples and a list of differing seeds are compared now.
+- **Defect** D06.8 — found: track-reviewer · at: Track A brief · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief left out the Note "Assumed" (CI's log shows the runner's
+  cores) and did not say who records the departure from "the 300 runs once"; the test prints the
+  cores once, and the departure is above.
+- **Defect** D06.9 — found: Track A · at: Track A build · cause: process · made: Day 06 ·
+  catchable: track-reviewer · the brief locked the most profitable of the good-enough tries, where
+  the spec's table (and `checks/pass_mark_dip.py`) locks the most profitable try only if it is good
+  enough: 68 tuned sets opened the newer prices, not 53. The implementer stopped on the count, and
+  the main session changed `_best`.

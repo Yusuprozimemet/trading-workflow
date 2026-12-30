@@ -1,0 +1,103 @@
+"""Day 06, C06.1 to C06.4: the worthless, tuned and good planted ideas, on 100 invented price sets each.
+
+Each price set runs in a temporary home of its own. The sets are worked out when a test first
+needs them, once per process, never cached on disk: the answer to the question in #55.
+"""
+
+import os
+import sys
+import unittest
+
+SEEDS = {
+    "worthless": range(1000, 1100),
+    "tuned": range(1000, 1100),
+    "good": range(5000, 5100),
+}
+_SETS = {}  # each idea's 100 results, worked out when a test first needs them, once per process
+KEYS = ("band_days", "band_width", "rsi_days", "rsi_buy", "rsi_sell")
+
+
+def _planted():
+    import app.planted
+
+    return app.planted
+
+
+def _sets(idea):
+    if idea not in _SETS:
+        if not _SETS:
+            print(f"planted: {os.cpu_count()} cores", file=sys.stderr)
+        _SETS[idea] = _planted().the_sets(idea, SEEDS[idea])
+    return _SETS[idea]
+
+
+class PlantedTest(unittest.TestCase):
+    def _has(self, results, *keys):
+        for result in results:
+            for key in keys:
+                self.assertIn(key, result, f"a result has no {key!r}")
+
+    def test_worthless_does_not_pass(self):
+        results = _sets("worthless")
+        self._has(results, "end")
+        n = sum(r["end"] != "pass" for r in results)
+        self.assertGreaterEqual(n, 95, "worthless sets not a pass")
+        seeds = range(1000, 1004)
+        one = _planted().the_sets("worthless", seeds, workers=1)
+        four = _planted().the_sets("worthless", seeds, workers=4)
+        self.assertEqual(len(one), len(four))
+        differ = [s for s, a, b in zip(seeds, one, four) if a != b]
+        self.assertEqual(differ, [], "sets whose result depends on the workers")
+
+    def test_tuned_does_not_pass(self):
+        results = _sets("tuned")
+        self._has(results, "end")
+        n = sum(r["end"] != "pass" for r in results)
+        self.assertGreaterEqual(n, 95, "tuned sets not a pass")
+
+    def test_tuned_counts_27_tries(self):
+        # the spec's order: band_days, then band_width, then rsi_buy; rsi_days 14 and rsi_sell 70 throughout
+        expected = []
+        for b in (10, 20, 30):
+            for w in (1.5, 2.0, 2.5):
+                for r in (25, 30, 35):
+                    expected.append((b, w, 14, r, 70))
+        self.assertEqual(len(expected), 27)
+        for seed, result in zip(SEEDS["tuned"], _sets("tuned")):
+            self._has([result], "tries")
+            self.assertEqual(len(result["tries"]), 27, f"set {seed}")
+            for i in range(27):
+                attempt = result["tries"][i]
+                for key in KEYS:
+                    self.assertIn(key, attempt, f"set {seed}, try {i + 1}")
+                self.assertEqual(
+                    tuple(attempt[k] for k in KEYS),
+                    expected[i],
+                    f"set {seed}, try {i + 1}",
+                )
+
+    def test_tuning_reaches_the_newer_prices(self):
+        plan = {
+            "band_days": 20,
+            "band_width": 2.0,
+            "rsi_days": 14,
+            "rsi_buy": 30,
+            "rsi_sell": 70,
+        }
+        results = _sets("tuned")
+        self._has(results, "opened", "locked")
+        opened = [r for r in results if r["opened"]]
+        self.assertGreaterEqual(
+            len(opened), 30, "tuned sets that opened the newer prices"
+        )
+        # a set with no lock has locked None: it does not count as other settings
+        self.assertTrue(
+            any(r["locked"] is not None and r["locked"] != plan for r in opened),
+            "no opened set locked settings other than plan.md's",
+        )
+
+    def test_good_passes(self):
+        results = _sets("good")
+        self._has(results, "end")
+        n = sum(r["end"] == "pass" for r in results)
+        self.assertGreaterEqual(n, 95, "good sets passed")

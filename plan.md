@@ -170,9 +170,10 @@ time). A loss with 30 or more trades is a fail; everything else is "not enough e
 **For dip and trend ideas, profit means: more than holding.** These ideas buy a share and sell it
 again, without selling another one against it, so in a rising market almost any of them makes
 money. Their profit is counted as what the idea made minus what holding the same shares would have
-made with the same amount of money in the market on average. This way of counting is proposed, not
-tried: **the first job of Phase 1 is to try it on invented prices,** as was done for pairs below,
-and no real idea goes in before that.
+made with the same amount of money in the market on average. When this plan was written nobody had
+tried this way of counting: **the first job of Phase 1 is to try it on invented prices,** as was done for pairs below,
+and no real idea goes in before that. Day 4 tried it (30 Dec 2026): of 100 invented price sets each,
+a worthless dip idea passed in 3 and a good one in 100.
 
 For pairs, the pass mark was tried on 4,000 invented price sets for each kind of idea, with ten
 pairs and the costs above (`python checks/pass_mark.py`):
@@ -267,19 +268,21 @@ Checked on 2026-12-29:
 - Freqtrade: its code was downloaded and measured, and its `BbandRsi` strategy, its notes on the
   future check and the maintainer's answers about shares were read.
 
+Checked since, on invented prices:
+- The pass mark for dip ideas (Day 4): the counts are under "For dip and trend ideas" above.
+- The planted tuned idea (Day 6): it passed in none of 100 price sets, though its older prices looked
+  good enough to open the newer ones in 53.
+
 Not checked:
 - No price has been downloaded from Alpaca yet.
 - Which prices the free plan gives. Alpaca's [question page](https://docs.alpaca.markets/docs/market-data-faq)
   says prices from all exchanges are free once 15 minutes old; another of its pages says only the
   small IEX exchange is free. The first download settles it.
 - Whether Alpaca's correction is right for AT&T and FedEx.
-- **The pass mark for dip ideas has not been tried on invented prices.** Nobody knows yet how many
-  trades BBRSI makes on twenty shares in 26 months, or how often a good dip idea would pass. This is
-  the first job of Phase 1.
+- How many trades BBRSI makes on the twenty real shares in 26 months. On invented prices a good dip
+  idea made 74 on average.
 - Whether a ready tool for shares (Backtrader, Lean, vectorbt) already does what the tester must do.
-  Worth an hour before Phase 0.
-- The planted tuned idea has not been tried on invented prices yet; `checks/pass_mark.py` has no
-  search for settings. Phase 1 does it.
+  The hour for it was dropped on 30 Dec 2026, since Day 2 had built the tester.
 - Whether these US pairs were ever tried outside the old notebooks.
 - Where prices come from for shares you own that Alpaca does not have, such as Dutch ones.
 - Which news source may be used, and whether it is free. The three feeds from the old notebooks

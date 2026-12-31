@@ -145,6 +145,13 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
   so that `PANEL` is treated alike; whether a pairs idea's page (Day 9's grid) asks for forty
   drawings where twenty are enough; and Day 9's `figure.framed` as built, which this spec
   knows only from its own spec.
+- **Hand-off** H13.3 → Day 13's spec-auditor, from the plan-auditor at the end of Phase 2: "The
+  panel" stands on Day 9's frame, which `specs/changes/readable-page.md` (#124) moved. The plot now has
+  x 90 and width 500 (`app/figure.py`), so a panel at x 60, 560 wide, puts a day of the gap beside
+  the same day of the price. The legend's texts, y 297 to 309, stand inside a panel that begins at y
+  300; of C13.6's seven legend texts the last ends at x 748 in a drawing 640 wide; the dark ground
+  is 320 high where the drawing becomes 480; and `chart.colours` gives a `PANEL` name no colour.
+  `tests/test_reading.py` looks for cut-off texts on BBRSI's drawing only, and C13.9 does not name it.
 - **Hand-off** H13.2 → the maintainer: Day 14 is Phase 5's last Day. After its close come the
   plan-auditor on Phase 5 and the outside review; Phases 3, 4 and 6 have no Day yet.
 - **Defect** D13.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 13 · catchable: spec-change PR · nothing said where `panel` stands in a `Strategy` or that it has a

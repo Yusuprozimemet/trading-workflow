@@ -400,5 +400,16 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
   the brief's C09.5 test came to 131 lines, over the 60 a function may hold (`code-size.py`); its
   home and two of its checks are helpers now.
 - **Defect** D09.37 — found: self · at: Track B diff · cause: spec · made: Day 09 · catchable: spec-change PR · same-as: D09.32 ·
-  Track B came to 670 changed lines, 435 of them its test file; nothing sized the track
+  Track B came to 692 changed lines, 444 of them its test file; nothing sized the track
   before it was built. It carries an `Oversized:` line.
+- **Defect** D09.38 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  C09.13's test took one day out of the folder, so an answer naming any day it lacks, not the
+  first, passed. It takes two out now and expects the earlier.
+- **Defect** D09.39 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  every record file of C09.5's test held `days`, so a trades part that asked its file for `days`
+  as a drawing does passed. `try-2`'s file holds `trades` only now.
+- **Defect** D09.40 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the PR's draft said the moved functions stayed unchanged and every recorded break of Days 7
+  to 9 found its text once, and gave the code as about 190 lines: `_drawing_text` takes the test
+  and reads its file through `files.result`, two Day 7 breaks find nothing on `main` already,
+  and the code is 209 lines.

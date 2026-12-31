@@ -181,7 +181,13 @@ def _three_tests(home):
         "final.json": _trades(2),
     }
     for name, trades in files.items():
-        data = json.dumps({"days": [], "trades": trades}).encode("utf8")
+        # try-2's file has no days: a trades part needs its trades only
+        kept = (
+            {"trades": trades}
+            if name == "try-2.json"
+            else {"days": [], "trades": trades}
+        )
+        data = json.dumps(kept).encode("utf8")
         (home / folder / name).write_bytes(data)
     return files
 
@@ -390,7 +396,9 @@ class UnreadableCardTest(unittest.TestCase):
         ][-1]
         final = pathlib.Path(home, verdict["file"])
         days = json.loads(final.read_bytes().decode("utf8"))["days"]
+        # two days taken out, one kept between them: the answer names the first
         day = days[len(days) // 2]["day"]
+        later = days[len(days) // 2 + 2]["day"]
 
         cut = tmp / "cut"
         shutil.copytree(tmp / "prices", cut)
@@ -400,6 +408,7 @@ class UnreadableCardTest(unittest.TestCase):
                 line
                 for line in lines
                 if not line.startswith((day + ",").encode("utf8"))
+                and not line.startswith((later + ",").encode("utf8"))
             ]
             path.write_bytes(b"\n".join(kept))
 

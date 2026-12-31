@@ -271,7 +271,7 @@ python -m unittest discover -s tests
   `settings` in the page's rendering (a missing `settings` would show `null`, a missing fingerprint
   raise), read cells with `[ ]` in three tests (a missing part a `KeyError`, not a red), and said
   both that every test asks its page first and that C07.7's asks the record first.
-- **Defect** D07.14 — found: track-reviewer · at: Track C diff · cause: process · made: Day 07 ·
+- **Defect** D07.14 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 07 ·
   catchable: track-reviewer · C07.6's test checked the record's lines in a loop that a home with
   no verdict, try or lock would pass by checking nothing, and no test saw the card's `shares`; the
   test now counts one line of each kind and checks `shares`.

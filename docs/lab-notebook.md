@@ -110,7 +110,7 @@
 - **Criteria:** 11 of 11 ticked, all `new`, each seen red on `main` before its code; each broken on
   purpose at least once (16 breaks, `specs/breaks/day-07.json`).
 - **Defects:** 16. auditor 6, track-reviewer 7, review 1, break on purpose 1, CI 1.
-  Causes: process 10, spec 6. Escapes: 0.
+  Causes: process 9, spec 6, implementation 1 (D07.14 relabelled at Day 8's close). Escapes: 0.
   Catchable earlier: 3 of 16 (D07.11 found by review, catchable by track-reviewer; D07.15 found by break on purpose, catchable by track-reviewer; D07.16 found by CI, catchable by track-reviewer).
 - **Escapes per day:** 0: all 16 are `made: Day 07`
 - **Cost:** the `dashboard-data` branch holds no row for Day 7 at the close (`publish-counts.py`
@@ -123,6 +123,33 @@
   after an idea's page changed what they answer (D07.16; lesson handed off as H07.4).
 - **Not run:** the page on real ideas, which is the maintainer's; the charts and the two buttons are
   Day 8's (H07.1), and what no test checks is handed to Day 8's audit (H07.3).
+
+### Day 08 — Charts, and the buttons to approve or stop (closed 31 Dec 2026)
+
+- **PRs:** 6 of 6 expected: the spec changes #83 and #91, Tracks A #96, B #99 and C #100, and the
+  close; one more answered the session's question (#87).
+- **Criteria:** 16 of 16 ticked: 13 `new`, each seen red on `main` before its code, and 3 `hold`
+  (C08.12, C08.13, C08.16); each broken on purpose at least once (37 breaks,
+  `specs/breaks/day-08.json`).
+- **Defects:** 25. auditor 9, track-reviewer 8, seen red 1, review 5, break on purpose 2.
+  Causes: spec 13, implementation 7, process 5. Escapes: 0.
+  Catchable earlier: 7 of 25 (D08.9 found by review, catchable by auditor; D08.10 found by seen red, catchable by auditor; D08.13 found by track-reviewer, catchable by auditor; D08.16 found by review, catchable by auditor; D08.19 found by review, catchable by track-reviewer; D08.24 found by review, catchable by track-reviewer; D08.25 found by review, catchable by track-reviewer).
+- **Escapes per day:** 0: all 25 are `made: Day 08`
+- **Relabelled blind** (Phase 2, Days 7 and 8, 41 lines): stage 38, cause 28, day 41 agree. 12 cause
+  disagreements are `process` read `implementation`: eight faults in a brief kept (H06.3), D07.14
+  changed to `implementation`, three kept; three stage and one more cause disagreement kept.
+- **Cost:** the `dashboard-data` branch holds no row for Day 8 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Finding:** with `serve --prices`, each idea's page links a drawing of every test: the price,
+  the strategy's bands with the test's own settings, and a mark on each trade, with no day after
+  the older prices for a try. Approve and Stop are buttons that need the page's token and this
+  computer's `Origin`; a stopped idea does nothing more. 13 of the 25 defects were the spec's, 9
+  found by the auditor before any code; the lines had no colour until a reader looked (D08.16).
+- **Departures:** one, in the Notes: the colours of the drawing are held by a test no criterion
+  names (D08.16).
+- **Not run:** the page and a chart on real prices, and whether a chart reads well by eye (H08.1);
+  whether a browser sends `Origin` on another site's form (the spec's "Assumed"). Both are the
+  maintainer's, at the main stopping point of `plan.md`.
 
 ## What is being measured
 

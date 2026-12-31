@@ -4,7 +4,7 @@ import html
 
 import numpy as np
 
-from app import chart, files, ideas, prices, strategy
+from app import figure, files, ideas, prices, strategy
 
 
 def _charts(name, card, tests):
@@ -34,4 +34,6 @@ def _drawing_text(home, folder, card, share, file, settings, last, test):
     )
     cut = ideas._cut(whole, [share], last)
     result = files.result(home, file, test, ("days", "trades"))
-    return chart.svg(cut, strategy.load(card["strategy"]), settings, result, share)
+    return figure.framed(
+        cut, strategy.load(card["strategy"]), settings, result, share, test
+    )

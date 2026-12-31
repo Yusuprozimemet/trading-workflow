@@ -1,13 +1,18 @@
-"""The page that shows the ideas of a home, answering this computer only and only GET."""
+"""The page that shows the ideas of a home, answering this computer only: GET, and POST to an idea's two buttons."""
 
+import datetime
+import hmac
 import html
 import http.server
 import json
 import pathlib
+import secrets
+import threading
+import urllib.parse
 
 import numpy as np
 
-from app import chart, ideas, prices, record, strategy
+from app import buttons, chart, ideas, prices, record, strategy
 
 ADDRESS = "127.0.0.1"
 PORT = 8765
@@ -19,6 +24,10 @@ class _Server(http.server.ThreadingHTTPServer):
     def __init__(self, home, port, prices):
         self.home = pathlib.Path(home)
         self.prices = prices
+        # the token is kept in memory: a server started again has a new one, so an old page's buttons stop working
+        self.token = secrets.token_hex(16)
+        # one press at a time: two at once would both pass a refusal and write the same line number
+        self.lock = threading.Lock()
         super().__init__((ADDRESS, port), _Handler)
 
 
@@ -51,6 +60,12 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         if self.headers.get("Host") != f"{ADDRESS}:{port}":
             return self._send(403, "text/plain", REASON)
+        button = buttons.pressed(self.path)
+        if method == "POST" and button is not None:
+            return self._press(*button)
+        if button is not None:
+            # a button's address answers POST alone: the 405 names it, not GET
+            return self._send(405, "text/plain", "only POST is answered", allow="POST")
         if method != "GET":
             return self._send(405, "text/plain", "only GET is answered", allow="GET")
         # the record is read on every request, so a broken record answers nothing but its error
@@ -68,11 +83,48 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                 path[len(prefix) :],
                 events,
                 self.server.prices is not None,
+                self.server.token,
             )
             return self._send(200, "text/html", page)
         if path.startswith(prefix) and path.endswith(".svg"):
             return self._drawing(events, path[len(prefix) : -len(".svg")])
         self._send(404, "text/plain", "not found")
+
+    def _press(self, name, action):
+        """A press to a button: answered only with this page's token and this page's Origin, or none."""
+        length = self.headers.get("Content-Length", "")
+        size = int(length) if length.isdigit() else 0
+        body = self.rfile.read(size).decode("utf-8", "replace")
+        tokens = urllib.parse.parse_qs(body).get("token", [""])
+        origin = self.headers.get("Origin")
+        allowed = f"http://{ADDRESS}:{self.server.server_address[1]}"
+        token = tokens[0].encode("utf-8")
+        sound = hmac.compare_digest(token, self.server.token.encode("utf-8"))
+        if not sound or origin not in (None, allowed):
+            return self._send(
+                403, "text/plain", "no token of this page, or another site's press"
+            )
+        with self.server.lock:
+            return self._act(name, action)
+
+    def _act(self, name, action):
+        """The press's action once the press is sound: the record, the idea, then approve or stop."""
+        # the record is read again here, so a broken record answers its error before any press
+        try:
+            events = record.read(self.server.home)
+        except ValueError as error:
+            return self._failed(error)
+        if name not in _names(events):
+            return self._not_found()
+        today = datetime.date.today()
+        try:
+            if action == "approve":
+                ideas.approve(self.server.home, name, today)
+            else:
+                ideas.stop(self.server.home, name, today)
+        except ValueError as error:
+            return self._send(409, "text/plain", str(error))
+        self._send(303, "text/plain", "", location=f"/idea/{name}")
 
     def _not_found(self):
         return self._send(404, "text/plain", "not found")
@@ -125,13 +177,15 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             + "</table>\n"
         )
 
-    def _send(self, status, kind, text, allow=None):
+    def _send(self, status, kind, text, allow=None, location=None):
         data = text.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         if allow is not None:
             self.send_header("Allow", allow)
+        if location is not None:
+            self.send_header("Location", location)
         self.end_headers()
         self.wfile.write(data)
 
@@ -211,7 +265,7 @@ FINAL_FIELDS = (
 )
 
 
-def _idea_page(home, name, events, prices_given):
+def _idea_page(home, name, events, prices_given, token):
     """One idea's page: its card, whether it is approved, and each step of its record."""
     mine = [event for event in events if event["idea"] == name]
     card_path = pathlib.Path(home) / "ideas" / name / "card.json"
@@ -224,6 +278,7 @@ def _idea_page(home, name, events, prices_given):
     page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
     if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
+    page.append(buttons.forms(name, mine, token))
     page.append(_refused_table(mine))
     page.append(_tries_table(mine))
     page.append(_last_table("lock", "locked", LOCK_FIELDS, mine))

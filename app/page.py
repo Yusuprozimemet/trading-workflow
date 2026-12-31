@@ -118,6 +118,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         return (
             HEAD
             + f"<p>{_count(shown)}</p>\n"
+            + _stopped_line(shown)
             + "<table>\n"
             + "<tr><th>idea</th><th>kind</th><th>state</th><th>tries</th><th>verdict</th></tr>\n"
             + "".join(_row(idea) for idea in shown)
@@ -153,10 +154,11 @@ def _idea(home, name, events):
     return {
         "name": name,
         "kind": card["kind"],
-        "state": ideas._state(mine[-1]),
+        "state": ideas.state(mine),
         "tries": len(ideas._tries(mine)),
         "verdict": verdicts[-1] if verdicts else "",
         "refused": any(event["event"] == "refused" for event in mine),
+        "stopped": any(event["event"] == "stopped" for event in mine),
     }
 
 
@@ -171,6 +173,14 @@ def _count(shown):
         f"{len(shown)} ideas: {passed} pass, {failed} fail, {unsure} not enough evidence, "
         f"{refused} refused, {untested} not yet tested"
     )
+
+
+def _stopped_line(shown):
+    """The line under the count: how many ideas were stopped; none when none was."""
+    n = sum(1 for idea in shown if idea["stopped"])
+    if n >= 1:
+        return f'<p data-part="stopped">{n} stopped</p>\n'
+    return ""
 
 
 def _row(idea):
@@ -212,7 +222,7 @@ def _idea_page(home, name, events, prices_given):
         '<p><a href="/">all ideas</a></p>\n',
     ]
     page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
-    if ideas._state(mine[-1]) == "proposed":
+    if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
     page.append(_refused_table(mine))
     page.append(_tries_table(mine))

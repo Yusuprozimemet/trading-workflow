@@ -298,4 +298,20 @@ python -m app planted dip
 - **Defect** D08.17 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
   D08.16's first test let an invisible price line (`stroke="none"`) and a line width stretched with the
   drawing pass. Both are now asserted, and the second broken on purpose.
+- **Defect** D08.18 — found: track-reviewer · at: Track B brief · cause: process · made: Day 08 · catchable: track-reviewer ·
+  Track B's brief left the idea page's "proposed" check on the record's last line, so a proposed
+  idea once stopped would have lost its "not yet approved"; the brief also counted the fixture's
+  record as 17 lines, not 19 (caught before sending it).
+- **Defect** D08.19 — found: review · at: Track B diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  the list's stopped line counted states ending in `, stopped`, so a refusal whose reason ends so
+  would have been counted; it counts `stopped` lines now. The new test also bound a loop's name
+  late in its lambdas and left `check` unsaid on its command (the style check's B023, PLW1510).
+- **Defect** D08.20 — found: break on purpose · at: Track B diff · cause: implementation · made: Day 08 · catchable: break on purpose ·
+  the test's first look at the list used `assertNotIn`, whose failure prints the page with its
+  addresses: `break.py` refused the report. Every look at a page now fails with a fixed message.
+- **Defect** D08.21 — found: track-reviewer · at: Track B diff · cause: process · made: Day 08 · catchable: track-reviewer ·
+  the track rewrote the text three earlier breaks find (Day 5's "C05.5 the ideas sorted by name",
+  Day 7's two on the list's state and a proposed idea's page) and did not record them again; no test
+  stops a proposed idea, so its kept "not yet approved" is unchecked (left to Track C, C08.15); and
+  the PR's draft misread `brief-check.py`'s last run.
 - **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

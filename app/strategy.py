@@ -16,6 +16,8 @@ class Strategy(NamedTuple):
     buy: Callable
     sell: Callable
     chart: list
+    short: Callable | None = None
+    cover: Callable | None = None
 
 
 def load(path):
@@ -31,6 +33,12 @@ def load(path):
     missing = list(_missing(tree))
     if missing:
         raise ValueError(f"{name} has no {missing[0]}")
+    defined = _defined(tree)
+    if ("short" in defined) != ("cover" in defined):
+        # a short sale is covered by a cover, and a cover closes a short: neither stands alone
+        lone = "short" if "short" in defined else "cover"
+        other = "cover" if lone == "short" else "short"
+        raise ValueError(f"{name} has {lone} and no {other}")
     # the file runs only now, after every check above has passed
     namespace = {"__name__": "strategy"}
     exec(compile(tree, name, "exec"), namespace)  # noqa: S102 (the checks above are the guard)
@@ -42,6 +50,8 @@ def load(path):
         namespace["buy"],
         namespace["sell"],
         chart,
+        namespace["short"] if "short" in defined else None,
+        namespace["cover"] if "cover" in defined else None,
     )
 
 
@@ -70,15 +80,18 @@ def _imports(top):
     return f"imports {top}: a strategy file may import numpy and math only"
 
 
+def _defined(tree):
+    # the names of the functions a file defines at its top level
+    return {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+
+
 def _missing(tree):
     # the parts a file must have at its top level, in the order they are checked
     assigned = set()
-    defined = set()
     for node in tree.body:
         if isinstance(node, ast.Assign):
             assigned.update(t.id for t in node.targets if isinstance(t, ast.Name))
-        elif isinstance(node, ast.FunctionDef):
-            defined.add(node.name)
+    defined = _defined(tree)
     if "SETTINGS" not in assigned:
         yield "SETTINGS"
     for part in ("indicators", "buy", "sell"):

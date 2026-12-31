@@ -92,7 +92,7 @@ The drawing is SVG built by Python: no script, and no address but the one every 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C08.1 **new** — For BBRSI's final test on the `dip` set of seed 5000, the drawing of `S01` has
+- [x] C08.1 **new** — For BBRSI's final test on the `dip` set of seed 5000, the drawing of `S01` has
       one `price` line with 565 points; a `lower` line with 565 points, each within 0.01 of the
       place of `indicators`' `lower` worked out on every day from 2016 and cut to the 565 days;
       an `upper` line; and as many `entry` and
@@ -101,21 +101,30 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       is no `app/chart.py`.
       Test: `ChartTest.test_marks_match_the_trades`
       Plan: P20 "the price with its bands and the entry and exit marks"
-- [ ] C08.2 **new** — A mark stands where its trade happened: for the eight days of Day 2 drawn
+      Evidence: `ChartTest.test_marks_match_the_trades` (#96), seen red first on `f2908a6`'s code.
+      broken: an exit mark carrying the close bought → AssertionError: False is not true : the exit marks do not carry the sold days
+      broken: a line filled as a black shape → AssertionError: False is not true : a line is filled as a shape
+      broken: an exit mark in the colour of an entry → AssertionError: False is not true : an entry and an exit look the same
+      broken: a line's width stretched with the drawing → AssertionError: False is not true : a line's width is stretched with the drawing
+- [x] C08.2 **new** — A mark stands where its trade happened: for the eight days of Day 2 drawn
       for `AAA` (bought 01-03 and 01-09, sold 01-05 and 01-10), the `entry` marks stand at
       `cx` 1.00 and 5.00 and the `exit` marks at 3.00 and 6.00, exactly, each with `cy` within one
       unit of the `price` line's point on that day. Red today:
       there is no `app/chart.py`.
       Test: `ChartTest.test_marks_stand_on_the_line`
       Plan: P20 "the entry and exit marks"
-- [ ] C08.3 **new** — The bands drawn are the ones the strategy file gives with the test's own
+      Evidence: `ChartTest.test_marks_stand_on_the_line` (#96), seen red first on `f2908a6`'s code.
+      broken: a mark one day to the right → AssertionError: False is not true : entry x is not 1.00 and 5.00
+- [x] C08.3 **new** — The bands drawn are the ones the strategy file gives with the test's own
       settings: for a try with `band_width` 2.5, the `lower` line's points are each within 0.01
       of the places of `indicators`' `lower` with 2.5 (the NaN days left out), and at least one is
       more than 0.01 from the place with 2.0. A strategy file with no `CHART` is drawn
       with the price and the marks only. Red today: there is no `app/chart.py`.
       Test: `ChartTest.test_bands_of_the_tests_settings` and `ChartTest.test_no_chart_list`
       Plan: P20 "charts (the price with its bands"
-- [ ] C08.4 **new** — With `--prices`, `/idea/<name>` links one drawing for each share and test, and
+      Evidence: `ChartTest.test_bands_of_the_tests_settings` and `ChartTest.test_no_chart_list` (#96), seen red first on `f2908a6`'s code.
+      broken: the bands drawn with the file's own settings → AssertionError: False is not true : the lower line is not where the 2.5 band puts it
+- [x] C08.4 **new** — With `--prices`, `/idea/<name>` links one drawing for each share and test, and
       each link answers 200 with the type `image/svg+xml` (the part before `;`); a share or a test
       that is not there, or a share the folder holds no prices of, gets 404. Without `--prices` the page says `no prices given: no charts` and the drawing's address
       gets 404. Red today: `test_links_and_types` starts `page.server(..., prices=<folder>)`, which
@@ -123,56 +132,91 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `no prices given: no charts` on the page.
       Test: `ChartPageTest.test_links_and_types` and `ChartPageTest.test_without_prices`
       Plan: P20 "charts"
-- [ ] C08.5 **new** — With `--prices`, a drawing linked from an idea's page answers 200 with the
+      Evidence: `ChartPageTest.test_links_and_types` and `ChartPageTest.test_without_prices` (#96), seen red first on `f2908a6`'s code.
+      broken: a share not on the card drawn → AssertionError: False is not true : a drawing that does not exist is not 404
+      broken: the page silent on its missing prices → AssertionError: False is not true : the page does not say no prices given: no charts
+- [x] C08.5 **new** — With `--prices`, a drawing linked from an idea's page answers 200 with the
       type `image/svg+xml` (the part before `;`), holds no `<script`, and holds `http://` or `https://` exactly once, in
       `xmlns="http://www.w3.org/2000/svg"`; the same request with another `Host` header gets 403
       (true today, C07.2). Red today: the test starts `page.server(..., prices=<folder>)`, which
       raises `server() got an unexpected keyword argument 'prices'`.
       Test: `ChartPageTest.test_a_drawing_stays_local`
       Plan: P21 "it cannot be opened from another computer"; P12 "stay on this computer"
-- [ ] C08.6 **new** — The page of a proposed idea has the Approve button; pressed with the token, it
+      Evidence: `ChartPageTest.test_a_drawing_stays_local` (#96), seen red first on `f2908a6`'s code.
+      broken: a script in the drawing → AssertionError: False is not true : the drawing holds a script
+- [x] C08.6 **new** — The page of a proposed idea has the Approve button; pressed with the token, it
       answers 303 with `Location: /idea/<name>`, the record gains one `approved` line, and the page
       then holds no `not yet approved` and no `data-button="approve"` form, and still a Stop form.
       Red today: `POST` gets 405.
       Test: `ButtonsTest.test_approve`
       Plan: P20 "buttons to approve or stop"; P18 "approval"
-- [ ] C08.7 **new** — `ideas.stop` on a locked idea and on one with the verdict `pass` records
+      Evidence: `ButtonsTest.test_approve` (#100), seen red first on `48f4856`'s code.
+      broken: a proposed idea, read through its state, not said to be not yet approved → AssertionError: False is not true : the proposed idea is not said to be not yet approved
+      broken: the forms without the page's token → AssertionError: 403 != 303
+      broken: the Approve button stopping → AssertionError: 'stopped' != 'approved'
+      broken: a press answered with the list, not the idea's page → AssertionError: False is not true : approve did not answer with the page
+      broken: the Approve form on every idea not stopped → AssertionError: False is not true : the approved idea has an Approve
+- [x] C08.7 **new** — `ideas.stop` on a locked idea and on one with the verdict `pass` records
       `stopped`; `try_older`, `lock`, `final` and `approve` then raise `<name> was stopped on <day>`
       and the record's bytes stay the same; `stop` again raises the same. Red today: there is no
       `ideas.stop`.
       Test: `ButtonsTest.test_a_stopped_idea_does_nothing_more`
       Plan: P20 "buttons to approve or stop"
-- [ ] C08.8 **new** — A `POST` to either button without the token, with a wrong token, or with the
+      Evidence: `ButtonsTest.test_a_stopped_idea_does_nothing_more` (#99), seen red first on `42e4a97`'s code.
+      broken: lock checking the stop after its own refusals → AssertionError: 'good-dip is locked' != 'good-dip was stopped on 2026-01-10'
+      broken: stop recording a second stopped line → AssertionError: False is not true : a refused step changed the record
+- [x] C08.8 **new** — A `POST` to either button without the token, with a wrong token, or with the
       token of an earlier start of the server, gets 403, and the record's bytes are the same after
       it. Red today: `POST` gets 405.
       Test: `ButtonsTest.test_no_token_no_press`
       Plan: none — the token stops another site open in the same browser on this computer, decided here (Notes)
-- [ ] C08.9 **new** — A `POST` with the right token and the header `Origin: https://example.com`
+      Evidence: `ButtonsTest.test_no_token_no_press` (#100), seen red first on `48f4856`'s code.
+      broken: a press without the token answered → AssertionError: False is not true : a press without its token changed it
+      broken: one token for every start of the server → AssertionError: False is not true : a press without its token changed it
+      broken: every method on a button's path taken as a press → AssertionError: 403 != 405
+      broken: a button's 405 naming GET → AssertionError: False is not true : a button's 405 does not name POST
+- [x] C08.9 **new** — A `POST` with the right token and the header `Origin: https://example.com`
       gets 403 and the record's bytes stay the same; with `Origin: http://127.0.0.1:<port>`, or
       with no `Origin`, it answers 303. (With the `Host` header `example.com` it gets 403: true
       today, C07.2.) Red today: `POST` gets 405.
       Test: `ButtonsTest.test_another_site_cannot_press`
       Plan: none — the `Origin` check stops another site open in the same browser, decided here (Notes)
-- [ ] C08.10 **new** — Approve pressed twice answers 409 the second time with
+      Evidence: `ButtonsTest.test_another_site_cannot_press` (#100), seen red first on `48f4856`'s code.
+      broken: a press from another site's Origin answered → AssertionError: 303 != 403
+- [x] C08.10 **new** — Approve pressed twice answers 409 the second time with
       `<name> is already approved`, and the record holds one `approved` line; Stop pressed twice
       answers 409 with `<name> was stopped on <day>`. A press for an idea not in the record gets
       404, and one to a broken record 500. Red today: `POST` gets 405.
       Test: `ButtonsTest.test_pressed_twice` and `ButtonsTest.test_no_such_idea`
       Plan: P18 "approval"
-- [ ] C08.11 **new** — `python -m app idea stop <name> --home <home>` records the same `stopped`
+      Evidence: `ButtonsTest.test_pressed_twice` and `ButtonsTest.test_no_such_idea` (#100), seen red first on `48f4856`'s code.
+      broken: a press for an idea not in the record let through → AssertionError: 409 != 404
+      broken: a press to a broken record let through → AssertionError: 404 != 500
+      broken: a refused press answered 500 → AssertionError: 500 != 409
+      broken: the idea checked before the token → AssertionError: 404 != 403
+- [x] C08.11 **new** — `python -m app idea stop <name> --home <home>` records the same `stopped`
       line as `ideas.stop` (`event` `stopped`, no other field), and `ideas` gives a locked idea stopped as
       `<name>: locked, stopped, tries: <n>` and `/`'s `state` cell `locked, stopped`. On `/`, the count line is the one
       Day 7 gives for the same ideas, and under it stands `1 stopped`; with no stopped idea there
       is no such line. Red today: `idea` knows no `stop`.
       Test: `StopCommandTest.test_stop_from_the_command`
       Plan: P11 "failures included"
-- [ ] C08.12 **hold** — Day 7's `IdeaPageTest.test_every_number_matches_the_record` passes with the
+      Evidence: `StopCommandTest.test_stop_from_the_command` (#99), seen red first on `42e4a97`'s code.
+      broken: a stopped line carrying a field of its own → AssertionError: Lists differ: ['day', 'event', 'idea', 'number', 'prev', 'reason'] != ['day', 'event', 'idea', 'number', 'prev']
+      broken: the command approving instead of stopping → AssertionError: 1 != 0 :
+      broken: a stopped idea shown in its old state → AssertionError: 'firm-dip: locked, stopped, tries: 1' not found in ['calm-dip: proposed, tries: 0', 'slow-dip: approved, tries: 0', 'late-dip: failed, tries: 2', 'odd-dip: refused: an invented reason to refuse, tries: 0', 'firm-dip: locked, tries: 1', 'good-dip: pass, tries: 1']
+      broken: no stopped line under the count → AssertionError: False is not true : no 1 stopped line under the count
+      broken: a stopped line with no stopped idea → AssertionError: False is not true : the list has a stopped line with no stopped idea
+      broken: the list's state taken from an idea's first event → AssertionError: 'proposed' != 'pass'
+- [x] C08.12 **hold** — Day 7's `IdeaPageTest.test_every_number_matches_the_record` passes with the
       buttons' forms on the page (its home has no prices, so no chart is drawn: the charts' own
       numbers are C08.1–C08.3's). To break: in `app/page.py`'s `_text`, return `above_holding`
       rounded to a whole number (`str(round(float(value)))`); it reports
       `AssertionError: '793' != '793.12'`.
       Plan: P21 "Every number on it matches the record"
-- [ ] C08.13 **hold** — No file under `app/` or `strategies/` names an address other than
+      Evidence: `IdeaPageTest.test_every_number_matches_the_record` (#100), green on `main` before and after the track: a hold, so its proof is the break below.
+      broken: C08.12 above_holding rounded to a whole number → AssertionError: '793' != '793.12'
+- [x] C08.13 **hold** — No file under `app/` or `strategies/` names an address other than
       `data.alpaca.markets` and `127.0.0.1`, or holds `/orders` or `paper-api`, except that
       `www.w3.org` is allowed in the one text `xmlns="http://www.w3.org/2000/svg"`: a case inside
       the test gives the search a file holding that text and finds nothing, and one holding
@@ -188,22 +232,31 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `NoOrdersTest.test_the_svg_namespace_only`
       Replaces: C03.13 — was: no file under `app/` or `strategies/` names an address other than `data.alpaca.markets` and `127.0.0.1`
       Plan: P10 "No orders, not even practice orders at a broker"; P12 "stay on this computer"
-- [ ] C08.15 **new** — Stop, pressed with the token on a locked idea and on one with the verdict
+      Evidence: `NoOrdersTest.test_the_svg_namespace_only` (#96), added there and green on `main`'s code too (a hold: the search lives in the test file), so its proof is the two breaks below.
+      broken: the svg namespace exemption removed → AssertionError: Lists differ: ['app/chart.py: names www.w3.org'] != []
+      broken: all of www.w3.org allowed → AssertionError: Lists differ: [] != ['app/chart.py: names www.w3.org']
+- [x] C08.15 **new** — Stop, pressed with the token on a locked idea and on one with the verdict
       `pass`, answers 303 and records the same `stopped` line as the command (C08.11); the page
       shows `stopped on <day>` and no form, and the list's `state` cells read `locked, stopped` and
       `pass, stopped`, the second's `verdict` cell still `pass`. Red today: `POST` gets 405.
       Test: `ButtonsTest.test_stop`
       Plan: P20 "buttons to approve or stop"
-- [ ] C08.16 **hold** — Day 3's `NoOrdersTest.test_no_order_address` passes with `app/chart.py` and
+      Evidence: `ButtonsTest.test_stop` (#100), seen red first on `48f4856`'s code.
+      broken: a stopped idea's page with its forms → AssertionError: False is not true : the stopped idea's page has no stopped line
+- [x] C08.16 **hold** — Day 3's `NoOrdersTest.test_no_order_address` passes with `app/chart.py` and
       its `xmlns`. To break: add `xmlns:xlink="http://www.w3.org/1999/xlink"` beside the `xmlns` in
       `app/chart.py`; the test names `app/chart.py: names www.w3.org`.
       Plan: P10 "No orders, not even practice orders at a broker"
-- [ ] C08.14 **new** — Through `serve --prices` on a folder that has every day to 2026-12-31, a
+      Evidence: `NoOrdersTest.test_no_order_address` (#96), green on `main` before and after the track: a hold, so its proof is the break below.
+      broken: an xlink address beside the drawing's xmlns → AssertionError: app/chart.py: names www.w3.org
+- [x] C08.14 **new** — Through `serve --prices` on a folder that has every day to 2026-12-31, a
       try's drawing holds no day after 2024-10-31: its `price` line has as many points as the try's
       record has `days`, and no mark's `data-day` is later. Red today: `serve` answers
       `unrecognized arguments: --prices`.
       Test: `ChartPageTest.test_a_try_shows_no_newer_day`
       Plan: P42 "The newer prices open only for a locked idea"
+      Evidence: `ChartPageTest.test_a_try_shows_no_newer_day` (#96), seen red first on `f2908a6`'s code.
+      broken: serve not passing its prices to the page → AssertionError: False is not true : the try's drawing is not 200
 
 ## Verify
 ```bash
@@ -239,6 +292,33 @@ python -m app planted dip
   on `/` and an idea's page; `%`-escapes in a name are compared undecoded (404); escaping is
   checked on an idea's page only; `Allow: GET` on a 405, the query string cut from the path and
   the default port 8765 are unchecked.
+- **At the close:** each of the 16 criteria is ticked with its tests, the PR it landed in and the
+  `main` commit it was seen red on (the first parent of its track's merge: `f2908a6` for Track A,
+  `42e4a97` for B, `48f4856` for C), or, for the holds C08.12, C08.13 and C08.16, its breaks. The 37
+  `broken:` lines are copied from `specs/breaks/day-08.json`, which the tracks recorded with
+  `break.py --record` (`break-lines.py --spec`: 0 of 0 before, 37 of 37 now). Six break tests no
+  criterion names: `ChartTest.test_lines_and_marks_can_be_told_apart`'s three (D08.16, D08.17) are
+  cited under C08.1, the drawing's; Day 5's `test_every_idea_and_the_count` (the list's state)
+  under C08.11, and Day 7's `test_refused_failed_and_proposed` (`not yet approved`) under C08.6,
+  the two Track B re-recorded (D08.21). The criteria's test files ran here (`test_chart`,
+  `test_buttons`, `test_page`, `test_no_orders`: OK); the whole Verify block was left to CI, as
+  "Before pushing" says, and `python -m app planted dip` was not run at this close (Day 6's ran it).
+- **Departure:** the colours of the lines and marks (D08.16) are asserted by a test no criterion
+  names, `ChartTest.test_lines_and_marks_can_be_told_apart`; "The charts, exactly" names no colour.
+  The test and its three breaks stay, cited under C08.1. No criterion departs from its text.
+- **Relabelled blind** (Phase 2's last close; Days 7 and 8, 41 Defect lines, none relabelled
+  before): the defect-rater agrees on the stage of 38, the cause of 28 and the day of 41. Of the 13
+  cause disagreements, 12 are tagged `process` and read `implementation`. Eight are faults in a
+  track's brief found before any code (D07.7, D07.8, D07.9, D07.10, D07.13, D08.12, D08.18,
+  D08.22): kept, as Phase 1 kept them (H06.3, still open). D07.14 (a test that checked nothing,
+  found in a diff) changed to `implementation` in Day 7's Notes, as D04.13 and D04.19 were.
+  D07.11, D07.12 and D07.15 (a test's report fitted to `seen-red.py` and `break.py`, and a
+  function over the size limit) kept `process`, as D04.18: the code met the spec, the fault was in
+  fitting the checks. D08.9 (rater: `process`, stage unclear) kept `spec` and before merge: the
+  spec-change PR's own text left the table at 12, found in a review before Track A. D08.11 (rater:
+  before merge) kept before code: its `at:` is the recheck. D08.16 (rater: escape) kept before
+  merge: its colours were committed on Track A's branch (`7fb42de`, 07:41 UTC) before #96 merged
+  (07:48 UTC).
 - **Defect** D08.1 — found: auditor · at: audit · cause: spec · made: Day 08 · catchable: auditor ·
   the drawing's `xmlns` names `www.w3.org`, which C03.13's search refuses, and the spec had no
   `Replaces:` line for it (now C08.13).

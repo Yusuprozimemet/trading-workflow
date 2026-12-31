@@ -12,6 +12,20 @@ LABELS = {
     "limit": "Limit for luck",
     "try_number": "Try",
     "outcome": "Outcome",
+    "rule": "Rule",
+    "reason": "Reason",
+    "pass_mark": "Pass mark",
+    "strategy": "Strategy file",
+    "settings": "Settings",
+    "shares": "Shares",
+    "day": "Day",
+    "fingerprint": "Fingerprint",
+    "share": "Share",
+    "bought": "Bought",
+    "bought_at": "Bought at",
+    "sold": "Sold",
+    "sold_at": "Sold at",
+    "profit": "Profit",
 }
 
 

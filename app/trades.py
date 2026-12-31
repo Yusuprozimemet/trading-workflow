@@ -4,7 +4,7 @@ import html
 import json
 import pathlib
 
-from app import files
+from app import files, words
 
 FIELDS = ("share", "bought", "bought_at", "sold", "sold_at", "profit")
 
@@ -32,7 +32,7 @@ def _part(home, test, file):
         trades = files.result(home, file, test, ("trades",))["trades"]
     except ValueError as error:
         return f"{head}<summary>{html.escape(str(error))}</summary></details>\n"
-    header = "".join(f"<th>{field}</th>" for field in FIELDS)
+    header = "".join(f"<th>{words.LABELS[field]}</th>" for field in FIELDS)
     rows = "".join(_row(trade) for trade in trades)
     return (
         f"{head}<summary>{html.escape(test)}: {len(trades)} trades</summary>\n"

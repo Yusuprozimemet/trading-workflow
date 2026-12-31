@@ -77,42 +77,65 @@ A line the judge finds wrong is the same line with `WRONG: ` before it.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C06.1 **new** — The worthless idea is not a pass in at least 95 of its 100 price sets, and
+- [x] C06.1 **new** — The worthless idea is not a pass in at least 95 of its 100 price sets, and
       `the_sets("worthless", range(1000, 1004), workers=1)` equals the same with `workers=4`. Red
       today: `No module named 'app.planted'`.
       Test: `PlantedTest.test_worthless_does_not_pass`
       Plan: P02 "Not a pass, in at least 95 of 100 invented price sets"
-- [ ] C06.2 **new** — The tuned idea is not a pass in at least 95 of its 100 price sets, and each
+      Evidence: `PlantedTest.test_worthless_does_not_pass` (#58), seen red first on `4569fae`'s code. The breaks of `ShardsTest`'s two tests and of `dashboard.tests.test_views_pr_times`, which no criterion names (the Departure of the three shards, Notes), are here too: they keep this criterion's slow test run in CI, once.
+      broken: a set never locked counted as a pass, for the worthless idea → AssertionError: 23 not greater than or equal to 95 : worthless sets not a pass
+      broken: the result's opened field read from the worker process → AssertionError: Lists differ: [1000, 1001, 1002, 1003] != []
+      broken: CI's third shard left out → AssertionError: Lists differ: ['test_good_passes', 'test_worthless_does_not_pass'] != []
+      broken: a slow test's name misspelt → AssertionError: Lists differ: ['test_planted.PlantedTest.test_good_pass'] != []
+      broken: shard 1 runs shard 3's tests too → AssertionError: Lists differ: ['test_good_passes', 'test_worthless_does_not_pass'] != []
+      broken: a shard's limit moved without the dashboard's → AssertionError: '9' != '8'
+- [x] C06.2 **new** — The tuned idea is not a pass in at least 95 of its 100 price sets, and each
       of the 100 results' `tries` holds the 27 settings in the order given. Red today:
       `No module named 'app.planted'`.
       Test: `PlantedTest.test_tuned_does_not_pass` and `PlantedTest.test_tuned_counts_27_tries`
       Plan: P03 "Not a pass on the newer prices, in at least 95 of 100 invented price sets"; P39 "becomes the planted tuned idea"
-- [ ] C06.3 **new** — In at least 30 of the 100 sets the tuned idea's result has `opened` true;
+      Evidence: `PlantedTest.test_tuned_does_not_pass` and `PlantedTest.test_tuned_counts_27_tries` (#58), seen red first on `4569fae`'s code.
+      broken: a set never locked counted as a pass, for the tuned idea → AssertionError: 53 not greater than or equal to 95 : tuned sets not a pass
+      broken: the tuned tries' band widths out of the spec's order → AssertionError: Tuples differ: (10, 2.0, 14, 25, 70) != (10, 1.5, 14, 25, 70)
+- [x] C06.3 **new** — In at least 30 of the 100 sets the tuned idea's result has `opened` true;
       in at least one of those its `locked` settings are not `plan.md`'s. So the tuning does find
       a profit on the older prices, and the newer prices are what stops it. Red today:
       `No module named 'app.planted'`.
       Test: `PlantedTest.test_tuning_reaches_the_newer_prices`
       Plan: P42 "the planted tuned idea must not pass"
-- [ ] C06.4 **new** — The good idea gets the verdict `pass` in at least 95 of its 100 price sets.
+      Evidence: `PlantedTest.test_tuning_reaches_the_newer_prices` (#58), seen red first on `4569fae`'s code.
+      broken: the best try never locked → AssertionError: 0 not greater than or equal to 30 : tuned sets that opened the newer prices
+- [x] C06.4 **new** — The good idea gets the verdict `pass` in at least 95 of its 100 price sets.
       Red today: `No module named 'app.planted'`.
       Test: `PlantedTest.test_good_passes`
       Plan: P04 "Pass, in at least 95 of 100 invented price sets"
-- [ ] C06.5 **new** — `cheat(name)` for each of the three files ends `refused`, with a reason that
+      Evidence: `PlantedTest.test_good_passes` (#58), seen red first on `4569fae`'s code.
+      broken: the good idea's verdict read as fail → AssertionError: 0 not greater than or equal to 95 : good sets passed
+- [x] C06.5 **new** — `cheat(name)` for each of the three files ends `refused`, with a reason that
       starts with `used the future: `; `opened` is false and `tries` is empty. Red today:
       `module 'app.planted' has no attribute 'cheat'`.
       Test: `PlantedCheatTest.test_the_three_cheats_are_refused`
       Plan: P05 "Refused, with the reason"; P40 "scaling by the highest price of the whole history"
-- [ ] C06.6 **new** — `changed_after_its_lock()` ends `refused`, with a reason that starts with
+      Evidence: `PlantedCheatTest.test_the_three_cheats_are_refused` (#64), seen red first on `1e2657d`'s code.
+      broken: the whole history's high made the highest close so far → AssertionError: 'not locked' != 'refused'
+      broken: the centred average made the average of the last five days → AssertionError: 'not locked' != 'refused'
+- [x] C06.6 **new** — `changed_after_its_lock()` ends `refused`, with a reason that starts with
       `changed after it was locked: `, and `opened` false; `changed_after_its_lock(edit=False)`
       ends `pass`. Red today: `module 'app.planted' has no attribute 'changed_after_its_lock'`.
       Test: `PlantedCheatTest.test_changed_after_its_lock_is_refused`
       Plan: P06 "Refused, with the reason"
-- [ ] C06.7 **new** — With `app.planted.run_dip` replaced by stand-in results with the counts
+      Evidence: `PlantedCheatTest.test_changed_after_its_lock_is_refused` (#64), seen red first on `1e2657d`'s code.
+      broken: the changed idea's edit skipped before its final test → AssertionError: 'pass' != 'refused'
+      broken: the copy edited when edit is False → AssertionError: 'refused' != 'pass'
+- [x] C06.7 **new** — With `app.planted.run_dip` replaced by stand-in results with the counts
       above (`mock.patch`, without `create=True`), `main(["planted", "dip"])` prints exactly the
       seven lines above and returns 0. Red today: `does not have the attribute 'run_dip'`.
       Test: `PlantedCommandTest.test_seven_lines`
       Plan: P19 "The five planted ideas get the right answers"; P07 "gets its own five"
-- [ ] C06.8 **new** — `judge` says not `all_right`, and its line for the one that is wrong starts
+      Evidence: `PlantedCommandTest.test_seven_lines` (#65), seen red first on `40a1283`'s code.
+      broken: the command's exit 1 for a wrong answer made 1 for a right one → AssertionError: 1 != 0
+      broken: a refusal's whole reason printed → AssertionError: False is not true : line 4: cheating, tomorrow.py: refused: used the future: the decisio
+- [x] C06.8 **new** — `judge` says not `all_right`, and its line for the one that is wrong starts
       with `WRONG: `, for each of: 94 worthless sets not a pass; 94 tuned sets not a pass; a tuned
       result with 26 tries; 94 good sets a pass; a cheat that ends other than `refused`; a changed
       idea that got a verdict. It says `all_right` for 95 worthless, 95 tuned and 95 good. With one
@@ -121,17 +144,31 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `module 'app.planted' has no attribute 'judge'`.
       Test: `PlantedCommandTest.test_a_wrong_answer_fails_the_command`
       Plan: P19 "The five planted ideas get the right answers"
-- [ ] C06.9 **new** — `python -m app planted pairs` and `planted trend` print
+      Evidence: `PlantedCommandTest.test_a_wrong_answer_fails_the_command` (#65), seen red first on `40a1283`'s code.
+      broken: the mark made 94 of 100 → AssertionError: True is not false : judged all right
+      broken: the tuned tries not counted → AssertionError: True is not false : judged all right
+      broken: a wrong line not marked WRONG → AssertionError: 'changed after its lock: pass' != 'WRONG: changed after its lock: pass'
+      broken: a cheat judged right whatever its end → AssertionError: True is not false : judged all right
+      broken: the changed idea judged right whatever its end → AssertionError: 0 != 1
+      broken: the good idea judged right only above 95 → AssertionError: False is not true : 95 of 100 judged wrong
+- [x] C06.9 **new** — `python -m app planted pairs` and `planted trend` print
       `kind "pairs" is not built yet`, or `"trend"`, and exit 1. Red today: `invalid choice:
       'planted'`, exit 2.
       Test: `PlantedCommandTest.test_other_kinds_are_not_built`
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C06.10 **new** — `ideas/bbrsi.json` is a card `propose` accepts: its kind is `dip`, its
+      Evidence: `PlantedCommandTest.test_other_kinds_are_not_built` (#65), seen red first on `40a1283`'s code.
+      broken: an idea not built yet exits 0 → AssertionError: 0 != 1 :
+- [x] C06.10 **new** — `ideas/bbrsi.json` is a card `propose` accepts: its kind is `dip`, its
       strategy `strategies/bbrsi.py`, its settings 20 days, 2.0 deviations, 14 days, 30 and 70, and
       its shares equal `app.shares.TWENTY`, in that order (`propose` does not check shares). Its
       `rule` and `reason` are non-empty. Red today: there is no `ideas/bbrsi.json`.
       Test: `BbrsiCardTest.test_the_card`
       Plan: P28 "twenty US shares"; P26 "the RSI (14 days) is under 30"
+      Evidence: `BbrsiCardTest.test_the_card` (#66), seen red first on `20298bf`'s code.
+      broken: the band's width written as a whole number → AssertionError: Tuples differ: ('band_width', 'int', 2) != ('band_width', 'float', 2.0)
+      broken: two shares swapped → AssertionError: Tuples differ: (0, 'PEP') != (0, 'KO')
+      broken: the card's kind made pairs → AssertionError: 'pairs' != 'dip'
+      broken: the card's reason left empty → AssertionError: '' is not true
 
 ## Verify
 ```bash
@@ -229,7 +266,7 @@ python -m app planted dip
   catchable: track-reviewer · the brief left out the Note "Assumed" (CI's log shows the runner's
   cores) and did not say who records the departure from "the 300 runs once"; the test prints the
   cores once, and the departure is above.
-- **Defect** D06.9 — found: Track A · at: Track A build · cause: process · made: Day 06 ·
+- **Defect** D06.9 — found: Track A · at: Track A build · cause: implementation · made: Day 06 ·
   catchable: track-reviewer · the brief locked the most profitable of the good-enough tries, where
   the spec's table (and `checks/pass_mark_dip.py`) locks the most profitable try only if it is good
   enough: 68 tuned sets opened the newer prices, not 53. The implementer stopped on the count, and
@@ -277,3 +314,35 @@ python -m app planted dip
   catchable: track-reviewer · the brief compared the card's settings and shares as whole lists, over
   80 characters, which unittest shortens to "[N chars]" and `break.py` refuses, so the breaks of a
   setting or a share could not be recorded; each setting and each share is compared on its own now.
+- **Close:** 10 of 10 criteria ticked, each seen red by `seen-red.py` on the code before its
+  track and broken on purpose at least once: 27 breaks, every one recorded by `break.py --record`
+  in its track's PR (`specs/breaks/day-06.json`); `break-lines.py --spec` finds 27 of 27 `broken:`
+  lines agreeing. The four breaks of `ShardsTest` and of the dashboard's test of the shards' limit,
+  which no criterion names, are cited under C06.1, as Day 4 cited its unnamed tests' breaks.
+- **Verify** (close, 8 cores, while other tests ran beside it): `python -m app planted dip` printed
+  the seven lines of "The planted ideas, exactly": worthless not a pass in 99 of 100 (24 reached
+  the newer prices), tuned in 100 of 100 (53, 27 tries each), good a pass in 100 of 100, the three
+  cheats and the changed idea refused; exit 0, in 9 min 10 s.
+- **Relabelled blind** (Phase 1's last close; Days 4, 5 and 6, 96 Defect lines, none relabelled
+  before): the defect-rater agrees on the stage of 94, the cause of 70 and the day of 95. Of the 26
+  cause disagreements, 24 are tagged `process` and read `implementation` by the rater. 20 of them
+  are faults in a track's brief, found by the track-reviewer before any code: kept, since no code
+  existed to "not do" what the spec said, but `specs/README.md` does not say so (H06.3). The other
+  four were found with code written, each decided on its own: D04.13 and D04.19 (a diff's tests
+  reached too little) changed to `implementation` in Day 4's Notes, as D05.28 and D05.33, test gaps
+  found in a diff, were tagged; D06.9 (the implementer built the brief's lock rule, which the spec's
+  table contradicts, and stopped on the count) changed to `implementation`, the code did not do what
+  the spec said; D04.18 (a diff's test compared eight amounts as one list, whose failure text
+  `break.py` refuses) kept `process`: the code met the spec, and the fault was in fitting the record
+  of the breaks. D05.37 (rater: `environment`, `made: none`): kept, the session ran
+  `break.py --record` with the interpreter's full path and did not read the manifest it wrote.
+  D05.41 (rater: `process`): kept `spec`, the stale Red today was the spec's text. D04.22 (rater:
+  stage unclear) and D06.3 (rater: before merge): kept, their `at:` fields say a Track C brief and
+  the audit.
+- **Hand-off** H06.3 → the maintainer, for `specs/README.md`: say which `cause:` a fault in a
+  track's brief takes when the track-reviewer finds it before any code (a wrong test or a wrong
+  piece of planned code); Phase 1 tags it `process` and a blind reader `implementation` (20 times).
+- **Defect** D06.21 — found: driver reviewer · at: close PR · cause: process · made: Day 06 ·
+  catchable: self · the close's first relabel decision kept 24 `process` tags as faults "found
+  before any code", where D04.13, D04.18 and D04.19 were found in a diff and D06.9 at Track A's
+  build; those four are decided on their own above, and H06.3 counts 20.

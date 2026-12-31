@@ -77,6 +77,9 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def _not_found(self):
         return self._send(404, "text/plain", "not found")
 
+    def _failed(self, error):
+        return self._send(500, "text/plain", str(error))
+
     def _drawing(self, events, rest):
         """One test's drawing of one share, or the not-found answer when there is none."""
         parts = rest.split("/")
@@ -99,8 +102,9 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             text = _drawing_text(
                 self.server.home, self.server.prices, card, share, file, settings, last
             )
-        except ValueError as error:
-            return self._send(500, "text/plain", str(error))
+        except (ValueError, OSError) as error:
+            # a broken or missing file of the test answers its error, as a broken record does
+            return self._failed(error)
         if text is None:
             return self._not_found()
         self._send(200, "image/svg+xml", text)

@@ -1,0 +1,205 @@
+# Day 12 — Trend: the MACD rule, its invented prices and its planted ideas
+
+**Phase:** 5 · **Depends on:** Day 11 · **Expected PRs:** 6
+
+## Goal
+A trend idea goes through the idea workflow as a strategy file: it buys when the MACD line
+crosses above its signal line and sells when it crosses below, is counted against holding as a
+dip idea is, and its planted ideas, worthless, tuned, good, cheating and changed after the lock,
+get the right answers.
+
+## In scope
+- `app/trend_prices.py`: `invent_trend(seed)`, invented prices whose direction turns.
+- `strategies/macd.py`: the rule of `plan.md`.
+- `app/ideas.py`: the kind `trend`, judged as `dip` is.
+- `app/__main__.py`: `try-pass-mark trend` and `planted trend`; `app/planted_trend.py`.
+- `planted/`: three trend strategies that cheat.
+
+## Out of scope
+- Other trend rules on closes (two averages crossing, a close above the highest of the last 60):
+  each is a new idea, and every idea that opens the newer prices halves the limit for luck — a
+  later idea card.
+- A drawing of the MACD line under the price — after Day 13's second panel, if wanted.
+- A real trend idea on real prices: the maintainer's, after this Day (H12.2).
+
+## Tracks
+
+| Track | Owner | Work |
+|---|---|---|
+| A | | the invented trend prices: C12.1, C12.2 |
+| B | | the rule as a strategy file: C12.3–C12.6 |
+| C | | the kind `trend`, and the pass mark tried with the app's own code: C12.7, C12.8 |
+| D | | the planted trend ideas: C12.9–C12.11 |
+
+## The rules, exactly
+
+**The prices.** `invent_trend(seed)` gives a `Prices` of the twenty shares and 2,869 days of
+`invent`, with the closes of `prices(seed, "trend")` in `checks/pass_mark_trend.py`: the daily
+movement of `invent(seed, "random")`, where the 0.04% every share gains a day becomes 0.4% up for
+40 days, then 0.4% down for 40, and again, each share starting at its own day of the 80. The
+worthless prices of a trend idea are `invent(seed, "random")`.
+
+**The rule.** `strategies/macd.py`, `SETTINGS = {"fast": 12, "slow": 26, "signal": 9}`.
+
+- An average of `n` days has its first value on the `n`-th day, the plain average of the first
+  `n` closes; each later value is the one before plus 2 ÷ (`n` + 1) of the close's distance
+  from it.
+- The MACD line is the `fast` average minus the `slow` one: first on day 26, and above zero on
+  prices that rise.
+- The signal line is the average of `signal` days of the MACD line, started the same way on the
+  line's own first 9 values: first on day 34.
+- `buy` says yes on a day the line is above the signal line when it was at or below it the day
+  before; `sell` on a day it is below when it was at or above. A state is not a crossing: a day
+  after an exit with the line still above decides nothing. Neither says yes before day 35.
+
+`indicators` gives `macd` and `signal`. The file has no `short` and no `cover`.
+
+**By hand.** On closes 100.00, 101.00, 102.00, … the 12-day average trails the close by 5.50 and
+the 26-day one by 12.50, so the MACD line is 7.00 on every day from the 26th, and −7.00 on closes
+that fall by 1.00 a day. On 60 days rising from 100.00 to 159.00, 60 falling from 158.00 to
+99.00 and 60 rising from 100.00 to 159.00, the line is 6.84 on day 61 with the signal line at
+6.97: the rule's only decisions are to sell on day 61 and to buy on day 121.
+
+**Judging a trend idea.** As a dip idea in every step: its profit is what it made above holding
+the same shares, and its record and page hold the fields a dip idea's hold.
+
+**The planted trend ideas.** As Day 6's for dip, each set in a home of its own:
+
+| Idea | Prices | Sets | Right answer |
+|---|---|---|---|
+| worthless | `invent(seed, "random")`, seeds 1000–1099 | 100 | not a pass in at least 95 |
+| tuned: `fast` 8, 12, 16 × `slow` 20, 26, 32 × `signal` 6, 9, 12, the best try that is good enough locked | the same | 100 | not a pass in at least 95 |
+| good | `invent_trend(seed)`, seeds 5000–5099 | 100 | pass in at least 95 |
+| cheating: `planted/macd_a_day_early.py`, `planted/macd_whole_history.py`, `planted/trend_tomorrow.py` | seed 1, `random` | 1 each | refused, with the reason |
+| changed after its lock | `invent_trend(5000)` | 1 | refused, with the reason |
+
+`macd_a_day_early.py` works the rule out on each next day's close; `macd_whole_history.py` buys
+when the line less the signal line, less the average of that difference over every day, crosses
+above zero; `trend_tomorrow.py` keeps the next day's change as an indicator and buys when it is
+above zero. `python -m app planted trend` prints seven lines and exits 0 only if each is right.
+
+## Acceptance criteria
+Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
+`Not proven: <why>` (`specs/README.md`, "Evidence at the close").
+- [ ] C12.1 **new** — For seeds 1 to 5, `invent_trend` gives the same closes as
+      `prices(seed, "trend")` in `checks/pass_mark_trend.py`, every one of them, with the days
+      and shares of `invent`; for seed 1, `S01` starts at 98.53 and no close of the set is under
+      14.03. Red today: there is no `app/trend_prices.py`.
+      Test: `TrendPricesTest.test_same_as_the_reference` and `TrendPricesTest.test_seed_1`
+      Plan: P07 "on invented prices that fit it"
+- [ ] C12.2 **new** — The direction is in the prices: for seed 1 and each share, the average
+      daily change over the days of its rising stretches is above 0.2% and over the days of its
+      falling ones under −0.2%, the stretches worked out in the test from the seed as the
+      reference works them out; for `invent(1, "random")` and the same days, each is between
+      −0.2% and 0.2%. Red today: there is no `app/trend_prices.py`.
+      Test: `TrendPricesTest.test_the_direction_turns`
+      Plan: P07 "on invented prices that fit it"
+- [ ] C12.3 **new** — On closes rising by 1.00 a day from 100.00, `strategies/macd.py`'s `macd`
+      has no value on the first 25 days and is 7.00 on days 26, 40 and 60, to four decimals;
+      its `signal` has no value before day 34; on closes falling by 1.00 a day from 158.00,
+      `macd` is −7.00 on days 26 and 60. Red today: there is no `strategies/macd.py`.
+      Test: `MacdTest.test_the_line_and_its_sign` and `MacdTest.test_the_first_days`
+      Plan: P54 "the MACD line (12 and 26 days)"; P09 "Every number comes from tested code"
+- [ ] C12.4 **new** — On the 180 days of "By hand", `macd` is 6.84 and `signal` 6.97 on day 61,
+      to two decimals, `sell` says yes on day 61 only and `buy` on day 121 only. On 60 days at
+      50.00 neither says yes. Red today: there is no `strategies/macd.py`.
+      Test: `MacdTest.test_a_crossing_not_a_state` and `MacdTest.test_flat_prices`
+      Plan: P54 "crosses above its signal line (9 days). Sell when it crosses below."
+- [ ] C12.5 **new** — For seeds 1 to 3, on `invent(seed, "random")` and on `invent_trend(seed)`,
+      `strategies/macd.py`'s buy and sell decisions are those of `buy` and `sell` in
+      `checks/pass_mark_trend.py`, for every share and day, with the settings of `plan.md` and
+      with `fast` 8, `slow` 32, `signal` 6. Red today: there is no `strategies/macd.py`.
+      Test: `MacdTest.test_same_decisions_as_the_reference`
+      Plan: P54 "Buy when the MACD line (12 and 26 days) crosses above its signal line (9 days)."
+- [ ] C12.6 **new** — `load` takes `strategies/macd.py` (it imports `numpy` only; `short` and
+      `cover` are `None`); `run` with it gives 2,385 trades on `invent(1, "random")` and 1,505
+      on `invent_trend(1)`, and 451 and 313 with `first` 2024-11-01; `uses_the_future` gives
+      `None` for it on both sets. Red today: there is no `strategies/macd.py`.
+      Test: `MacdTest.test_it_runs_in_the_same_tester` and `MacdTest.test_it_reads_no_future`
+      Plan: P47 "each a strategy file in the same tester"; P25 "adding one does not change the tester"
+- [ ] C12.7 **new** — `propose` takes a card of the kind `trend`; a try of it on the older
+      prices and its final test record the fields a dip idea's record (`above_holding`, and at
+      the final test `above_holding_costs_doubled`, `holding`, `luck`, `limit`), worked out as
+      Day 5 works them out for `dip`; in a home where two ideas opened the newer prices before
+      it, its `limit` is 0.0125. Red today: `propose` raises `kind "trend" is not built yet`.
+      Test: `TrendIdeaTest.test_judged_as_a_dip_idea` and `TrendIdeaTest.test_the_third_idea`
+      Plan: P36 "Their profit is counted as what the idea made minus what holding the same shares would have made";
+      P38 "the limit for luck gets stricter with each one, whatever its kind"
+- [ ] C12.8 **new** — `python -m app try-pass-mark trend` prints one line for `worthless`
+      (`invent(seed, "random")`, seeds 1000–1099) and one for `good` (`invent_trend`, seeds
+      5000–5099) in the words of `try-pass-mark dip`, and exits 0: the worthless idea passes in
+      at most 5 sets of 100, the good one in at least 95, with 30 trades or more on average.
+      The trial of 31 Dec 2026 gave pass 0, fail 80, not enough evidence 20 and 462 trades for
+      worthless, and pass 100 and 303 trades for good. Red today: `try-pass-mark` knows `dip`
+      and `pairs` only, and exits 2.
+      Test: `TryPassMarkTrendTest.test_the_pass_mark_holds_for_trend`
+      Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right"
+- [ ] C12.9 **new** — Of 100 sets each: the planted worthless trend idea is not a pass in at
+      least 95, the tuned one counts 27 tries a set and is not a pass in at least 95, and the
+      good one is a pass in at least 95. In at least one of the tuned idea's 100 sets a try is
+      good enough and the newer prices are opened (7 of 100 in the trial), so its answer is the
+      split's and not only the older prices'. Red today: there is no `app/planted_trend.py`.
+      Test: `PlantedTrendTest.test_worthless_does_not_pass`, `PlantedTrendTest.test_tuned_does_not_pass`,
+      `PlantedTrendTest.test_tuning_reaches_the_newer_prices` and `PlantedTrendTest.test_good_passes`
+      Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
+      P07 "Each kind of idea (dip, pairs, trend) gets its own five"
+- [ ] C12.10 **new** — Each of the three planted trend cheats is refused on its first try, with
+      a reason that starts `used the future: the decision to `; a trend idea whose strategy file
+      is edited after its lock is refused at the final test with the reason Day 6's changed idea
+      gets. Red today: there is no `app/planted_trend.py`.
+      Test: `PlantedTrendTest.test_the_three_cheats_are_refused` and
+      `PlantedTrendTest.test_changed_after_its_lock_is_refused`
+      Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
+      P40 "become extra planted cheats"
+- [ ] C12.11 **new** — `python -m app planted trend` prints seven lines, one an idea, in the
+      words of `planted dip`, and exits 0; with one answer made wrong it exits 1. Red today: `planted trend` prints
+      `kind "trend" is not built yet` and exits 1.
+      Test: `PlantedTrendCommandTest.test_seven_lines` and `PlantedTrendCommandTest.test_a_wrong_answer_fails_the_command`
+      Replaces: C11.13 — was: `planted trend` prints `kind "trend" is not built yet` and exits 1
+      Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
+
+## Verify
+```bash
+python -m unittest tests.test_trend_prices tests.test_macd tests.test_trend_idea tests.test_planted_trend
+python -m checks.pass_mark_trend
+python -m app try-pass-mark trend
+python -m app planted trend
+```
+
+## Notes
+- **Provisional.** Written on 31 Dec 2026 with Days 9 to 11 and 13. Not read by the
+  spec-auditor: it reads this spec at the start of the Day.
+- Picks up H06.2 (the planted ideas of trend).
+- **Tried while writing:** `python -m checks.pass_mark_trend`, with the app's tester and verdict
+  as they are on `main` at `9c04cc3` and a MACD and trending prices of its own, on 100 sets
+  each: worthless, pass 0, fail 80, not enough evidence 20; tuned over 27 settings, pass 0, a
+  fail in the 7 sets where a try was good enough, and 93 sets where none was; good, pass 100.
+  About 460 trades in a final test on worthless prices and 300 on good ones.
+- **What the trial showed about "good" trend prices.** The rule is a crossing of the line and
+  its signal line, which is where the trend's speed changes, not where the trend is. On prices
+  that keep one direction for about 120 days it made no more than holding: of 30 sets, 22 to 24
+  failed, with a drift of 0.2%, 0.3% and 0.4% a day alike. It earns at the turns, so the good
+  prices turn every 40 days. That is a statement about the invented prices, and
+  `plan.md`'s last answer under "What can go wrong" covers it: the planted ideas test the
+  workflow, not the market.
+- **Decided here, not in `plan.md`:** each average starts as a plain average of its first days
+  (the notebooks start theirs three ways); the line is the fast average minus the slow one (one
+  notebook has the reverse); a crossing, not a state; the tuned idea's 27 settings.
+- The settings 12, 26 and 9 are the textbook's. The tuned idea searches around them, as the
+  notebooks search a grid and keep the best.
+- A trend idea's fields are a dip idea's, so Day 9's summary and the page's tables need no
+  change for it.
+- **Hand-off** H12.1 → Day 12's spec-auditor: what reading did not settle. Whether `KINDS` in
+  `app/ideas.py` and Day 11's judging by kind leave `trend` on the `dip` path with no change but
+  the name; and whether a Day 5 or Day 11 test uses `trend` as its kind that is not built
+  (C11.13 does, and C12.11 replaces it).
+- **Hand-off** H12.2 → the maintainer: propose the real trend idea, MACD on the twenty shares.
+  It opens the newer prices after BBRSI and the pairs idea, so its limit is 1.25%.
+- **Hand-off** H12.3 → the maintainer: `plan.md`'s "The MACD lesson gives the first real trend
+  idea" rests on a notebook that draws MACD and makes no trade (the note, "Day 12").
+- The new tests' files: `tests/test_trend_prices.py`, `tests/test_macd.py`,
+  `tests/test_trend_idea.py`, and `tests/test_planted_trend.py` for `TryPassMarkTrendTest`,
+  `PlantedTrendTest` and `PlantedTrendCommandTest`.
+- **Defect** D12.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · `checks/pass_mark_trend.py` said Day 12 builds `invent(seed, "trend")`;
+  this spec builds `invent_trend(seed)`, and `invent` refuses that kind.
+- **Defect** D12.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · Verify ran no test file for C12.8 to C12.11.

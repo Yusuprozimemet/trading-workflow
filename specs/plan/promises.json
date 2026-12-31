@@ -412,5 +412,113 @@
   "rule_about_people": false,
   "quote": "Prices are saved once; another source can be put in its place",
   "text": "Prices are saved once; another source can be put in its place"
+ },
+ {
+  "id": "P47",
+  "short": "Two more kinds of idea in the same tester",
+  "section": "Phases",
+  "owner_day": 12,
+  "rule_about_people": false,
+  "quote": "two more kinds of idea, each a strategy file in the same tester",
+  "text": "two more kinds of idea, each a strategy file in the same tester"
+ },
+ {
+  "id": "P48",
+  "short": "The chart of a pair's gap",
+  "section": "Phases",
+  "owner_day": 13,
+  "rule_about_people": false,
+  "quote": "the chart of a pair's gap",
+  "text": "the chart of a pair's gap"
+ },
+ {
+  "id": "P49",
+  "short": "Pairs and trend get their planted ideas right",
+  "section": "Phases",
+  "owner_day": 12,
+  "rule_about_people": false,
+  "quote": "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right",
+  "text": "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right"
+ },
+ {
+  "id": "P50",
+  "short": "An open short sale adds nothing to the value",
+  "section": "Phases",
+  "owner_day": 10,
+  "rule_about_people": false,
+  "quote": "for pairs, a short sale that is still open adds nothing to the account's value",
+  "text": "for pairs, a short sale that is still open adds nothing to the account's value"
+ },
+ {
+  "id": "P51",
+  "short": "Each real pairs and trend idea gets a verdict",
+  "section": "Phases",
+  "owner_day": null,
+  "rule_about_people": true,
+  "quote": "then each real idea gets a verdict",
+  "text": "then each real idea gets a verdict"
+ },
+ {
+  "id": "P52",
+  "short": "The pairs rule: buy the cheap one, sell the dear one",
+  "section": "Choices",
+  "owner_day": 11,
+  "rule_about_people": false,
+  "quote": "When the gap between the two of a pair is unusually wide, buy the cheap one and sell the dear one for the same amount.",
+  "text": "When the gap between the two of a pair is unusually wide, buy the cheap one and sell the dear one for the same amount."
+ },
+ {
+  "id": "P53",
+  "short": "Unusually wide, and when a pair closes",
+  "section": "Choices",
+  "owner_day": 11,
+  "rule_about_people": false,
+  "quote": "Unusually wide means more than 2 standard deviations from the average of the last 60 days; the trade closes when the gap is back at that average.",
+  "text": "Unusually wide means more than 2 standard deviations from the average of the last 60 days; the trade closes when the gap is back at that average."
+ },
+ {
+  "id": "P54",
+  "short": "The trend rule",
+  "section": "Choices",
+  "owner_day": 12,
+  "rule_about_people": false,
+  "quote": "Buy when the MACD line (12 and 26 days) crosses above its signal line (9 days). Sell when it crosses below.",
+  "text": "Buy when the MACD line (12 and 26 days) crosses above its signal line (9 days). Sell when it crosses below."
+ },
+ {
+  "id": "P55",
+  "short": "The notebooks' pairs mistake becomes a test of the tester",
+  "section": "What the old notebooks give",
+  "owner_day": 11,
+  "rule_about_people": false,
+  "quote": "only one of the two shares was traded, and the money from a short sale was counted as value",
+  "text": "only one of the two shares was traded, and the money from a short sale was counted as value"
+ },
+ {
+  "id": "P56",
+  "short": "The notebooks' gap chart is the model",
+  "section": "What the old notebooks give",
+  "owner_day": 13,
+  "rule_about_people": false,
+  "quote": "The chart of the gap with entry and exit marks is the model for the dashboard.",
+  "text": "The chart of the gap with entry and exit marks is the model for the dashboard."
+ },
+ {
+  "id": "P57",
+  "short": "The check on cut-off prices",
+  "section": "What freqtrade gives",
+  "owner_day": 10,
+  "rule_about_people": false,
+  "quote": "It runs the test again on cut-off prices and compares",
+  "text": "It runs the test again on cut-off prices and compares"
+ },
+ {
+  "id": "P58",
+  "short": "Both shares booked, a hand trade with a short sale open",
+  "section": "What can go wrong",
+  "owner_day": 11,
+  "rule_about_people": false,
+  "quote": "Both shares are booked; small trades are checked by hand, one of them with a short sale still open",
+  "text": "Both shares are booked; small trades are checked by hand, one of them with a short sale still open"
  }
 ]

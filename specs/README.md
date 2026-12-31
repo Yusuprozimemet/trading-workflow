@@ -534,10 +534,10 @@ specs/
 |---|---|---|---|
 | 1-3 | 0 Tester | Invented prices, the checks of a price set, strategy files, next-day trades and costs, the check for a future price, the download | written |
 | 4-6 | 1 Idea workflow | The verdict and the pass mark tried, the idea workflow, the five planted dip ideas, BBRSI's card | written |
-| 7-8 | 2 Local dashboard | The page with every idea and verdict, the charts, the buttons to approve or stop | written |
+| 7-9 | 2 Local dashboard | The page with every idea and verdict, the charts, the buttons to approve or stop; then a page that reads well | written |
 | none yet | 3 Daily run | | no spec |
 | none yet | 4 Agents and loop (optional) | | no spec |
-| none yet | 5 Pairs and trend checkers | | no spec |
+| 10-13 | 5 Pairs and trend checkers | Short sales and the check on cut-off prices, the pairs idea, the trend idea, the chart of a pair's gap | written |
 | none yet | 6 Portfolio and daily report | | no spec |
 
 | Day | Spec | Criteria |
@@ -550,21 +550,36 @@ specs/
 | 6 | [The planted ideas, and BBRSI's card](day-06-the-planted-ideas.md) | 10 |
 | 7 | [The local page: every idea and every verdict](day-07-the-local-page.md) | 11 |
 | 8 | [Charts, and the buttons to approve or stop](day-08-charts-and-buttons.md) | 16 |
+| 9 | [A page that reads well](day-09-a-page-that-reads-well.md) | 12 |
+| 10 | [Short sales, and the check for a future price on cut-off prices](day-10-short-sales-and-cut-off-prices.md) | 13 |
+| 11 | [Pairs: the rule, its invented prices and its planted ideas](day-11-pairs.md) | 13 |
+| 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 11 |
+| 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 9 |
 
-**Why Phases 3 to 6 have no spec.** `plan.md` says they are worth building only if the app stays in
-use, and that they need not come in number order. Days run in number order, so their numbers wait
-for the maintainer's choice at the stop after Day 8. A spec written now would also describe code
-that does not exist yet.
+**Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
+stays in use, and that they need not come in number order. Days run in number order, so their
+numbers wait for the maintainer's choice. At the stop after Day 8, on 31 Dec 2026, the maintainer
+chose a Day 9 for a page that reads well, still Phase 2, and then Phase 5, Days 10 to 13.
 
-[`plan/promises.json`](plan/promises.json) lists 46 commitments of `plan.md`, those of Phases 0 to
-2 and the rules. The commitments of Phases 3 to 6 are added with their specs.
+[`plan/promises.json`](plan/promises.json) lists 58 commitments of `plan.md`: those of Phases 0 to
+2 and the rules (P01 to P46), and those of Phase 5 (P47 to P58), added with its specs. The
+commitments of Phases 3, 4 and 6 are added with theirs.
 
 ## Provisional specs
 
-All eight. None has been read against code, since there is none, and none has been read by the
-spec-auditor. Each is read again by the spec-auditor at the start of its Day, as the workflow asks.
-Days 5 to 8 lean most on what earlier Days will have built: function names and messages there are
-the first things an audit may change.
+Days 9 to 13, written on 31 Dec 2026. Day 9 was written against the page as it is; Days 10 to 13
+describe code that earlier Days of the five will have built, and none has been read by the
+spec-auditor. Each is read by the spec-auditor at the start of its Day, as the workflow asks, and
+each names in a Hand-off to that audit what reading did not settle. Function names, messages and
+the numbers of the invented prices are the first things an audit may change.
+
+Days 1 to 8 were provisional in the same way when they were written, before any code; each was
+read at the start of its Day.
+
+Tried while writing Days 11 and 12, as `checks/pass_mark_dip.py` was for Day 4:
+`python -m checks.pairs_prices` (in how many days the invented pairs' gaps halve) and
+`python -m checks.pass_mark_trend` (the pass mark for a trend idea, with the app's own tester and
+verdict: worthless passed in 0 of 100 sets, tuned in 0, good in 100).
 
 ## Stopping points
 
@@ -577,4 +592,11 @@ the first things an audit may change.
 - **After Day 6 (Phase 1): the maintainer runs BBRSI** on real prices (H06.1).
 - **After Day 8 (Phase 2): the main stopping point of `plan.md`.** By then the question "does the
   workflow work?" has an answer. The maintainer decides whether to go on, and with which phase
-  (H08.1).
+  (H08.1). Decided on 31 Dec 2026: Day 9, then Phase 5.
+- **After Day 9: Phase 2's last close.** Day 9 belongs to Phase 2, so what a phase's last close
+  asks for comes after it (H09.3).
+- **Day 11 may stop the work.** Its Track D tries `plan.md`'s pass mark for pairs with the app's
+  own code, which cannot sell short before Day 10. If a worthless pairs idea passes too often, or
+  a good one too rarely, the maintainer decides before the planted pairs ideas are built.
+- **After Day 13 (Phase 5): the maintainer runs the real pairs idea and the real trend idea**
+  (H11.3, H12.2), the second and third ideas to open the newer prices.

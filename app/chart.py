@@ -15,6 +15,12 @@ MARK_COLOURS = {"entry": "blue", "exit": "orangered"}
 
 def svg(prices, strategy, settings, result, share):
     """The SVG text of one share over the days of the test in result, which the prices' run saw."""
+    days, parts, _, _ = drawn(prices, strategy, settings, result, share)
+    return _open(len(days)) + "".join(parts) + "</svg>\n"
+
+
+def drawn(prices, strategy, settings, result, share):
+    """The test's days, the lines and marks of one share as SVG strings, and the high and low they are placed between."""
     # the test's days are the record's, so a try is drawn only up to the day its run stopped
     days = [day["day"] for day in result["days"]]
     index = {day.isoformat(): number for number, day in enumerate(prices.days)}
@@ -27,13 +33,12 @@ def svg(prices, strategy, settings, result, share):
     # the indicators are worked out on every day the run saw, as the run worked them out
     indicators = strategy.indicators(prices.closes, settings)
     lines = [(name, indicators[name][:, column][rows]) for name in strategy.chart]
-    drawn = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
-    high, low = drawn.max(), drawn.min()
-    parts = [_open(len(days)), _polyline("price", closes, high, low)]
+    values = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
+    high, low = values.max(), values.min()
+    parts = [_polyline("price", closes, high, low)]
     parts += [_polyline(name, line, high, low) for name, line in lines]
     parts += _marks(result["trades"], share, days, high, low)
-    parts.append("</svg>\n")
-    return "".join(parts)
+    return days, parts, high, low
 
 
 def _open(count):
@@ -77,6 +82,8 @@ def _marks(trades, share, days, high, low):
             y = _place(float(close), high, low)
             marks.append(
                 f'<circle class="{kind}" cx="{x}" cy="{y}" r="3" fill="{MARK_COLOURS[kind]}" '
+                # the stroke is wider than the mark, and stays that width when the drawing is stretched
+                f'stroke="{MARK_COLOURS[kind]}" stroke-width="6" vector-effect="non-scaling-stroke" '
                 f'data-day="{html.escape(day)}" data-close="{html.escape(close)}"/>\n'
             )
     return marks

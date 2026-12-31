@@ -413,3 +413,22 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
   to 9 found its text once, and gave the code as about 190 lines: `_drawing_text` takes the test
   and reads its file through `files.result`, two Day 7 breaks find nothing on `main` already,
   and the code is 209 lines.
+- **Defect** D09.41 — found: track-reviewer · at: Track C brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief's test run left out `tests.test_no_orders` and `tests.test_buttons`, which the spec's
+  Verify runs; `test_no_orders` reads `app/figure.py` and accepts the SVG namespace only whole.
+- **Defect** D09.42 — found: track-reviewer · at: Track C brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief took the highest and lowest close from `chart.drawn` where the spec says `framed`
+  works them out itself, and did not say so. The PR records it as a departure.
+- **Defect** D09.43 — found: track-reviewer · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  moving `chart.svg`'s end into `drawn` and stroking the marks left two of Day 8's breaks finding
+  their text 0 and 2 times; "a line's width stretched with the drawing" is recorded again with a
+  find that occurs once, and "a script in the drawing" is retired, with a new break in `app/figure.py`.
+- **Defect** D09.44 — found: track-reviewer · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  no test saw the legend leave out `entry` and `exit` for a share with no trade, nor the marks'
+  stroke width of 6. `test_a_short_test` checks the first and `test_the_plot_is_the_drawing` the second now.
+- **Defect** D09.45 — found: track-reviewer · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the PR's draft gave `app/figure.py` two lines over 88 characters (it has 12) and said `chart.svg`'s
+  body moved unchanged, where its local `drawn` was renamed `values`.
+- **Defect** D09.46 — found: self · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the implementer's server test used `assertEqual` for the root's `viewBox`, so the seen-red line
+  showed unittest's diff and not the spec's Red today; it is an `assertTrue` with that message now.

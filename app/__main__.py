@@ -9,7 +9,17 @@ import numpy as np
 from app import page, planted
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
-from app.ideas import LAST_OLDER, _cut, approve, final, ideas, lock, propose, try_older
+from app.ideas import (
+    LAST_OLDER,
+    _cut,
+    approve,
+    final,
+    ideas,
+    lock,
+    propose,
+    stop,
+    try_older,
+)
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
@@ -140,6 +150,8 @@ def _add_idea(commands):
     word.add_argument("card")
     word = _idea_word(words, "approve", "record that a proposed idea is approved")
     word.add_argument("name")
+    word = _idea_word(words, "stop", "record that an idea does nothing more")
+    word.add_argument("name")
     word = _idea_word(words, "try", "run an approved idea on the older prices")
     word.add_argument("name")
     word.add_argument("--prices", required=True)
@@ -190,6 +202,8 @@ def _idea_lines(args):
         line = propose(args.home, args.card, today)
     elif args.word == "approve":
         line = approve(args.home, args.name, today)
+    elif args.word == "stop":
+        line = stop(args.home, args.name, today)
     elif args.word == "try":
         settings = dict(args.settings or [])
         line = try_older(

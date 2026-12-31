@@ -94,10 +94,19 @@ def approve(home, name, today):
     """Record that the idea's card, as proposed, is approved; return the record's line."""
     events = _open(home)
     mine = _events(events, name)
+    _stopped(name, mine)
     if any(event["event"] == "approved" for event in mine):
         raise ValueError(f"{name} is already approved")
     _unchanged(home, name, mine)
     return record.add(home, name, "approved", today)
+
+
+def stop(home, name, today):
+    """Record that the idea does nothing more; return the record's line."""
+    events = _open(home)
+    mine = _events(events, name)
+    _stopped(name, mine)
+    return record.add(home, name, "stopped", today)
 
 
 def _older(prices, shares):
@@ -124,6 +133,12 @@ def _refused(name, mine):
             raise ValueError(f"{name} was refused: {event['reason']}")
 
 
+def _stopped(name, mine):
+    for event in mine:
+        if event["event"] == "stopped":
+            raise ValueError(f"{name} was stopped on {event['day']}")
+
+
 def _stored(home, name):
     return json.loads(_card(home, name).read_text(encoding="utf8"))
 
@@ -141,6 +156,7 @@ def try_older(home, name, prices, today, settings=None):
     """Run the idea on the older prices and record the try; return the record's line."""
     events = _open(home)
     mine = _events(events, name)
+    _stopped(name, mine)
     _refused(name, mine)
     if not any(event["event"] == "approved" for event in mine):
         raise ValueError(f"{name} is not approved")
@@ -185,6 +201,7 @@ def lock(home, name, prices, today, try_number=None):
     """Lock the idea on one of its tries, with a fingerprint of its text; return the record's line."""
     events = _open(home)
     mine = _events(events, name)
+    _stopped(name, mine)
     _refused(name, mine)
     _unchanged(home, name, mine)
     if any(event["event"] == "locked" for event in mine):
@@ -235,6 +252,7 @@ def final(home, name, prices, today):
     """Open the newer prices once for a locked idea, and record its verdict; return the record's line."""
     events = _open(home)
     mine = _events(events, name)
+    _stopped(name, mine)
     _refused(name, mine)
     opened = [event for event in mine if event["event"] == "opened"]
     if opened:
@@ -301,8 +319,17 @@ def ideas(home):
     for name in names:
         mine = [event for event in events if event["idea"] == name]
         tries = len(_tries(mine))
-        lines.append(f"{name}: {_state(mine[-1])}, tries: {tries}")
+        lines.append(f"{name}: {state(mine)}, tries: {tries}")
     return lines
+
+
+def state(mine):
+    """An idea's state from its events: its last event's, then ", stopped" when it was stopped."""
+    before = [event for event in mine if event["event"] != "stopped"]
+    shown = _state(before[-1])
+    if any(event["event"] == "stopped" for event in mine):
+        return f"{shown}, stopped"
+    return shown
 
 
 def _state(event):

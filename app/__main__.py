@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 
-from app import planted
+from app import page, planted
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
 from app.ideas import LAST_OLDER, _cut, approve, final, ideas, lock, propose, try_older
@@ -51,6 +51,7 @@ def main(argv=None):
     _add_try_pass_mark(commands)
     _add_idea(commands)
     _add_planted(commands)
+    _add_serve(commands)
     args = parser.parse_args(argv)
     if args.command == "test":
         return _test(args)
@@ -64,6 +65,8 @@ def main(argv=None):
         return _idea(args)
     if args.command == "planted":
         return _planted_command(args)
+    if args.command == "serve":
+        return _serve(args)
     if args.command == "invent":
         p = invent(args.seed, args.kind)
         save(p, args.out)
@@ -113,6 +116,14 @@ def _add_planted(commands):
         help="run the planted ideas of one kind, whose right answers are known, and judge them",
     )
     kind.add_argument("kind", choices=("dip", "pairs", "trend"))
+
+
+def _add_serve(commands):
+    serve = commands.add_parser(
+        "serve", help="show every idea of a home on a page on this computer"
+    )
+    serve.add_argument("--home", required=True)
+    serve.add_argument("--port", type=int, default=page.PORT)
 
 
 def _add_idea(commands):
@@ -303,6 +314,20 @@ def _download(args):
         return 1
     print("\n".join(lines))
     return 0 if lines[-1] == "no gaps" else 1
+
+
+def _serve(args):
+    the_server = page.server(args.home, args.port)
+    print(
+        f"the page is at http://127.0.0.1:{the_server.server_address[1]}/", flush=True
+    )
+    try:
+        the_server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        the_server.server_close()
+    return 0
 
 
 def _folder_prices(folder):

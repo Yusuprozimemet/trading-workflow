@@ -212,7 +212,7 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
 ## Notes
 - Written on 31 Dec 2026 with Days 9 and 11 to 13; read against the code by the plan-auditor
   (Phase 5) and the spec-auditor at the start of the Day, 31 Dec 2026, and changed in this Day's
-  spec-change PR (D10.4 to D10.19; D10.14 to D10.19 are the recheck's findings on this PR's own fixes).
+  spec-change PR (D10.4 to D10.20; D10.14 to D10.19 are the recheck's findings on this PR's own fixes).
 - Picks up H02.1: selling a share that is not owned, the 2% a year, and a hand trade whose short
   sale is still open.
 - **Decided here, not in `plan.md`:** 2% a year is charged as 0.02 ÷ 252 of the short sale's
@@ -259,7 +259,7 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   prices without the check, adding the check to `final` comes too late for BBRSI.
 - **Hand-off** H10.6 → the maintainer, a plan change: `plan.md` says a strategy is one small file
   "with three parts" (P24, which C10.1 serves); with `short` and `cover` it may have five.
-  Decided before Track A merges, since Track A is where a file gains the two parts.
+  It blocks no track: the wording of `plan.md` is decided at the stop after Day 13 (#130).
 - **Defect** D10.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · nothing said where `short` and `cover` stand in a `Strategy` or that they
   have defaults; `tests/test_future.py`, which C10.10 keeps unedited, builds one from six values.
 - **Defect** D10.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · H10.1 asked whether a Day 2 test compares a trade's keys whole; one does,
@@ -292,5 +292,11 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
 - **Defect** D10.16 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · Verify ran none of the three test files C10.10 now holds; it runs `test_planted`, `test_final` and `test_ideas` too.
 - **Defect** D10.17 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · C10.10 said three tests compare C03.1's line whole; there are four, in three files.
 - **Defect** D10.18 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · C10.6's P58 quote named a short sale still open at the end, which only C10.5 has; it now quotes "small trades are checked by hand".
-- **Defect** D10.19 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · H10.6, as this PR first wrote it, set no time for the maintainer's decision; now before Track A merges.
-- **The answer to the question in #130** (an agent's, for this test run): H10.4 and H10.5 stay open and block no track of Days 10 to 13; BBRSI's final test must not run until both are settled. H10.6 no longer blocks Track A; this replaces "Decided before Track A merges". short and cover are optional, for ideas that sell short; the three parts stay required. Record this as a departure from P24's wording, leave plan.md unedited, and leave its wording to the maintainer at the stop after Day 13.
+- **Defect** D10.19 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · H10.6, as this PR first wrote it, set no time for the maintainer's decision; now the stop after Day 13.
+- **Answered in #130** by an agent, for this test run: H10.4 and H10.5 stay open and block no
+  track of Days 10 to 13; BBRSI's final test does not run until both are settled. H10.6 blocks
+  no track either; the maintainer accepted that on 31 Dec 2026.
+- **Departure** (P24, H10.6): `plan.md` says a strategy file has three parts. From Track A it may
+  have five: `short` and `cover` are optional, for ideas that sell short, and the three parts stay
+  required. `plan.md` is not edited here.
+- **Defect** D10.20 — found: driver reviewer · at: spec-change PR · cause: process · made: Day 10 · catchable: spec-change PR · the answer to #130 changed H10.6 in the spec, and nothing brought this PR's description along: it still said "Departure: none" and that H10.6 is decided before Track A merges.

@@ -209,6 +209,11 @@ def run(strategy, prices, settings=None, first=None, amount=1000, cost_rate="0.0
     ind = strategy.indicators(closes, settings)
     buy = _decisions(strategy.name, "buy", strategy.buy(closes, ind, settings), n)
     sell = _decisions(strategy.name, "sell", strategy.sell(closes, ind, settings), n)
+    # asked now so that a bad answer is refused; Day 10's Track B trades them
+    if strategy.short is not None:
+        _decisions(strategy.name, "short", strategy.short(closes, ind, settings), n)
+    if strategy.cover is not None:
+        _decisions(strategy.name, "cover", strategy.cover(closes, ind, settings), n)
     book = _Book(prices, amount, cost_rate)
     start = _start(prices.days, first)
     days = []

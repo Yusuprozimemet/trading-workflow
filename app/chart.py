@@ -1,0 +1,79 @@
+"""Draws one share of a test as SVG: its closes, the strategy's CHART lines and the trades' marks.
+
+The drawing is text built here, with no script in it and no address but the one every SVG names.
+"""
+
+import html
+
+import numpy as np
+
+HEIGHT = 400
+# SVG fills a line as a black shape unless it is told not to, so each line and mark names its colour
+PRICE_COLOUR, BAND_COLOUR = "black", "darkgray"
+MARK_COLOURS = {"entry": "blue", "exit": "orangered"}
+
+
+def svg(prices, strategy, settings, result, share):
+    """The SVG text of one share over the days of the test in result, which the prices' run saw."""
+    # the test's days are the record's, so a try is drawn only up to the day its run stopped
+    days = [day["day"] for day in result["days"]]
+    index = {day.isoformat(): number for number, day in enumerate(prices.days)}
+    column = prices.shares.index(share)
+    rows = [index[day] for day in days]
+    closes = prices.closes[rows, column]
+    # the indicators are worked out on every day the run saw, as the run worked them out
+    indicators = strategy.indicators(prices.closes, settings)
+    lines = [(name, indicators[name][:, column][rows]) for name in strategy.chart]
+    drawn = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
+    high, low = drawn.max(), drawn.min()
+    parts = [_open(len(days)), _polyline("price", closes, high, low)]
+    parts += [_polyline(name, line, high, low) for name, line in lines]
+    parts += _marks(result["trades"], share, days, high, low)
+    parts.append("</svg>\n")
+    return "".join(parts)
+
+
+def _open(count):
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {count - 1} {HEIGHT}" preserveAspectRatio="none">\n'
+    )
+
+
+def _polyline(name, line, high, low):
+    # a day with no value (NaN) has no point; the day's x stays its place in the test
+    points = " ".join(
+        f"{k:.2f},{_place(v, high, low)}" for k, v in enumerate(line) if not np.isnan(v)
+    )
+    colour = PRICE_COLOUR if name == "price" else BAND_COLOUR
+    # the drawing is stretched to its window; the line's width is not
+    return (
+        f'<polyline class="{html.escape(name)}" fill="none" stroke="{colour}" '
+        f'vector-effect="non-scaling-stroke" points="{points}"/>\n'
+    )
+
+
+def _place(value, high, low):
+    # 400 at the low and 0 at the high; a flat drawing has every point in the middle
+    if high == low:
+        return f"{HEIGHT / 2:.2f}"
+    return f"{HEIGHT * (high - value) / (high - low):.2f}"
+
+
+def _marks(trades, share, days, high, low):
+    # each mark sits on its day and close, and carries the record's own texts
+    marks = []
+    for trade in trades:
+        if trade["share"] != share:
+            continue
+        for kind, day, close in (
+            ("entry", trade["bought"], trade["bought_at"]),
+            ("exit", trade["sold"], trade["sold_at"]),
+        ):
+            x = f"{days.index(day):.2f}"
+            y = _place(float(close), high, low)
+            marks.append(
+                f'<circle class="{kind}" cx="{x}" cy="{y}" r="3" fill="{MARK_COLOURS[kind]}" '
+                f'data-day="{html.escape(day)}" data-close="{html.escape(close)}"/>\n'
+            )
+    return marks

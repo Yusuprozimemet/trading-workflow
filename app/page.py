@@ -5,7 +5,9 @@ import http.server
 import json
 import pathlib
 
-from app import ideas, record
+import numpy as np
+
+from app import chart, ideas, prices, record, strategy
 
 ADDRESS = "127.0.0.1"
 PORT = 8765
@@ -14,14 +16,18 @@ HEAD = '<!doctype html>\n<meta charset="utf-8">\n<title>ideas</title>\n'
 
 
 class _Server(http.server.ThreadingHTTPServer):
-    def __init__(self, home, port):
+    def __init__(self, home, port, prices):
         self.home = pathlib.Path(home)
+        self.prices = prices
         super().__init__((ADDRESS, port), _Handler)
 
 
-def server(home, port=PORT):
-    """The page's server, bound to this computer's address and not yet serving."""
-    return _Server(home, port)
+def server(home, port=PORT, prices=None):
+    """The page's server, bound to this computer's address and not yet serving.
+
+    With prices (a folder), the page draws each test; without them it says so.
+    """
+    return _Server(home, port, prices)
 
 
 class _Handler(http.server.BaseHTTPRequestHandler):
@@ -57,9 +63,51 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, "text/html", self._page(events))
         prefix = "/idea/"
         if path.startswith(prefix) and path[len(prefix) :] in _names(events):
-            page = _idea_page(self.server.home, path[len(prefix) :], events)
+            page = _idea_page(
+                self.server.home,
+                path[len(prefix) :],
+                events,
+                self.server.prices is not None,
+            )
             return self._send(200, "text/html", page)
+        if path.startswith(prefix) and path.endswith(".svg"):
+            return self._drawing(events, path[len(prefix) : -len(".svg")])
         self._send(404, "text/plain", "not found")
+
+    def _not_found(self):
+        return self._send(404, "text/plain", "not found")
+
+    def _failed(self, error):
+        return self._send(500, "text/plain", str(error))
+
+    def _drawing(self, events, rest):
+        """One test's drawing of one share, or the not-found answer when there is none."""
+        parts = rest.split("/")
+        if (
+            len(parts) != 3
+            or self.server.prices is None
+            or parts[0] not in _names(events)
+        ):
+            return self._not_found()
+        name, test, share = parts
+        tests = _tests([event for event in events if event["idea"] == name])
+        if test not in tests:
+            return self._not_found()
+        card_path = pathlib.Path(self.server.home) / "ideas" / name / "card.json"
+        card = json.loads(card_path.read_text(encoding="utf8"))
+        if share not in card["shares"]:
+            return self._not_found()
+        file, settings, last = tests[test]
+        try:
+            text = _drawing_text(
+                self.server.home, self.server.prices, card, share, file, settings, last
+            )
+        except (ValueError, OSError) as error:
+            # a broken or missing file of the test answers its error, as a broken record does
+            return self._failed(error)
+        if text is None:
+            return self._not_found()
+        self._send(200, "image/svg+xml", text)
 
     def _page(self, events):
         """The list of the record's ideas, or the note of a home with no ideas yet."""
@@ -153,7 +201,7 @@ FINAL_FIELDS = (
 )
 
 
-def _idea_page(home, name, events):
+def _idea_page(home, name, events, prices_given):
     """One idea's page: its card, whether it is approved, and each step of its record."""
     mine = [event for event in events if event["idea"] == name]
     card_path = pathlib.Path(home) / "ideas" / name / "card.json"
@@ -170,7 +218,58 @@ def _idea_page(home, name, events):
     page.append(_tries_table(mine))
     page.append(_last_table("lock", "locked", LOCK_FIELDS, mine))
     page.append(_last_table("final", "verdict", FINAL_FIELDS, mine))
+    if not prices_given:
+        page.append("<p>no prices given: no charts</p>\n")
+    else:
+        page.append(_charts(name, card, _tests(mine)))
     return "".join(page)
+
+
+def _tests(mine):
+    """The idea's tests by name: each try, then the final test once it has a verdict.
+
+    Each holds its record file, the settings it ran with and the last day it saw.
+    """
+    tests = {}
+    for event in mine:
+        if event["event"] == "try":
+            key = f"try-{event['try_number']}"
+            tests[key] = (event["file"], event["settings"], ideas.LAST_OLDER)
+    locks = [event for event in mine if event["event"] == "locked"]
+    verdicts = [event for event in mine if event["event"] == "verdict"]
+    if locks and verdicts:
+        tests["final"] = (verdicts[-1]["file"], locks[-1]["settings"], ideas.LAST_NEWER)
+    return tests
+
+
+def _charts(name, card, tests):
+    """The list of links to each test's drawing of each share of the card."""
+    items = [
+        f'<li><a href="/idea/{html.escape(name)}/{test}/{share}.svg">'
+        f"{html.escape(test)} {html.escape(share)}</a></li>\n"
+        for test in tests
+        for share in card["shares"]
+    ]
+    return '<ul data-part="charts">\n' + "".join(items) + "</ul>\n"
+
+
+def _drawing_text(home, folder, card, share, file, settings, last):
+    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none."""
+    loaded = prices.load(folder)
+    if share not in loaded:
+        return None
+    days, closes = loaded[share]
+    whole = prices.Prices(
+        seed=None,
+        kind="folder",
+        days=days,
+        shares=[share],
+        closes=np.column_stack([closes]),
+        falls={share: []},
+    )
+    cut = ideas._cut(whole, [share], last)
+    result = json.loads(pathlib.Path(home, file).read_text(encoding="utf8"))
+    return chart.svg(cut, strategy.load(card["strategy"]), settings, result, share)
 
 
 def _refused_table(mine):

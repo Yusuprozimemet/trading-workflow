@@ -27,7 +27,10 @@ def forms(name, mine, token):
     approve = ""
     if ideas.state(mine) == "proposed":
         approve = _form(name, "approve", "Approve", token)
-    return approve + _form(name, "stop", "Stop", token)
+    note = "Stop ends this idea for good: nothing more can be done with it."
+    return (
+        approve + _form(name, "stop", "Stop", token) + f'<p class="note">{note}</p>\n'
+    )
 
 
 def _form(name, action, label, token):

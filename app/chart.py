@@ -9,8 +9,16 @@ import numpy as np
 
 HEIGHT = 400
 # SVG fills a line as a black shape unless it is told not to, so each line and mark names its colour
-PRICE_COLOUR, BAND_COLOUR = "black", "darkgray"
-MARK_COLOURS = {"entry": "blue", "exit": "orangered"}
+# they are read on the page's dark ground; a strategy's first line is amber and its second blue
+PRICE_COLOUR, BAND_COLOURS, OTHER_COLOUR = "white", ("#c98a1b", "#4a90e2"), "darkgray"
+MARK_COLOURS = {"entry": "#2bc4b0", "exit": "orangered"}
+
+
+def colours(strategy):
+    """The colour of each kind a drawing of the strategy can hold: its lines and its marks."""
+    bands = dict.fromkeys(strategy.chart, OTHER_COLOUR)
+    bands.update(zip(strategy.chart, BAND_COLOURS))
+    return {"price": PRICE_COLOUR, **bands, **MARK_COLOURS}
 
 
 def svg(prices, strategy, settings, result, share):
@@ -35,8 +43,11 @@ def drawn(prices, strategy, settings, result, share):
     lines = [(name, indicators[name][:, column][rows]) for name in strategy.chart]
     values = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
     high, low = values.max(), values.min()
-    parts = [_polyline("price", closes, high, low)]
-    parts += [_polyline(name, line, high, low) for name, line in lines]
+    colour = colours(strategy)
+    parts = [
+        _polyline(name, line, high, low, colour[name])
+        for name, line in [("price", closes), *lines]
+    ]
     parts += _marks(result["trades"], share, days, high, low)
     return days, parts, high, low
 
@@ -48,12 +59,11 @@ def _open(count):
     )
 
 
-def _polyline(name, line, high, low):
+def _polyline(name, line, high, low, colour):
     # a day with no value (NaN) has no point; the day's x stays its place in the test
     points = " ".join(
         f"{k:.2f},{_place(v, high, low)}" for k, v in enumerate(line) if not np.isnan(v)
     )
-    colour = PRICE_COLOUR if name == "price" else BAND_COLOUR
     # the drawing is stretched to its window; the line's width is not
     return (
         f'<polyline class="{html.escape(name)}" fill="none" stroke="{colour}" '

@@ -10,7 +10,18 @@ import secrets
 import threading
 import urllib.parse
 
-from app import buttons, drawings, files, ideas, record, style, summary, trades
+from app import (
+    buttons,
+    drawings,
+    files,
+    ideas,
+    parts,
+    record,
+    style,
+    summary,
+    trades,
+    words,
+)
 
 ADDRESS = "127.0.0.1"
 PORT = 8765
@@ -179,11 +190,12 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         shown = [_idea(self.server.home, name, events) for name in _names(events)]
         return (
             HEAD
+            + "<h1>Ideas</h1>\n"
             + f"<p>{_count(shown)}</p>\n"
             + _stopped_line(shown)
             + "<table>\n"
-            + "<tr><th>idea</th><th>kind</th><th>state</th><th>tries</th><th>verdict</th></tr>\n"
-            + "".join(_row(idea) for idea in shown)
+            + "<tr><th>Idea</th><th>Kind</th><th>State</th><th>Tries</th><th>Verdict</th></tr>\n"
+            + "".join(parts.row(idea) for idea in shown)
             + "</table>\n"
         )
 
@@ -236,7 +248,7 @@ def _count(shown):
     refused = sum(1 for idea in shown if idea["refused"])
     untested = sum(1 for idea in shown if not idea["verdict"] and not idea["refused"])
     return (
-        f"{len(shown)} ideas: {passed} pass, {failed} fail, {unsure} not enough evidence, "
+        f"{len(shown)} idea{'' if len(shown) == 1 else 's'}: {passed} pass, {failed} fail, {unsure} not enough evidence, "
         f"{refused} refused, {untested} not yet tested"
     )
 
@@ -247,20 +259,6 @@ def _stopped_line(shown):
     if n >= 1:
         return f'<p data-part="stopped">{n} stopped</p>\n'
     return ""
-
-
-def _row(idea):
-    """One row of the table; every text from the card or the record is escaped."""
-    name = html.escape(idea["name"])
-    return (
-        f'<tr data-idea="{name}">'
-        f'<td data-field="name"><a href="/idea/{name}">{name}</a></td>'
-        f'<td data-field="kind">{html.escape(idea["kind"])}</td>'
-        f'<td data-field="state">{html.escape(idea["state"])}</td>'
-        f'<td data-field="tries">{idea["tries"]}</td>'
-        f'<td data-field="verdict">{html.escape(idea["verdict"])}</td>'
-        "</tr>\n"
-    )
 
 
 CARD_FIELDS = ("rule", "reason", "pass_mark", "strategy", "settings", "shares")
@@ -283,26 +281,38 @@ def _idea_page(home, name, events, prices_given, token):
     card = files.card(home, name, shares=prices_given)
     page = [
         HEAD,
-        f"<h1>{html.escape(name)}</h1>\n",
         '<p><a href="/">all ideas</a></p>\n',
+        f"<h1>{html.escape(name)}</h1>\n",
     ]
-    page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
     page.append(summary.section(mine, card, FINAL_FIELDS, _text))
-    page.append(trades.parts(home, mine))
     if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
     page.append(buttons.forms(name, mine, token))
-    page.append(_refused_table(mine))
-    page.append(_tries_table(mine))
-    page.append(_last_table("lock", "locked", LOCK_FIELDS, mine))
-    page.append(_last_table("final", "verdict", FINAL_FIELDS, mine))
     if not prices_given:
         page.append("<p>no prices given: no charts</p>\n")
     else:
-        tests = _tests(mine)
-        page.append(drawings._grid(name, card, tests))
-        page.append(drawings._charts(name, card, tests))
+        grid = drawings._grid(name, card, _tests(mine))
+        page.append("<h2>Charts</h2>\n" + grid if grid else "")
+    page.append(parts.in_words(card, _text))
+    page.append("<h2>Behind the numbers</h2>\n")
+    page.append(trades.parts(home, mine))
+    if prices_given:
+        page.append(drawings._charts(name, card, _tests(mine)))
+    page.append(_details(card, mine))
     return "".join(page)
+
+
+def _details(card, mine):
+    """The record's own texts, unrounded, in titled tables that stay closed until they are opened."""
+    return (
+        '<details data-part="record-details"><summary>Record details</summary>\n'
+        + _table("card", [(field, card.get(field)) for field in CARD_FIELDS])
+        + _refused_table(mine)
+        + _tries_table(mine)
+        + _last_table("lock", "locked", LOCK_FIELDS, mine)
+        + _last_table("final", "verdict", FINAL_FIELDS, mine)
+        + "</details>\n"
+    )
 
 
 def _tests(mine):
@@ -333,7 +343,10 @@ def _refused_table(mine):
 def _tries_table(mine):
     """One row per try, in the record's order."""
     rows = "".join(_try_row(event) for event in mine if event["event"] == "try")
-    return f'<table data-part="tries">\n{rows}</table>\n'
+    if not rows:
+        return ""
+    names = "".join(f"<th>{words.LABELS[field]}</th>" for field in TRY_FIELDS)
+    return f"{parts.opening('tries')}<tr>{names}</tr>\n{rows}</table>\n"
 
 
 def _try_row(event):
@@ -353,9 +366,10 @@ def _last_table(part, kind, fields, mine):
 def _table(part, rows):
     """A table of one part: a row per field, its value in a cell with the field's name."""
     body = "".join(
-        f"<tr><th>{field}</th>{_cell(field, value)}</tr>\n" for field, value in rows
+        f"<tr><th>{words.LABELS[field]}</th>{_cell(field, value)}</tr>\n"
+        for field, value in rows
     )
-    return f'<table data-part="{part}">\n{body}</table>\n'
+    return f"{parts.opening(part)}{body}</table>\n"
 
 
 def _cell(field, value):

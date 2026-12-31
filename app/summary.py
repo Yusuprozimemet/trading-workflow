@@ -7,6 +7,7 @@ from app import ideas, words
 TRY_FIELDS = ("try_number", "trades", "above_holding", "outcome")
 MONEY = ("above_holding", "above_holding_costs_doubled", "holding")
 CHANCE = ("luck", "limit")
+UNIT = '<p class="note">Amounts are in the currency of the prices.</p>\n'
 
 
 def section(mine, card, final_fields, text):
@@ -47,7 +48,7 @@ def _cards(mine, final_fields, text):
         rows = [_card(last, field, text) for field in TRY_FIELDS]
     else:
         return ""
-    return '<div class="cards">\n' + "".join(rows) + "</div>\n"
+    return '<div class="cards">\n' + "".join(rows) + f"</div>\n{UNIT}"
 
 
 def _card(event, field, text):

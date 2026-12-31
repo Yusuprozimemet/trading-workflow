@@ -549,7 +549,7 @@ specs/
 | 5 | [The idea workflow: card, approval, tries, lock, one final test](day-05-the-idea-workflow.md) | 20 |
 | 6 | [The planted ideas, and BBRSI's card](day-06-the-planted-ideas.md) | 10 |
 | 7 | [The local page: every idea and every verdict](day-07-the-local-page.md) | 11 |
-| 8 | [Charts, and the buttons to approve or stop](day-08-charts-and-buttons.md) | 12 |
+| 8 | [Charts, and the buttons to approve or stop](day-08-charts-and-buttons.md) | 16 |
 
 **Why Phases 3 to 6 have no spec.** `plan.md` says they are worth building only if the app stays in
 use, and that they need not come in number order. Days run in number order, so their numbers wait

@@ -260,3 +260,6 @@ python -m app planted dip
   the second fix gave C08.4, C08.5 and C08.14 a red reason the tests never reach (`server()` and
   `serve` know no `prices` yet), let C08.13 be met in a way C08.16's break would not bite, and
   gave no Track B criterion the list's `locked, stopped` cell.
+- **Defect** D08.9 — found: review · at: review · cause: spec · made: Day 08 · catchable: auditor ·
+  the spec change brought Day 8 from 12 criteria to 16 but left `specs/README.md`'s table of
+  Days at 12.

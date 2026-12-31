@@ -1,4 +1,4 @@
-"""The page that shows the ideas of a home, answering this computer only and only GET."""
+"""The page that shows the ideas of a home, answering this computer only: GET, and POST to an idea's two buttons."""
 
 import datetime
 import hmac
@@ -63,6 +63,9 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         button = buttons.pressed(self.path)
         if method == "POST" and button is not None:
             return self._press(*button)
+        if button is not None:
+            # a button's address answers POST alone: the 405 names it, not GET
+            return self._send(405, "text/plain", "only POST is answered", allow="POST")
         if method != "GET":
             return self._send(405, "text/plain", "only GET is answered", allow="GET")
         # the record is read on every request, so a broken record answers nothing but its error

@@ -326,4 +326,8 @@ python -m app planted dip
 - **Defect** D08.24 — found: review · at: Track C diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
   `app/page.py` called a private `buttons._pressed` across modules (now `buttons.pressed`), and C08.15's
   "the page shows `stopped on <day>` and no form" was asserted on the locked idea's page only, not the passed one's.
+- **Defect** D08.25 — found: review · at: Track C PR · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  a `PUT` or `DELETE` to a button's address answered Day 7's `only GET is answered` with `Allow: GET`, where
+  `POST` is answered, and `app/page.py`'s first line still said "only GET". A button's address now answers
+  any other method 405 with `only POST is answered` and `Allow: POST` (a `GET` there too, 404 before).
 - **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

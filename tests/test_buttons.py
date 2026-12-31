@@ -45,6 +45,17 @@ def _press(port, name, action, token, origin=None, host=None):
     return response.status, text, location
 
 
+def _not_pressed(port, method, path):
+    """A request with no body; returns its status, its body and its Allow header, if any."""
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    connection.request(method, path, headers={"Host": f"127.0.0.1:{port}"})
+    response = connection.getresponse()
+    text = response.read().decode("utf-8")
+    allow = response.getheader("Allow")
+    connection.close()
+    return response.status, text, allow
+
+
 def _token(body):
     """The token of a page's buttons; none when the page has no button."""
     found = re.search(r'name="token" value="([^"]*)"', body)
@@ -144,13 +155,16 @@ class ButtonsTest(unittest.TestCase):
                         status, body, _ = _press(port, "calm-dip", action, token)
                         self.assertEqual(status, 403)
                         self.assertTrue(body == REFUSED, "the refusal's text differs")
-            host = f"127.0.0.1:{port}"
             for method in ("GET", "PUT", "DELETE"):
                 for action in ("approve", "stop"):
                     with self.subTest(method=method, action=action):
                         path = f"/idea/calm-dip/{action}"
-                        status, _ = test_page._ask(port, method, path, host)
-                        self.assertEqual(status, 404 if method == "GET" else 405)
+                        status, body, allow = _not_pressed(port, method, path)
+                        self.assertEqual(status, 405)
+                        self.assertTrue(
+                            allow == "POST" and body == "only POST is answered",
+                            "a button's 405 does not name POST",
+                        )
             self.assertTrue(
                 _record_bytes(home) == before, "a press without its token changed it"
             )

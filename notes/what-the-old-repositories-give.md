@@ -13,11 +13,13 @@ ideas, settings as numbers and mistakes in words are taken.
 ## How it was read, and how far to trust it
 
 - [TradingBasics](https://github.com/Yusuprozimemet/TradingBasics): 22 of its 26 notebooks, the
-  code and the words only. The outputs were removed first, so no price, profit or holding was
-  read. Three reading agents, one group of notebooks each.
+  code and the words only. The outputs of the code were removed first. The words were kept, and
+  in places they hold prices and results of real shares typed in by hand (in `pair_trading`, a
+  worked example and figures for named pairs); three screenshots kept as text were not decoded.
+  None of that is repeated here. Three reading agents, one group of notebooks each.
 - [freqtrade-strategies](https://github.com/freqtrade/freqtrade-strategies), last commit
   2026-12-05: its README, its `lookahead_bias` folder and the Bollinger and MACD strategies
-  closely; most of the other 64 files only searched.
+  closely; most of the rest of its 68 strategy files only searched.
 - **Read, not run.** What a notebook "does" below is what a reader worked out from its code.
   Where a reader guessed, the line says "a guess".
 - **Tested** means the session wrote the strategy and ran it on invented prices: only the
@@ -26,7 +28,8 @@ ideas, settings as numbers and mistakes in words are taken.
   `Test_for_different_LLM` (Phase 6). Skimmed, not read whole: `SVMstrategy`, `market_making`,
   `Adam_Khoo_style_analysis`, and the later copies in `multi_Stock_BBRSI_Strategy`,
   `multiBBRSI_stoploss_added` and `trading_paris_by_sectors`.
-- No reader's finding was checked against the notebooks a second time.
+- The track-reviewer checked twelve of the findings against the same text copies, and each held.
+  The rest was not checked a second time.
 
 ## The future check, tested
 
@@ -108,8 +111,9 @@ trades as zero; a largest fall worked out from daily changes and not from the ac
 
 ## Day 10: short sales and the future check
 
-From `pair_trading`, the notebook behind "1,000 euros became 1,775". Each is a mistake a
-hand-worked trade can show:
+From `pair_trading`, which makes the mistake plan.md names beside "1,000 euros became 1,775":
+one share of the two traded, and a short sale's money counted as value. Whether it is the
+notebook that figure came from was not checked. Each is a mistake a hand-worked trade can show:
 
 - **A short sale closed by selling again.** An exit's side is taken from where the gap is, not
   from what is open. Invented example: 1,000 in cash, 40 shares sold short at 5.00 and bought back
@@ -147,7 +151,7 @@ For the future check, see the table above.
 - **A planted "not enough evidence":** one notebook stops after its first exit, so one trade is
   all its evidence.
 - Two tests on two gaps disagree about one pair in a notebook, and its summary keeps the
-  favourable one: a reason for plan.md's leaving such tests out.
+  favourable one: a reason to keep such tests out of a verdict. plan.md says nothing about them.
 
 ## Day 12: trend
 
@@ -169,8 +173,8 @@ close); the MACD's histogram less its whole-history mean, over its whole-history
 breakout measured against the whole history's highest close; tomorrow's change kept as an
 indicator.
 
-A planted tuned trend idea: every strategy in freqtrade-strategies uses 12, 26 and 9, and none
-searches them. Nearby searches there: a fast average of 5 to 15 days and a slow one of 15 to 30.
+A planted tuned trend idea: every strategy in freqtrade-strategies that works out a MACD with
+its signal line uses 12, 26 and 9, and none searches them. Nearby searches there: a fast average of 5 to 15 days and a slow one of 15 to 30.
 The notebooks search a grid, keep the best and report it on the same prices; settings pasted to
 four decimals, some outside the range they started in, are the sign.
 

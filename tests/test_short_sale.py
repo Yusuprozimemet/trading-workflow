@@ -1,13 +1,18 @@
 import datetime
+import json
 import pathlib
 import tempfile
 import unittest
+from decimal import Decimal
 
 import numpy as np
 
 from app.prices import Prices
 from app.strategy import Strategy, load
 from app.tester import run
+from tests.test_tester import TesterHelpers
+
+D = Decimal
 
 BASE = """import numpy as np
 
@@ -154,3 +159,213 @@ def cover(close, ind, settings):
             str(caught.exception).replace(path, "<file>"),
             "<file>: cover gave numbers, not yes or no",
         )
+
+
+class ShortSaleTest(TesterHelpers, unittest.TestCase):
+    LATE = [[50.00, 10.00]] * 5 + [[55.00, 10.00]]
+
+    def hand(self, closes=CLOSES):
+        days = [datetime.date(2024, 1, d) for d in (2, 3, 4, 5, 8, 9)]
+        return self.prices(days, closes, ("AAA", "BBB"))
+
+    def strategy(self):
+        return load("tests/strategies/listed_short.py")
+
+    def settings(self, **kinds):
+        settings = {"buy": [], "sell": [], "short": [], "cover": []}
+        settings.update(kinds)
+        return settings
+
+    def test_the_hand_trade(self):
+        result = run(self.strategy(), self.hand())
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "share": "AAA",
+                "side": "short",
+                "decided": datetime.date(2024, 1, 2),
+                "sold": datetime.date(2024, 1, 3),
+                "sold_at": D("50.00"),
+                "shares": D("20"),
+                "bought": datetime.date(2024, 1, 8),
+                "bought_at": D("50.00"),
+                "proceeds": D("1000.00"),
+                "amount": D("1000.00"),
+                "cost_sold": D("1.00"),
+                "cost_bought": D("1.00"),
+                "borrow": D("0.21"),
+                "profit": D("-2.21"),
+                "at_end": False,
+            },
+        )
+        self.same(result.profit, D("-2.21"))
+        self.same(result.costs, D("2.21"))
+        self.same(result.profit_costs_doubled, D("-4.42"))
+        # the rate is the run's: at 0 a year the same trade owes nothing for borrowing
+        free = run(self.strategy(), self.hand(), borrow_rate="0")
+        self.check_trade(free.trades[0], {"borrow": D("0.00"), "profit": D("-2.00")})
+
+    def test_an_open_short_sale_adds_nothing(self):
+        result = run(self.strategy(), self.hand())
+        self.same(
+            [day.value for day in result.days],
+            [
+                D("2000.00"),
+                D("1999.00"),
+                D("2198.94"),
+                D("2118.87"),
+                D("1997.79"),
+                D("1997.79"),
+            ],
+        )
+        self.same(
+            [day.in_market for day in result.days],
+            [D(0), D(1000), D(1000), D(1000), D(0), D(0)],
+        )
+        self.assertNotEqual(result.days[1].value, D("2999.00"))
+        self.assertNotEqual(result.days[1].value, D("3999.00"))
+
+    def test_open_at_the_end(self):
+        result = run(
+            self.strategy(),
+            self.hand(self.LATE),
+            self.settings(short=[[4, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "side": "short",
+                "at_end": True,
+                "sold": datetime.date(2024, 1, 8),
+                "bought": datetime.date(2024, 1, 9),
+                "bought_at": D("55.00"),
+                "amount": D("1100.00"),
+                "cost_bought": D("1.10"),
+                "cost_sold": D("1.00"),
+                "borrow": D("0.09"),
+                "profit": D("-102.19"),
+            },
+        )
+        self.same(result.days[4].value, D("1999.00"))
+        self.same(result.days[5].value, D("1897.81"))
+        self.same(result.profit, D("-102.19"))
+
+    def test_too_late_to_open(self):
+        result = run(
+            self.strategy(),
+            self.hand(self.LATE),
+            self.settings(short=[[5, 1], [4, 2]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "share": "BBB",
+                "side": "short",
+                "sold": datetime.date(2024, 1, 8),
+                "at_end": True,
+            },
+        )
+
+    def test_the_other_side_closes_nothing(self):
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(short=[[1, 1]], cover=[[4, 1]], sell=[[2, 1]]),
+        )
+        self.same(result.days[2].value, D("2198.94"))
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {"side": "short", "bought": datetime.date(2024, 1, 8)},
+        )
+
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(buy=[[1, 1]], cover=[[2, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "side": "long",
+                "borrow": D("0.00"),
+                "at_end": True,
+                "bought": datetime.date(2024, 1, 3),
+                "sold": datetime.date(2024, 1, 9),
+            },
+        )
+
+    def test_one_open_trade_a_share(self):
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(short=[[1, 1]], cover=[[4, 1]], buy=[[2, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {"side": "short", "bought": datetime.date(2024, 1, 8)},
+        )
+
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(buy=[[1, 1]], short=[[2, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {"side": "long", "borrow": D("0.00"), "at_end": True},
+        )
+
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(buy=[[1, 1]], short=[[1, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "side": "long",
+                "bought": datetime.date(2024, 1, 3),
+                "bought_at": D("50.00"),
+            },
+        )
+
+        result = run(
+            self.strategy(),
+            self.hand(),
+            self.settings(short=[[1, 1]], cover=[[3, 1]], buy=[[3, 1]]),
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.check_trade(
+            result.trades[0],
+            {
+                "side": "short",
+                "bought": datetime.date(2024, 1, 5),
+                "bought_at": D("44.00"),
+                "at_end": False,
+            },
+        )
+
+    def test_the_record(self):
+        record = run(self.listed(), self.eight()).to_dict()
+        self.assertEqual(len(record["trades"]), 3)
+        for trade in record["trades"]:
+            self.assertIn("side", trade)
+            self.same(trade["side"], "long")
+            self.assertIn("borrow", trade)
+            self.same(trade["borrow"], "0.00")
+        self.same(record["profit"], "39.42")
+
+        record = run(self.strategy(), self.hand()).to_dict()
+        self.same(json.loads(json.dumps(record)), record)
+        self.assertEqual(len(record["trades"]), 1)
+        self.assertIn("side", record["trades"][0])
+        self.same(record["trades"][0]["side"], "short")
+        self.same(record["trades"][0]["borrow"], "0.21")

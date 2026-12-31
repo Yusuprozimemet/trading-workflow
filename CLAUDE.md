@@ -115,7 +115,7 @@ Anything else waits for the close and goes into its Notes as a hand-off. On one 
    rule alone was read past twice in a row (bearing D01.23, D01.24).
 6. **When a phase's last closing PR has merged,** in a new session after step 5, on fresh
    `main`: run the plan-auditor on the phase that just ended and on the next (at
-   the end of Phase 2, after Day 8's close, on the whole plan and with the three end-of-phase auditors too); they read what merged, never the closing PR.
+   the end of Phase 2, after Day 9's close, on the whole plan and with the three end-of-phase auditors too); they read what merged, never the closing PR.
    Beside their report, give the maintainer the phase-end table
    (`python tooling/close/phase-table.py spec-drift.json --phase N`; it flags nothing, and its "after
    the close" is not an escape) and the outside review's prompt
@@ -157,7 +157,7 @@ own specs (principle 2).
 | every day, before the spec-change PR | spec-auditor | Is every claim and check in this day's spec true, and can each check fail? |
 | a phase's last closing PR has merged, on fresh `main` | plan-auditor | What did the phase change that the next one must know? |
 | a stopping point `plan.md` names, before going on | plan-auditor, on the whole plan | Is `plan.md` still the right plan, and what has piled up that no day owns? |
-| the closing PR of Day 8 (the end of Phase 2, the plan's main stopping point) has merged, on fresh `main` | security-ops-auditor, agentic-engineering-auditor, architecture-auditor | Can the workflow take more autonomy safely; what does it show about agents; do its gates hold? |
+| the closing PR of Day 9 (the end of Phase 2, the plan's main stopping point) has merged, on fresh `main` | security-ops-auditor, agentic-engineering-auditor, architecture-auditor | Can the workflow take more autonomy safely; what does it show about agents; do its gates hold? |
 | a phase's last close, after the Notes are written | defect-rater, on `relabel.py`'s blind file of the phase's Days | Does a reader who did not write the phase tag its defects the same way? |
 | a phase's last closing PR has merged, beside the plan-auditor | a model outside this repository, given [`docs/outside-review.md`](docs/outside-review.md) by the maintainer | Would a reader with none of this repository's habits accept a few of the phase's merged PRs? |
 | any time, by hand | either | "use the plan-auditor on Phase 3" |
@@ -244,7 +244,6 @@ track-reviewer before any code, and the maintainer stopped it; built light, it m
 - The style check is `ruff check . && ruff format --check .`,
   check-only: it must fail on unformatted code and never rewrite files.
 - The diff stays under **400 changed lines**, or carries an `Oversized:` line that says why.
-  `Oversized:` has not been used yet.
 - A code file holds 400 lines at most (800 for a test file and the dashboard's page), a function 60;
   what is over today is listed in `tooling/gates/code-size.json`, which only shrinks.
 

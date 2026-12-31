@@ -1,8 +1,8 @@
-"""Day 07, C07.1 to C07.5 and C07.11: the page serves this computer only, answers GET, prints its
-address, lists the ideas of the record, and answers 500 when the record is broken.
-
-Track C adds the rest of IdeaPageTest to this file later. The server is started in-process on
-port 0; the command is run as a subprocess. Homes are temporary folders with invented values only.
+"""Day 07, C07.1 to C07.11: the page serves this computer only, answers GET, prints its
+address, lists the ideas of the record, answers 500 when the record is broken, and shows each
+idea's page with the record's numbers, escaped and with no link to another address. The server
+is started in-process on port 0; the command is run as a subprocess. Homes are temporary
+folders with invented values only.
 """
 
 import hashlib
@@ -440,6 +440,127 @@ class ListPageTest(unittest.TestCase):
             self.assertTrue(count in body, "the page does not count the six ideas")
 
 
+def _shown(field, value):
+    """How the page shows a value of the record: the spec's rendering, copied here on purpose."""
+    if field == "settings":
+        return json.dumps(value, sort_keys=True)
+    if field == "fingerprint":
+        return value[:12]
+    if isinstance(value, str):
+        return value
+    return str(value)
+
+
+class _PartParser(html.parser.HTMLParser):
+    """Collects the parts of an idea's page: one dict per data-part or data-try, its cells by data-field."""
+
+    def __init__(self):
+        super().__init__()
+        self.parts = {}
+        self.open = []
+        self.cell = None
+        self.text = ""
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "data-part" in attrs:
+            self._open(tag, attrs["data-part"])
+        if "data-try" in attrs:
+            self._open(tag, f"try {attrs['data-try']}")
+        if "data-field" in attrs:
+            section = self.open[-1][1] if self.open else ""
+            self.parts.setdefault(section, {})
+            self.cell = (tag, section, attrs["data-field"])
+            self.text = ""
+
+    def _open(self, tag, name):
+        self.open.append((tag, name))
+        self.parts.setdefault(name, {})
+
+    def handle_endtag(self, tag):
+        if self.cell is not None and self.cell[0] == tag:
+            _, section, field = self.cell
+            self.parts[section][field] = self.text.strip()
+            self.cell = None
+        if self.open and self.open[-1][0] == tag:
+            self.open.pop()
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.text += data
+
+
+def _parts(body):
+    """The parts of an idea's page by name, each cell's text stripped."""
+    parser = _PartParser()
+    parser.feed(body)
+    return parser.parts
+
+
+def _one_card(folder, name, reason):
+    """Write one card as _cards writes it; return the SHA-256 of its bytes."""
+    card = {
+        "name": name,
+        "kind": "dip",
+        "rule": "buy after a fall of 3 days",
+        "reason": reason,
+        "strategy": "strategies/dip.py",
+        "settings": {"days": 3},
+        "shares": ["AAA", "BBB"],
+        "pass_mark": "an invented pass mark",
+    }
+    data = json.dumps(card, indent=2, sort_keys=True).encode("utf-8") + b"\n"
+    path = folder / "ideas" / name / "card.json"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+def _exact_home(folder):
+    """One idea with every step of its record, the verdict's numbers at full length."""
+    folder = pathlib.Path(folder)
+    digest = _one_card(folder, "exact-dip", "an invented reason for exact-dip")
+    record.add(folder, "exact-dip", "proposed", "2026-01-05", card_sha256=digest)
+    record.add(folder, "exact-dip", "approved", "2026-01-06")
+    record.add(
+        folder,
+        "exact-dip",
+        "try",
+        "2026-01-07",
+        try_number=1,
+        settings={"days": 3},
+        trades=20,
+        above_holding="10.00",
+        outcome="good enough",
+    )
+    record.add(
+        folder,
+        "exact-dip",
+        "locked",
+        "2026-01-08",
+        try_number=1,
+        settings={"days": 3},
+        fingerprint="ef" * 32,
+    )
+    record.add(
+        folder, "exact-dip", "opened", "2026-01-09", limit=0.05, opened_before=False
+    )
+    record.add(
+        folder,
+        "exact-dip",
+        "verdict",
+        "2026-01-09",
+        verdict="pass",
+        trades=18,
+        above_holding="123456.7800",
+        above_holding_costs_doubled="100000.0000",
+        holding="5.0000",
+        luck=0.012345678,
+        limit=0.05,
+    )
+    return folder
+
+
 class IdeaPageTest(unittest.TestCase):
     def test_a_changed_record_shows_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -465,3 +586,124 @@ class IdeaPageTest(unittest.TestCase):
             status, body = _ask(port, "GET", "/", f"127.0.0.1:{port}")
             self.assertEqual(status, 200)
             self.assertEqual([row["idea"] for row in _rows(body)], list(names))
+
+    def test_every_number_matches_the_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, _ = _six_ideas(tmp)
+            s = _start(self, home)
+            port = s.server_address[1]
+            status, body = _ask(port, "GET", "/idea/good-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            parts = _parts(body)
+            lines = [line for line in record.read(home) if line["idea"] == "good-dip"]
+            for line in lines:
+                if line["event"] == "verdict":
+                    for field in (
+                        "verdict",
+                        "trades",
+                        "above_holding",
+                        "above_holding_costs_doubled",
+                        "holding",
+                        "luck",
+                        "limit",
+                    ):
+                        self.assertEqual(
+                            parts.get("final", {}).get(field),
+                            _shown(field, line[field]),
+                        )
+                if line["event"] == "try":
+                    section = f"try {line['try_number']}"
+                    for field in ("try_number", "settings", "trades", "above_holding"):
+                        self.assertEqual(
+                            parts.get(section, {}).get(field),
+                            _shown(field, line[field]),
+                        )
+                if line["event"] == "locked":
+                    for field in ("day", "try_number", "settings", "fingerprint"):
+                        self.assertEqual(
+                            parts.get("lock", {}).get(field),
+                            _shown(field, line[field]),
+                        )
+
+    def test_the_page_reads_the_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = _exact_home(tmp)
+            s = _start(self, home)
+            port = s.server_address[1]
+            status, body = _ask(port, "GET", "/idea/exact-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            verdicts = [
+                line for line in record.read(home) if line["event"] == "verdict"
+            ]
+            self.assertEqual(len(verdicts), 1)
+            self.assertEqual(verdicts[0]["above_holding"], "123456.7800")
+            self.assertEqual(verdicts[0]["luck"], 0.012345678)
+            final = _parts(body).get("final", {})
+            self.assertEqual(final.get("above_holding"), "123456.7800")
+            self.assertEqual(final.get("luck"), "0.012345678")
+
+    def test_refused_failed_and_proposed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, _ = _six_ideas(tmp)
+            s = _start(self, home)
+            port = s.server_address[1]
+            status, body = _ask(port, "GET", "/idea/odd-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            refused = _parts(body).get("refused", {})
+            self.assertEqual(refused.get("reason"), "an invented reason to refuse")
+            status, body = _ask(port, "GET", "/idea/late-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            tries = _parts(body)
+            self.assertEqual(tries.get("try 1", {}).get("outcome"), "failed")
+            self.assertEqual(tries.get("try 2", {}).get("outcome"), "failed")
+            status, body = _ask(port, "GET", "/idea/calm-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            card = _parts(body).get("card", {})
+            self.assertEqual(card.get("rule"), "buy after a fall of 3 days")
+            self.assertEqual(card.get("reason"), "an invented reason for calm-dip")
+            self.assertEqual(card.get("pass_mark"), "an invented pass mark")
+            self.assertEqual(card.get("strategy"), "strategies/dip.py")
+            self.assertEqual(card.get("settings"), '{"days": 3}')
+            self.assertTrue(
+                "not yet approved" in body,
+                "the proposed idea is not said to be not yet approved",
+            )
+            status, body = _ask(port, "GET", "/idea/good-dip", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            self.assertTrue(
+                "not yet approved" not in body,
+                "an approved idea is said to be not yet approved",
+            )
+
+    def test_text_is_escaped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            reason = "<script>alert(1)</script> & more"
+            digest = _one_card(folder, "odd-text", reason)
+            record.add(folder, "odd-text", "proposed", "2026-01-05", card_sha256=digest)
+            s = _start(self, folder)
+            port = s.server_address[1]
+            status, body = _ask(port, "GET", "/idea/odd-text", f"127.0.0.1:{port}")
+            self.assertEqual(status, 200)
+            self.assertTrue("&lt;script&gt;" in body, "the reason is not escaped")
+            self.assertTrue("<script" not in body, "the page holds a script tag")
+            self.assertEqual(_parts(body).get("card", {}).get("reason"), reason)
+
+    def test_nothing_from_another_address(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, names = _six_ideas(tmp)
+            s = _start(self, home)
+            port = s.server_address[1]
+            for path in ["/"] + [f"/idea/{name}" for name in names]:
+                status, body = _ask(port, "GET", path, f"127.0.0.1:{port}")
+                self.assertEqual(status, 200)
+                low = body.lower()
+                for what in ("<script", "http://", "https://"):
+                    self.assertTrue(what not in low, f"{path} holds {what}")
+                for value in re.findall(
+                    r"""(?:src|href)\s*=\s*["']?([^"'\s>]*)""", body, re.IGNORECASE
+                ):
+                    self.assertTrue(
+                        value.startswith("/") and not value.startswith("//"),
+                        f"{path} links to {value}",
+                    )

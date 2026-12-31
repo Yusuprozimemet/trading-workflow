@@ -55,6 +55,10 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self._send(200, "text/html", self._page(events))
+        prefix = "/idea/"
+        if path.startswith(prefix) and path[len(prefix) :] in _names(events):
+            page = _idea_page(self.server.home, path[len(prefix) :], events)
+            return self._send(200, "text/html", page)
         self._send(404, "text/plain", "not found")
 
     def _page(self, events):
@@ -133,3 +137,93 @@ def _row(idea):
         f'<td data-field="verdict">{html.escape(idea["verdict"])}</td>'
         "</tr>\n"
     )
+
+
+CARD_FIELDS = ("rule", "reason", "pass_mark", "strategy", "settings", "shares")
+TRY_FIELDS = ("try_number", "day", "settings", "trades", "above_holding", "outcome")
+LOCK_FIELDS = ("day", "try_number", "settings", "fingerprint")
+FINAL_FIELDS = (
+    "verdict",
+    "trades",
+    "above_holding",
+    "above_holding_costs_doubled",
+    "holding",
+    "luck",
+    "limit",
+)
+
+
+def _idea_page(home, name, events):
+    """One idea's page: its card, whether it is approved, and each step of its record."""
+    mine = [event for event in events if event["idea"] == name]
+    card_path = pathlib.Path(home) / "ideas" / name / "card.json"
+    card = json.loads(card_path.read_text(encoding="utf8"))
+    page = [
+        HEAD,
+        f"<h1>{html.escape(name)}</h1>\n",
+        '<p><a href="/">all ideas</a></p>\n',
+    ]
+    page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
+    if ideas._state(mine[-1]) == "proposed":
+        page.append("<p>not yet approved</p>\n")
+    page.append(_refused_table(mine))
+    page.append(_tries_table(mine))
+    page.append(_last_table("lock", "locked", LOCK_FIELDS, mine))
+    page.append(_last_table("final", "verdict", FINAL_FIELDS, mine))
+    return "".join(page)
+
+
+def _refused_table(mine):
+    """The reason of a refusal, if the idea was refused; nothing otherwise."""
+    refused = [event for event in mine if event["event"] == "refused"]
+    if not refused:
+        return ""
+    return _table("refused", [("reason", refused[-1].get("reason"))])
+
+
+def _tries_table(mine):
+    """One row per try, in the record's order."""
+    rows = "".join(_try_row(event) for event in mine if event["event"] == "try")
+    return f'<table data-part="tries">\n{rows}</table>\n'
+
+
+def _try_row(event):
+    cells = "".join(_cell(field, event.get(field)) for field in TRY_FIELDS)
+    number = html.escape(str(event.get("try_number")))
+    return f'<tr data-try="{number}">{cells}</tr>\n'
+
+
+def _last_table(part, kind, fields, mine):
+    """The table of the idea's last event of one kind, if it has one; nothing otherwise."""
+    found = [event for event in mine if event["event"] == kind]
+    if not found:
+        return ""
+    return _table(part, [(field, found[-1].get(field)) for field in fields])
+
+
+def _table(part, rows):
+    """A table of one part: a row per field, its value in a cell with the field's name."""
+    body = "".join(
+        f"<tr><th>{field}</th>{_cell(field, value)}</tr>\n" for field, value in rows
+    )
+    return f'<table data-part="{part}">\n{body}</table>\n'
+
+
+def _cell(field, value):
+    """A cell of one field; the text is escaped here, once, and nowhere else."""
+    return f'<td data-field="{field}">{html.escape(_text(field, value))}</td>'
+
+
+def _text(field, value):
+    """The text the page shows for a value of the record: never rounded, never parsed."""
+    if value is None:
+        return ""
+    if field == "settings":
+        return json.dumps(value, sort_keys=True)
+    if field == "fingerprint":
+        return value[:12]
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return json.dumps(value)
+    return str(value)

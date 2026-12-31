@@ -705,12 +705,13 @@ class IdeaPageTest(unittest.TestCase):
                 status, body = _ask(port, "GET", path, f"127.0.0.1:{port}")
                 self.assertEqual(status, 200)
                 low = body.lower()
+                page = path.removeprefix("/idea/") if path != "/" else "the list"
                 for what in ("<script", "http://", "https://"):
-                    self.assertTrue(what not in low, f"{path} holds {what}")
+                    self.assertTrue(what not in low, f"{page} holds {what}")
                 for value in re.findall(
                     r"""(?:src|href)\s*=\s*["']?([^"'\s>]*)""", body, re.IGNORECASE
                 ):
                     self.assertTrue(
                         value.startswith("/") and not value.startswith("//"),
-                        f"{path} links to {value}",
+                        f"{page} links to {value}",
                     )

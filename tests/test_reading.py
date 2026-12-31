@@ -10,9 +10,8 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-import test_page
-
 from app import buttons, figure, page, prices, strategy, style, tester
+from tests import test_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SVG = "{http://www.w3.org/2000/svg}"

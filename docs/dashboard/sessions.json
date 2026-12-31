@@ -293,5 +293,5 @@
 {"date":"2026-12-31","day":9,"agent":"defect-rater","from":"2026-12-31T17:50:27+01:00","to":"2026-12-31T17:51:16+01:00","replies":3},
 {"date":"2026-12-31","day":null,"agent":"main","from":"2026-12-31T17:56:56+01:00","to":"2026-12-31T17:58:31+01:00","replies":10,"ran":{"checks":4,"other":10,"tests":30},"runs":[]},
 {"date":"2026-12-31","day":null,"agent":"main","from":"2026-12-31T18:01:03+01:00","to":"2026-12-31T18:02:29+01:00","replies":10,"ran":{"checks":4,"other":13,"tests":30},"runs":[]},
-{"date":"2026-12-31","day":null,"agent":"main","from":"2026-12-31T18:20:10+01:00","to":"2026-12-31T18:20:43+01:00","replies":3,"ran":{"other":21,"tests":4},"runs":[]}
+{"date":"2026-12-31","day":null,"agent":"main","from":"2026-12-31T18:20:10+01:00","to":"2026-12-31T18:20:56+01:00","replies":4,"ran":{"other":23,"tests":10},"runs":[]}
 ]

@@ -596,6 +596,12 @@ class IdeaPageTest(unittest.TestCase):
             self.assertEqual(status, 200)
             parts = _parts(body)
             lines = [line for line in record.read(home) if line["idea"] == "good-dip"]
+            kinds = [line["event"] for line in lines]
+            # one of each, so the loop below cannot pass by checking nothing
+            for kind in ("try", "locked", "verdict"):
+                self.assertEqual(
+                    kinds.count(kind), 1, f"good-dip has no single {kind} line"
+                )
             for line in lines:
                 if line["event"] == "verdict":
                     for field in (
@@ -664,6 +670,7 @@ class IdeaPageTest(unittest.TestCase):
             self.assertEqual(card.get("pass_mark"), "an invented pass mark")
             self.assertEqual(card.get("strategy"), "strategies/dip.py")
             self.assertEqual(card.get("settings"), '{"days": 3}')
+            self.assertEqual(card.get("shares"), '["AAA", "BBB"]')
             self.assertTrue(
                 "not yet approved" in body,
                 "the proposed idea is not said to be not yet approved",

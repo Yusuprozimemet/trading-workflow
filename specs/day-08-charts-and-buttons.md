@@ -276,4 +276,18 @@ python -m app planted dip
 - **Defect** D08.11 — found: auditor · at: recheck · cause: spec · made: Day 08 · catchable: auditor ·
   the retag's first draft placed the exemption's break nowhere (it could have sat in the new test
   alone, and C08.16 would go red with the `xmlns`) and gave D08.10 `found: self` for a seen-red catch.
+- **Defect** D08.12 — found: track-reviewer · at: Track A brief · cause: process · made: Day 08 · catchable: track-reviewer ·
+  Track A's brief counted 6 chart links where the idea has 4, named a seen-red module (`test_chart`)
+  that does not load, gave one `--expect` for four tests' reds, left a new 404 line that would make
+  Day 7's break find occur twice, and let a page body, holding an absolute path, into a failure line.
+- **Defect** D08.13 — found: track-reviewer · at: Track A brief · cause: spec · made: Day 08 · catchable: auditor ·
+  C08.14 is held twice, by the page's cut and by the drawing's record days, and BBRSI's bands look
+  only backwards: no one replacement of the cut fails its test. Broken on `serve`'s wiring instead.
+- **Defect** D08.14 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  the drawing's 500 line repeated the one Day 7's break "a broken record answered as a page" finds,
+  so that break no longer applied, and a missing record or strategy file dropped the connection
+  (an uncaught `OSError`); the PR draft also counted the code as 192 changed lines, not 183.
+- **Defect** D08.15 — found: break on purpose · at: Track A diff · cause: process · made: Day 08 · catchable: break on purpose ·
+  C08.1's first break (the bands worked out on the test's days only) raised an `IndexError`, not an
+  assertion: an error proves nothing. Replaced by an exit mark carrying the close bought.
 - **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

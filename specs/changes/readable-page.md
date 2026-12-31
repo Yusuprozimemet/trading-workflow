@@ -21,20 +21,26 @@ Tick each box in this PR once its evidence is in the PR body; under a box left u
       as 0.62 of the text's size and the closes above 1,000, and no two days or legend texts overlap.
       Test: `DrawingTest.test_no_text_is_cut_off`.
       Red today: the last day, `2026-12-31`, is cut off on the right.
+      broken: S-readable-page.1 the left margin 6 units smaller → AssertionError: -1.3599999999999994 not greater than or equal to 0 : 2,345.04 is cut off on the left
+      broken: S-readable-page.1 the plot 30 units wider → AssertionError: 669.6 not less than or equal to 640.0 : 2026-12-31 is cut off on the right
 - [x] S-readable-page.2 **new** — the first two lines of a strategy's `CHART` have two colours, and
       neither is the price's. Test: `DrawingTest.test_the_two_bands_differ`.
       Red today: `lower` and `upper` are both `darkgray`.
+      broken: S-readable-page.2 both bands in one colour → AssertionError: 2 != 3 : two lines look alike: {'price': 'white', 'lower': '#c98a1b', 'upper': '#c98a1b'}
 - [x] S-readable-page.3 **new** — the style lays the drawings out as a grid, and the page is wide enough for
       two to a row. Test: `PageTest.test_drawings_stand_side_by_side`.
       Red today: the style has no rule for the drawings.
+      broken: S-readable-page.3 a drawing too wide for two to a row → AssertionError: 66.0 not greater than or equal to 81.0 : a row holds one drawing
 - [x] S-readable-page.4 **new** — an idea's page holds its state, then its rule, then the record's
       tables in one closed part, each table with a title, the tries with column names, and no
       row or column name with `_` in it. Test: `PageTest.test_the_verdict_comes_first`.
       Red today: the page has no `record-details` part.
+      broken: S-readable-page.4 the record tables stand open → AssertionError: -1 not greater than 0 : the record's tables are not in a closed part
 - [x] S-readable-page.5 **new** — a page with result cards says its amounts are in the currency of the
       prices, the Stop button says what it ends, and one idea is counted as `1 idea`.
       Test: `PageTest.test_words_say_what_they_mean`.
       Red today: the page says nothing of a currency.
+      broken: S-readable-page.5 one idea counted as ideas → AssertionError: False is not true : 1 ideas: 0 pass, 0 fail, 0 not enough evidence, 0 refused, 1 not yet tested
 
 ## Verify
 

@@ -21,16 +21,22 @@ other.
   idea is not counted against holding — Day 11 says how a pairs idea is judged.
 - The marks of a short sale on a drawing — Day 13.
 - Taking today's check out of `app/future.py`: its reasons are in force (C03.1), and the two
-  checks together cost half as much again as today's alone — H10.2.
+  checks together cost about a fifth more than today's alone (4.9 s and 1.0 s for BBRSI on
+  `invent(1, "random")`, measured at the audit) — H10.2.
+- Checking every day on which a strategy decides to trade, and a planted cheat that acts
+  rarely — H10.4, the maintainer's.
 
 ## Tracks
 
 | Track | Owner | Work |
 |---|---|---|
 | 0 | | the tests that pass before and after: C10.7, C10.9, C10.10 |
-| A | | `short` and `cover` in a strategy file: C10.1, C10.2 |
-| B | | the short sale in the tester: C10.3–C10.6, C10.8 |
-| C | | the cut-off: C10.11–C10.13 |
+| A | | `short` and `cover` in a strategy file, and `run` asking them: C10.1, C10.2 |
+| B | | the short sale in the tester: C10.3–C10.6, C10.8, and C10.7's break |
+| C | | the cut-off: C10.11–C10.13, and the breaks of C10.9 and C10.10 |
+
+Track 0's three holds can only be broken on code that Tracks B and C add, so each break is run,
+and its `broken:` line given, in the PR of the track that adds that code.
 
 ## The rules, exactly
 
@@ -39,7 +45,8 @@ other.
 `sell` do. `load` gives a `Strategy` with the two new fields `short` and `cover`, after `chart` and
 `None` when not given, so that a `Strategy` built from six values still is one; both are `None`
 for a file that has neither. A file with one and not the other is refused:
-`<file>: has short and no cover`, or `<file>: has cover and no short`.
+`<file> has short and no cover`, or `<file> has cover and no short`, with no colon, as `load`
+refuses a file today (`<file> has no sell`); `run`'s refusals keep their colon (C10.2).
 
 **The short sale.** One trade a share is open at a time, bought or sold short. On the decisions
 of the day before, at a day's close, for each share:
@@ -103,7 +110,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `tests/strategies/listed.py`, and as the file's two functions for
       `tests/strategies/listed_short.py`, whose `SETTINGS` list its four kinds of decision as
       `listed.py` lists two. A file with `short` and no `cover` is refused with
-      `<file>: has short and no cover`, and the reverse with `has cover and no short`. Red
+      `<file> has short and no cover`, and the reverse with `has cover and no short`. Red
       today: a `Strategy` has no `short`, and both files load.
       Test: `ShortFileTest.test_the_two_new_parts` and `ShortFileTest.test_one_without_the_other`
       Plan: P24 "A strategy is one small file"
@@ -129,21 +136,26 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C10.5 **new** — With `AAA` at 50.00 on the first five days and 55.00 on the sixth, and a
       short sale decided on day 4: one trade, `at_end` True, `amount` 1,100.00, `cost_bought`
       1.10, `borrow` 0.09, `profit` −102.19, and the values 1,999.00 on day 5 and 1,897.81 on
-      day 6: a loss that is still open on the last day is in the profit. A short sale decided on
-      day 5 trades nothing. Red today: no trade, and a profit of 0.
+      day 6: a loss that is still open on the last day is in the profit. On the same prices, a
+      short sale of `AAA` decided on day 5 and one of `BBB` decided on day 4 give exactly one
+      trade, `BBB`'s, `side` `short`: the one decided on day 5 trades nothing. Red today: no
+      trade, and a profit of 0.
       Test: `ShortSaleTest.test_open_at_the_end` and `ShortSaleTest.test_too_late_to_open`
       Plan: P58 "small trades are checked by hand, one of them with a short sale still open"
 - [ ] C10.6 **new** — On the hand trade's prices: a `sell` decision on day 2 leaves the short
       sale open (the value of day 3 stays 2,198.94), and a `buy` decision on day 2 opens
       nothing; with `AAA` bought on the decision of day 1, a `cover` decision on day 2 sells
-      nothing and a `short` decision on day 2 opens nothing; with `buy` and `short` both on day
-      1, `AAA` is bought. Red today: `run` reads no `short`.
+      nothing and a `short` decision on day 2 opens nothing, and its one trade reads `side`
+      `long` and `borrow` 0.00; with `buy` and `short` both on day 1, `AAA` is bought, `side`
+      `long`; with `AAA` sold short on the decision of day 1, `cover` and `buy` both on day 3
+      buy it back on day 4 and open nothing that day: one trade, `side` `short`. Red today:
+      `run` reads no `short`, and a trade has no `side`.
       Test: `ShortSaleTest.test_one_open_trade_a_share` and `ShortSaleTest.test_the_other_side_closes_nothing`
-      Plan: P55 "only one of the two shares was traded, and the money from a short sale was counted as value"
+      Plan: P58 "small trades are checked by hand"
 - [ ] C10.7 **hold** — Day 2's hand trades stay as they are: `tests/test_tester.py` passes
       unedited, the eight days' profit 39.42 and costs 6.05 among them. To break: in
-      `app/tester.py`, charge the borrowing on a share that is held as well;
-      `HandTradesTest`'s profit is no longer 39.42.
+      `app/tester.py`, on Track B's branch, in its PR, charge the borrowing on a share that is held as
+      well; `HandTradesTest` fails, its values day by day first, then the profit 39.42.
       Plan: P25 "adding one does not change the tester"
 - [ ] C10.8 **new** — `result.to_dict()` gives every trade `side` and `borrow`, the borrowing
       as a text with two decimals; for Day 2's eight days each trade reads `long` and `0.00`
@@ -157,14 +169,17 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       neighbours in the share order, it buys the first when the gap of their logarithms is more
       than 2 deviations under its average of the last 60 days, today included) on
       `invent(seed, "random")`, seeds 1 to 3. True today; Track 0 adds the file and the test.
-      To break, once Track C has merged: compare the cut-off's decisions with those of one day
+      To break, on Track C's branch, in its PR: compare the cut-off's decisions with those of one day
       later (`base[1 : d + 2]`); an honest strategy is then refused.
       Test: `CutOffTest.test_honest_strategies_pass`
       Plan: P29 "If a decision made on or before that day changes too, the idea used the future and is refused."
-- [ ] C10.10 **hold** — The three planted cheats keep the reasons they have today: for
-      `planted/tomorrow.py` on seed 1, C03.1's line, ending `changes when later prices are
-      doubled`; `tests/test_future.py` and `tests/test_planted.py` pass unedited. To break,
-      once Track C has merged: run the cut-off before today's check; the reason then ends
+- [ ] C10.10 **hold** — Today's check still gives the reason first: for
+      `planted/tomorrow.py` on seed 1, C03.1's line whole, ending `changes when later prices are
+      doubled`; `tests/test_future.py`, `tests/test_planted.py` and the four tests that compare
+      that line whole (two in `tests/test_final.py`, one each in `tests/test_ideas.py` and `tests/test_tester.py`)
+      pass unedited. The other two planted cheats are checked by the prefix
+      `used the future: ` only, as today, and are not claimed here. To break,
+      on Track C's branch, in its PR: run the cut-off before today's check; the reason then ends
       `are taken away`.
       Plan: P05 "Refused, with the reason"
 - [ ] C10.11 **new** — Three strategy files that today's check lets through are refused on
@@ -191,12 +206,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 
 ## Verify
 ```bash
-python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester tests.test_future tests.test_strategy
+python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester tests.test_future tests.test_strategy tests.test_planted tests.test_final tests.test_ideas
 ```
 
 ## Notes
-- **Provisional.** Written on 31 Dec 2026 with Days 9 and 11 to 13. Not read by the
-  spec-auditor: it reads this spec at the start of the Day.
+- Written on 31 Dec 2026 with Days 9 and 11 to 13; read against the code by the plan-auditor
+  (Phase 5) and the spec-auditor at the start of the Day, 31 Dec 2026, and changed in this Day's
+  spec-change PR (D10.4 to D10.19; D10.14 to D10.19 are the recheck's findings on this PR's own fixes).
 - Picks up H02.1: selling a share that is not owned, the 2% a year, and a hand trade whose short
   sale is still open.
 - **Decided here, not in `plan.md`:** 2% a year is charged as 0.02 ÷ 252 of the short sale's
@@ -223,20 +239,57 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   `app/future.py` once the planted cheats of pairs and trend have run through both.
 - **Hand-off** H10.3 → Day 11: a strategy that sells short is judged how; the page's tables
   show `above_holding` for every idea today.
-- **Hand-off** H10.4 → Day 10's spec-auditor, from the architecture-auditor at the end of Phase 2: a rare
+- **Hand-off** H10.4 → the maintainer, before BBRSI's final test (H11.6), from the architecture-auditor at the end of Phase 2: a rare
   cheat passes the future check. `_days_checked` (`app/future.py`) takes day 31, every 397th day after it
   and the last day but one, and this Day keeps those days. The auditor's cheat buys after a sharp fall
   only if the day after tomorrow rises; at three thresholds it got the verdict `pass` in 21, 15 and 8
   of the 100 worthless price sets (seeds 1000 to 1099), and 19, 9 and 4 of those got through a cut-off
   on the same days too. `plan.md` promises "Refused". To settle: check the days on which the strategy
   decides to trade as well, what that costs in time (H10.1), and a planted cheat that acts rarely.
-- **Hand-off** H10.5 → Day 10's spec-auditor, from the same report: `try_older` and `lock` run the future
+  Day 10's spec-auditor measured the cost and this Day does not take it: BBRSI decides on 2,237
+  of 2,869 days and one `_decide` takes 0.053 s, so every deciding day, with the cut-off, is about 6 minutes a
+  check, times Day 6's 300 runs; the about 231 days that open a trade are about 37 s a check.
+  Until it is settled, `Refused` holds for a cheat that acts on one of the nine days checked,
+  not for one that acts rarely: a known limit, which no criterion of this Day claims.
+- **Hand-off** H10.5 → the maintainer, before BBRSI's final test (H11.6), from the same report: `try_older` and `lock` run the future
   check on the older prices only (`app/ideas.py`), and `final` never runs it, so a strategy that cheats
   only on the newer prices is not refused. Whether a refusal there uses up the one opening of the
-  newer prices is the maintainer's to decide: record it, do not choose it.
+  newer prices is the maintainer's to decide: record it, do not choose it. It is decided before
+  BBRSI's final test, which H11.6 lets run from 1 Jan 2027: once that test has opened the newer
+  prices without the check, adding the check to `final` comes too late for BBRSI.
+- **Hand-off** H10.6 → the maintainer, a plan change: `plan.md` says a strategy is one small file
+  "with three parts" (P24, which C10.1 serves); with `short` and `cover` it may have five.
+  Decided before Track A merges, since Track A is where a file gains the two parts.
 - **Defect** D10.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · nothing said where `short` and `cover` stand in a `Strategy` or that they
   have defaults; `tests/test_future.py`, which C10.10 keeps unedited, builds one from six values.
 - **Defect** D10.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · H10.1 asked whether a Day 2 test compares a trade's keys whole; one does,
   against `Trade._fields`.
 - **Defect** D10.3 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · C10.9's break compared `d + 2` days with `d + 1`: numpy raises on the two
   shapes, so the test would fail by an error and not refuse an honest strategy.
+- **Defect** D10.4 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · C10.6's `test_the_other_side_closes_nothing` was
+  green whole on `main`: a `run` that reads no `short` or `cover` already sells nothing on `cover`,
+  opens nothing on `short` and buys on `buy` with `short`; it now checks `side` and `borrow` too.
+- **Defect** D10.5 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · C10.5's `test_too_late_to_open` was green whole on
+  `main`: no short trades anywhere today; it now has a short of `BBB` that does trade.
+- **Defect** D10.6 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · H10.4 and H10.5 were addressed to this Day's
+  spec-auditor, which only reports, and taken by no criterion; both now go to the maintainer, before BBRSI's final test.
+- **Defect** D10.7 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · the breaks of Track 0's three holds need code of
+  Tracks B and C, and no track ran them; C10.7's break named the profit, while the values fail first.
+- **Defect** D10.8 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · C10.10 claimed all three planted cheats keep their
+  reasons, but only `tomorrow.py`'s is compared whole; three more tests compare C03.1's line whole.
+- **Defect** D10.9 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · no criterion tried "a share whose trade closed that
+  day opens none that day" for a short sale, which Day 11 leans on; C10.6 now does.
+- **Defect** D10.10 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · C10.6's `Plan:` line named P55, the pairs
+  mistake, which it does not check; now P58.
+- **Defect** D10.11 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · the half-file refusals had a colon that `load`'s
+  refusals do not; the spec now picks `load`'s form on purpose. C10.1's P24 quotes "three parts" (H10.6).
+- **Defect** D10.12 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · "half as much again" for the cut-off's cost was
+  measured at about a fifth (plan-auditor).
+- **Defect** D10.13 — found: auditor · at: audit · cause: spec · made: Day 10 · catchable: auditor · H10.5 set no time for the maintainer's decision,
+  though BBRSI's final test may run first (H11.6) (plan-auditor).
+- **Defect** D10.14 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · H10.4's costs, as this PR first wrote them, counted today's check only; with the cut-off they are about 6 minutes and 37 s.
+- **Defect** D10.15 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · the holds' breaks said "once Track B/C has merged" while the table put them in those tracks' PRs; now "on the track's branch, in its PR".
+- **Defect** D10.16 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · Verify ran none of the three test files C10.10 now holds; it runs `test_planted`, `test_final` and `test_ideas` too.
+- **Defect** D10.17 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · C10.10 said three tests compare C03.1's line whole; there are four, in three files.
+- **Defect** D10.18 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · C10.6's P58 quote named a short sale still open at the end, which only C10.5 has; it now quotes "small trades are checked by hand".
+- **Defect** D10.19 — found: auditor · at: recheck · cause: spec · made: Day 10 · catchable: spec-change PR · H10.6, as this PR first wrote it, set no time for the maintainer's decision; now before Track A merges.

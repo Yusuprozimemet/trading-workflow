@@ -140,18 +140,22 @@ in a `<details data-part="all-charts">` with no `open`.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C09.1 **new** — `/` and an idea's page each hold exactly one `<style` block, before
+- [x] C09.1 **new** — `/` and an idea's page each hold exactly one `<style` block, before
       the page's first visible element, and no `<link`, `@import` or `url(`. The block names the classes `good`, `bad`,
       `plain`, `card`, `label` and `value`. Red today: `/` holds no `<style`.
       Test: `StyleTest.test_one_block_and_nothing_from_outside`
       Plan: none — `plan.md` says what the page shows, not how it looks
-- [ ] C09.2 **new** — `words.money` and `words.chance` give the texts of "The words" for
+      Evidence: `StyleTest.test_one_block_and_nothing_from_outside` (#110), seen red first on `4be54b6`'s code.
+      broken: the style block left out of the head → AssertionError: False is not true : the list holds no <style
+- [x] C09.2 **new** — `words.money` and `words.chance` give the texts of "The words" for
       their inputs, and each raises `ValueError` for `abc` and `nan`;
       `money` of `-0.004` is `0.00` and `chance` of `0.0996` is `10%`. Red today: there is no
       `app/words.py`.
       Test: `WordsTest.test_money` and `WordsTest.test_chance`
       Plan: P09 "Every number comes from tested code"
-- [ ] C09.3 **new** — In the home of Day 7's six ideas, the page of the idea with a verdict has
+      Evidence: `WordsTest.test_money` and `WordsTest.test_chance` (#110), seen red first on `4be54b6`'s code (no `app/words.py`: `FAILED (errors=2)`).
+      broken: an amount rounded half to even → AssertionError: '793.12' != '793.13'
+- [x] C09.3 **new** — In the home of Day 7's six ideas, the page of the idea with a verdict has
       a summary with seven cards in the order of `FINAL_FIELDS`; each card's `data-record` equals,
       character for character, the text of the same field in the table `data-part="final"`, and
       its value equals `money` or `chance` of that text for the five numbers and the text itself
@@ -159,14 +163,19 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       settings' names apart. Red today: the page has no `data-part="summary"`.
       Test: `SummaryTest.test_cards_match_the_record`
       Plan: P21 "Every number on it matches the record"
-- [ ] C09.4 **new** — The state's class is `good` on the page of the idea with the verdict
+      Evidence: `SummaryTest.test_cards_match_the_record` (#110), seen red first on `4be54b6`'s code.
+      broken: a chance shown as money → AssertionError: '0.01' != '1.2%'
+- [x] C09.4 **new** — The state's class is `good` on the page of the idea with the verdict
       `pass`, `bad` on the refused one's and on one whose verdict is `fail`, and `plain` on the
       proposed, the approved, the failed and the locked ones'; its text is the state `/` shows
       for that idea. The failed idea's summary has the four cards of its second try,
       and its settings read that try's `days`, 5, not the card's 3; the proposed one's has no card. Red today: no page has `data-part="state"`.
       Test: `SummaryTest.test_the_state_and_its_class` and `SummaryTest.test_the_last_try`
       Plan: P20 "ideas, verdicts"
-- [ ] C09.5 **new** — For an idea with two tries and a final test whose record files the test
+      Evidence: `SummaryTest.test_the_state_and_its_class` and `SummaryTest.test_the_last_try` (#110), seen red first on `4be54b6`'s code.
+      broken: a failed verdict shown plain → AssertionError: 'plain' != 'bad'
+      broken: the first try shown in place of the last → AssertionError: Lists differ: ['1', '12', '-41.50', 'failed'] != ['2', '9', '-12.25', 'failed']
+- [x] C09.5 **new** — For an idea with two tries and a final test whose record files the test
       writes with 3, 0 and 2 trades, its page has three `<details>` named `trades-try-1`,
       `trades-try-2` and `trades-final`, none with `open`, their summaries reading `try-1: 3
       trades`, `try-2: 0 trades` and `final: 2 trades`, and each row's six texts equal the file's
@@ -176,7 +185,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       reads `final: the record file cannot be read`. Red today: the page holds no `<details`.
       Test: `TradesTest.test_each_test_lists_its_trades`
       Plan: P21 "Every number on it matches the record"
-- [ ] C09.6 **new** — For an idea whose `card.json` is taken away, for one whose card is the
+      Evidence: `TradesTest.test_each_test_lists_its_trades` (#113), seen red first on `f0e4547`'s code.
+      broken: a test's trades part shown open → AssertionError: True is not false : idea page three-tests trades-try-1 is open
+      broken: a test with a file that cannot be read given no part → AssertionError: 'trades-final' not found in ['trades-try-1', 'trades-try-2'] : idea page three-tests final
+      broken: a trades part that asks its file for days → AssertionError: Lists differ: ['try-1: 3 trades', 'try-2: the record file cannot be read', 'final: 2 trades'] != ['try-1: 3 trades', 'try-2: 0 trades', 'final: 2 trades']
+- [x] C09.6 **new** — For an idea whose `card.json` is taken away, for one whose card is the
       text `not json`, and for one whose card is `{}`, `/idea/<name>` answers 500 with `<name>: the card cannot be read` and `/`
       answers 200 with that idea's row, its `kind` empty; with the server
       started with `--prices`, the address of a drawing of a test the record has answers 500
@@ -188,7 +201,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       answers 200 today.
       Test: `UnreadableCardTest.test_a_card_that_cannot_be_read`
       Plan: P11 "Every idea is counted"
-- [ ] C09.7 **new** — For the eight days of Day 2 drawn for `AAA`, the lines and marks inside
+      Evidence: `UnreadableCardTest.test_a_card_that_cannot_be_read` (#113), seen red first on `f0e4547`'s code (`the page gave no answer`).
+      broken: an unreadable card shown on the list as an error → AssertionError: False is not true : the page gave no answer: the list page
+      broken: a card with no kind read as a card → AssertionError: 200 != 500 : idea page empty-card answered another status
+- [x] C09.7 **new** — For the eight days of Day 2 drawn for `AAA`, the lines and marks inside
       the plot of `figure.framed` equal those of `chart.svg`: the same classes in the same
       order, the same `points`, `cx`, `cy`, `data-day` and `data-close`; the root's `viewBox` is
       `0 0 640 320` and it has no `preserveAspectRatio`; the plot's `viewBox` is `0 0 7 400`
@@ -197,32 +213,44 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Red today: there is no `app/figure.py`.
       Test: `FigureTest.test_the_plot_is_the_drawing`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C09.8 **new** — The same drawing's title reads `AAA · try-1 · 2 trades`; its five days
+      Evidence: `FigureTest.test_the_plot_is_the_drawing` (#116), seen red first on `ac4a198`'s code (no `app/figure.py`).
+      broken: a mark with no stroke of its colour → AssertionError: False is not true : a mark's stroke is not its fill
+- [x] C09.8 **new** — The same drawing's title reads `AAA · try-1 · 2 trades`; its five days
       read 2024-01-02, 2024-01-03, 2024-01-05, 2024-01-09 and 2024-01-11 (days number 0, 1, 3, 5
       and 7 of Day 2's eight) with rising `x`; its three closes read `24.00`, `22.00` and `19.99`: the highest
       and the lowest of `AAA`'s eight closes and their middle, 21.995, rounded half up as money
       is everywhere here; the highest has the smallest `y`. A test of three days has three days' texts. Red today: there is no `app/figure.py`.
       Test: `FigureTest.test_title_days_and_closes` and `FigureTest.test_a_short_test`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C09.9 **new** — BBRSI's drawing has the five legend texts `price`, `lower`, `upper`,
+      Evidence: `FigureTest.test_title_days_and_closes` and `FigureTest.test_a_short_test` (#116), seen red first on `ac4a198`'s code (no `app/figure.py`).
+      broken: the middle close worked out in floats → AssertionError: Lists differ: ['24.00', '21.99', '19.99'] != ['24.00', '22.00', '19.99']
+      broken: five days drawn for a test of three → AssertionError: Lists differ: ['2024-01-02', '2024-01-02', '2024-01-03', '2024-01-03', '2024-01-04'] != ['2024-01-02', '2024-01-03', '2024-01-04']
+- [x] C09.9 **new** — BBRSI's drawing has the five legend texts `price`, `lower`, `upper`,
       `entry`, `exit`, in that order; the drawing of a strategy with no `CHART` has three. Red
       today: there is no `app/figure.py`.
       Test: `FigureTest.test_the_legend`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C09.10 **hold** — Day 7's and Day 8's tests pass with the summary, the trades and the
+      Evidence: `FigureTest.test_the_legend` (#116), seen red first on `ac4a198`'s code (no `app/figure.py`).
+      broken: a legend without the strategy's lines → AssertionError: Lists differ: ['price', 'entry', 'exit'] != ['price', 'lower', 'upper', 'entry', 'exit']
+- [x] C09.10 **hold** — Day 7's and Day 8's tests pass with the summary, the trades and the
       style on the page, and `git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py
       tests/test_buttons.py` prints nothing: the record's own texts stay in their tables. To
       break: in `app/page.py`'s `_text`, give `luck` through `words.chance`, imported in the break;
       `IdeaPageTest.test_the_page_reads_the_record` fails.
       Plan: P21 "Every number on it matches the record"
-- [ ] C09.11 **new** — Through `serve --prices`, a drawing linked from an idea's page is the
+      Evidence: the Verify block on `a33b50d` ran Day 7's and Day 8's tests green with the Day's tests (50 tests, OK), and `git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_buttons.py` printed nothing; broken in #110.
+      broken: luck given through chance in the record's table → AssertionError: '1.2%' != '0.012345678'
+- [x] C09.11 **new** — Through `serve --prices`, a drawing linked from an idea's page is the
       framed one: its root's `viewBox` is `0 0 640 320`, it has a title, and it holds no
       `<script` and `http://` exactly once. Day 8's `tests/test_chart.py` passes unedited
       (C08.4, C08.5, C08.14). Red today: the root's `viewBox` is Day 8's,
       `0 0 <days − 1> 400`.
       Test: `FigureTest.test_the_server_sends_the_frame`
       Plan: P12 "stay on this computer"
-- [ ] C09.12 **new** — With `--prices`, the page of an idea with two tries and no verdict holds
+      Evidence: `FigureTest.test_the_server_sends_the_frame` (#116), seen red first on `ac4a198`'s code (`viewBox is 0 0 2303 400`); Day 8's `tests/test_chart.py` passes unedited (the diff above is empty).
+      broken: the server sends the drawing without its frame → AssertionError: False is not true : the drawing's root viewBox is 0 0 2303 400
+      broken: a script in the framed drawing → AssertionError: False is not true : the drawing holds a script
+- [x] C09.12 **new** — With `--prices`, the page of an idea with two tries and no verdict holds
       a `chart-grid` with one `<img>` for each share of its card, each `src` an address of
       `try-2` that answers 200 with the type `image/svg+xml`, and no `src` or `href` leaves
       `127.0.0.1`; with a verdict, the grid's are the final test's. The links to every test's
@@ -231,7 +259,13 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       true today. Red today: the page holds no `<img`.
       Test: `GridTest.test_the_last_test_is_shown`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C09.13 **new** — Through `serve --prices`, with one day of the test taken out of every
+      Evidence: `GridTest.test_the_last_test_is_shown` (#119), seen red first on `5eb068c`'s code (`the page holds no <img`).
+      broken: the list of every chart starts open → AssertionError: False is not true : the all-charts details starts open
+      broken: a page with no test yet fails → FAILED (errors=1)
+      broken: a link in the grid → AssertionError: Lists differ: ['/'] != []
+      broken: a grid on the page without prices → AssertionError: False is not true : the page without prices holds a grid
+      broken: the grid shows the first test → AssertionError: False is not true : the grid's sources are not the try-2 drawings
+- [x] C09.13 **new** — Through `serve --prices`, with one day of the test taken out of every
       share's file in the folder, the address of that test's drawing answers 500 with
       `<share>: the folder has no price for <day>`, naming that day; with the test's record file
       as `{}`, as `[]` and as `not json`, it answers 500 with `<test>: the record file cannot be
@@ -239,6 +273,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       which answers 500 with the reader's own text, `Expecting value: line 1 column 1 (char 0)`.
       Test: `UnreadableCardTest.test_a_drawing_that_cannot_be_made`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
+      Evidence: `UnreadableCardTest.test_a_drawing_that_cannot_be_made` (#113), seen red first on `f0e4547`'s code (`the page gave no answer`).
+      broken: a day the folder lacks not looked for → AssertionError: False is not true : the page gave no answer: drawing dip-chart final S01
+      broken: a drawing's record file read without its days and trades → AssertionError: False is not true : the page gave no answer: drawing dip-chart final S01 of {}
+      broken: the last day the folder lacks named, not the first → AssertionError: 'S01: the folder has no price for 2025-12-04' != 'S01: the folder has no price for 2025-12-02'
 
 ## Verify
 ```bash
@@ -294,6 +332,25 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
 - The new tests' files: `StyleTest` and `SummaryTest` in `tests/test_summary.py`, `WordsTest` in
   `tests/test_words.py`, `TradesTest` and `UnreadableCardTest` in `tests/test_trades.py`,
   `FigureTest` and `GridTest` in `tests/test_figure.py`. None goes into a file C09.10 keeps.
+- **Closed** on 31 Dec 2026 on `a33b50d`: 13 of 13 criteria ticked, 12 `new` and 1 `hold`
+  (C09.10), with the 25 `broken:` lines the tracks recorded with `break.py --record`
+  (`break-lines.py --spec` read 0 of 0 before, 25 of 25 now). C09.2's `WordsTest.test_chance` has no
+  break of its own; `WordsTest.test_money`, the criterion's other test, is broken. The Verify block ran 50 tests, OK, and its `git diff --stat` printed nothing.
+- **Departures:** no criterion departs from its text. Three of the four tracks carry an
+  `Oversized:` line (547, 692 and 406 changed lines; D09.32, D09.37), the repository's first; and
+  C09.8's highest and lowest close are taken in `framed` itself, as the spec says, after the brief
+  had them from `chart.drawn` (D09.42).
+- **Relabelled blind** (Phase 2's last close, by H09.3 and `plan.md`'s "Days 7-9"; Day 9 only,
+  52 Defect lines, Days 7 and 8 relabelled at Day 8's close): the defect-rater agrees on the stage
+  of 42, the cause of 32 and the day of 52. The ten stage disagreements (D09.2 to D09.10, D09.21)
+  are found at the spec-change PR, before it merged and before any code: kept, as D08.11 was; both
+  readings are true of them. Of the 20 cause disagreements, five are tests that let wrong code pass,
+  found in a track's diff (D09.38, D09.39, D09.44, D09.49, D09.50): changed to `implementation`
+  here, as D07.14 was. Faults in a track's brief found before code (D09.27 to D09.30, D09.33,
+  D09.34, D09.36, D09.42, D09.47, D09.48) are kept `process`, as Phase 1 and Day 8 kept them (H06.3,
+  still open); D09.35, D09.46 and D09.52 (a test's report fitted to `seen-red.py` and `break.py`)
+  keep `process`, as D04.18 and D07.11 did. D09.32 and D09.37 (rater: `process`) keep `spec`: the
+  spec's track table is where a track's size is set, and nothing in it sized one.
 - **Defect** D09.1 — found: spec-change PR · at: spec-change PR · cause: process · made: Day 09 ·
   catchable: spec-change PR · the five specs were committed on an area branch, `specs/days-09-to-13`;
   "Criteria keep their wording" refuses a spec added outside a `day-NN/spec-` branch, and
@@ -402,10 +459,10 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
 - **Defect** D09.37 — found: self · at: Track B diff · cause: spec · made: Day 09 · catchable: spec-change PR · same-as: D09.32 ·
   Track B came to 692 changed lines, 444 of them its test file; nothing sized the track
   before it was built. It carries an `Oversized:` line.
-- **Defect** D09.38 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+- **Defect** D09.38 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 09 · catchable: track-reviewer ·
   C09.13's test took one day out of the folder, so an answer naming any day it lacks, not the
   first, passed. It takes two out now and expects the earlier.
-- **Defect** D09.39 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+- **Defect** D09.39 — found: track-reviewer · at: Track B diff · cause: implementation · made: Day 09 · catchable: track-reviewer ·
   every record file of C09.5's test held `days`, so a trades part that asked its file for `days`
   as a drawing does passed. `try-2`'s file holds `trades` only now.
 - **Defect** D09.40 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
@@ -423,7 +480,7 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
   moving `chart.svg`'s end into `drawn` and stroking the marks left two of Day 8's breaks finding
   their text 0 and 2 times; "a line's width stretched with the drawing" is recorded again with a
   find that occurs once, and "a script in the drawing" is retired, with a new break in `app/figure.py`.
-- **Defect** D09.44 — found: track-reviewer · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+- **Defect** D09.44 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 09 · catchable: track-reviewer ·
   no test saw the legend leave out `entry` and `exit` for a share with no trade, nor the marks'
   stroke width of 6. `test_a_short_test` checks the first and `test_the_plot_is_the_drawing` the second now.
 - **Defect** D09.45 — found: track-reviewer · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
@@ -438,10 +495,10 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
 - **Defect** D09.48 — found: track-reviewer · at: Track D brief · cause: process · made: Day 09 · catchable: track-reviewer ·
   the brief left `tests/test_figure.py`'s docstring naming C09.7–C09.9 and C09.11 only, with
   `GridTest` in the file.
-- **Defect** D09.49 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+- **Defect** D09.49 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 09 · catchable: track-reviewer ·
   no test served an idea approved and not yet tried with prices: without `_grid`'s guard its page
   failed and nothing went red. The test serves one first now.
-- **Defect** D09.50 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+- **Defect** D09.50 — found: track-reviewer · at: Track D diff · cause: implementation · made: Day 09 · catchable: track-reviewer ·
   a link in the grid not ending in `.svg`, or the grid inside the closed list, passed the test. It
   checks both now.
 - **Defect** D09.51 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·

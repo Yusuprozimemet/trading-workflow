@@ -145,7 +145,7 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
   so that `PANEL` is treated alike; whether a pairs idea's page (Day 9's grid) asks for forty
   drawings where twenty are enough; and Day 9's `figure.framed` as built, which this spec
   knows only from its own spec.
-- **Hand-off** H13.2 → the maintainer: this is Phase 5's last Day. After its close come the
+- **Hand-off** H13.2 → the maintainer: Day 14 is Phase 5's last Day. After its close come the
   plan-auditor on Phase 5 and the outside review; Phases 3, 4 and 6 have no Day yet.
 - **Defect** D13.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 13 · catchable: spec-change PR · nothing said where `panel` stands in a `Strategy` or that it has a
   default; `tests/test_future.py` and `checks/pass_mark_trend.py` build one from six values.

@@ -290,9 +290,10 @@ Not checked:
 The phases are broken into day specs in [`specs/`](specs/). Read
 [`specs/README.md`](specs/README.md) for the workflow. Phases 3, 4 and 6 get their Days when the
 maintainer chooses one. At the stop after Day 8 the maintainer chose a ninth Day for Phase 2, a
-page that reads well, and then Phase 5 (2026-12-31).
+page that reads well, and then Phase 5 (2026-12-31); the same day they asked for an interactive
+chart, Phase 5's last Day.
 
 1. Phase 0: Days 1-3.
 2. Phase 1: Days 4-6.
 3. Phase 2: Days 7-9. **Stop and evaluate.**
-4. Phase 5: Days 10-13.
+4. Phase 5: Days 10-14.

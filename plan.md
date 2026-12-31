@@ -288,6 +288,12 @@ Not checked:
 - Which news source may be used, and whether it is free. The three feeds from the old notebooks
   are the first to look at; their terms have not been read. Both are settled before Phase 6.
 
+## Course correction after Phase 2
+
+Decided by the maintainer on 31 Dec 2026, after Day 9's close: the work goes on with Phase 5. Days 10 to
+13 come first; it stops again after Day 13. Then Day 14's spec is audited, and BBRSI has its final test
+before the real pairs idea is proposed. No commitment changes.
+
 ## Day-by-day specs
 
 The phases are broken into day specs in [`specs/`](specs/). Read
@@ -299,4 +305,5 @@ chart, Phase 5's last Day.
 1. Phase 0: Days 1-3.
 2. Phase 1: Days 4-6.
 3. Phase 2: Days 7-9. **Stop and evaluate.**
-4. Phase 5: Days 10-14.
+4. Phase 5: Days 10-13. **Stop and evaluate.**
+5. Phase 5: Day 14.

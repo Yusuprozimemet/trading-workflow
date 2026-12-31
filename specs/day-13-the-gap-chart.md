@@ -152,6 +152,9 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
   300; of C13.6's seven legend texts the last ends at x 748 in a drawing 640 wide; the dark ground
   is 320 high where the drawing becomes 480; and `chart.colours` gives a `PANEL` name no colour.
   `tests/test_reading.py` looks for cut-off texts on BBRSI's drawing only, and C13.9 does not name it.
+- **Hand-off** H13.4 → Day 13's spec-auditor, from the agentic-engineering-auditor: Day 9's checks read
+  the drawing's text, all passed, and the page still did not read well (#124). Before the close, somebody
+  looks at a picture of the gap chart in a browser: say in the spec who does, and when.
 - **Hand-off** H13.2 → the maintainer: Day 14 is Phase 5's last Day. After its close come the
   plan-auditor on Phase 5 and the outside review; Phases 3, 4 and 6 have no Day yet.
 - **Defect** D13.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 13 · catchable: spec-change PR · nothing said where `panel` stands in a `Strategy` or that it has a

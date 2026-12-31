@@ -299,7 +299,9 @@ def _idea_page(home, name, events, prices_given, token):
     if not prices_given:
         page.append("<p>no prices given: no charts</p>\n")
     else:
-        page.append(drawings._charts(name, card, _tests(mine)))
+        tests = _tests(mine)
+        page.append(drawings._grid(name, card, tests))
+        page.append(drawings._charts(name, card, tests))
     return "".join(page)
 
 

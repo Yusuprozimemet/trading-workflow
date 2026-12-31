@@ -1,10 +1,13 @@
-"""Day 09, C09.7-C09.9 and C09.11: the frame of a drawing, app/figure.py.
+"""Day 09, C09.7-C09.9, C09.11 and C09.12: the frame of a drawing, app/figure.py,
+and the small charts on an idea's page.
 
 The app is imported inside each test, so a missing module fails the test and not the run.
 Every price is invented, and every home is a temporary folder outside the repository.
 """
 
+import html.parser
 import importlib
+import json
 import pathlib
 import re
 import tempfile
@@ -254,3 +257,188 @@ class FigureTest(unittest.TestCase):
         self.assertEqual(
             body.count("http://"), 1, "the drawing does not hold one address"
         )
+
+
+class _Parts(html.parser.HTMLParser):
+    # the page's grids, its links and the drawings' links in the details, as the page holds them
+    def __init__(self):
+        super().__init__()
+        self.stack = []  # the open div and details tags, each with its data-part
+        self.grids = []  # one list of (src, alt) per grid
+        self.values = []  # every src and href value on the page
+        self.svg_links = []  # (href, inside the all-charts details) for each .svg href
+        self.all_charts_tags = []  # the start tag attributes of each all-charts details
+        self.grid_hrefs = []  # each href met inside a grid
+        self.grid_in_details = []  # for each grid, whether it is inside the all-charts details
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for name in ("src", "href"):
+            if attrs.get(name) is not None:
+                self.values.append(attrs[name])
+        part = attrs.get("data-part")
+        if tag == "div" and part == "chart-grid":
+            self.grids.append([])
+            self.grid_in_details.append(self._inside("all-charts"))
+        if attrs.get("href") is not None and self._inside("chart-grid"):
+            self.grid_hrefs.append(attrs["href"])
+        if tag == "img" and self._inside("chart-grid"):
+            self.grids[-1].append((attrs.get("src"), attrs.get("alt")))
+        if tag == "details" and part == "all-charts":
+            self.all_charts_tags.append(attrs)
+        href = attrs.get("href") or ""
+        if tag == "a" and href.endswith(".svg"):
+            self.svg_links.append((href, self._inside("all-charts")))
+        if tag in ("div", "details"):
+            self.stack.append((tag, part))
+
+    def handle_endtag(self, tag):
+        if tag in ("div", "details") and self.stack:
+            self.stack.pop()
+
+    def _inside(self, part):
+        return any(p == part for _, p in self.stack)
+
+
+def _serve(test, home, folder=None):
+    # the page's server on a free port, stopped by a cleanup of the test
+    the_server = importlib.import_module("app.page").server(home, 0, prices=folder)
+    thread = threading.Thread(target=the_server.serve_forever, daemon=True)
+    thread.start()
+
+    def stop():
+        the_server.shutdown()
+        the_server.server_close()
+        thread.join(10)
+
+    test.addCleanup(stop)
+    return the_server.server_address[1]
+
+
+def _home(test):
+    # one idea, approved and not yet tried, and invented prices saved in a folder of the home
+    import app.ideas
+    import app.prices
+    import app.strategy
+
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    tmp_path = pathlib.Path(tmp.name)
+    home = tmp_path / "home"
+    folder = tmp_path / "prices"
+    home.mkdir(parents=True)
+    strategy = ROOT / "strategies" / "bbrsi.py"
+    settings = app.strategy.load(strategy).settings
+    card = {
+        "name": NAME,
+        "kind": "dip",
+        "rule": "buy when the price falls below the lower band",
+        "reason": "an invented reason",
+        "strategy": str(strategy),
+        "settings": settings,
+        "shares": ["S01", "S02"],
+    }
+    card_file = tmp_path / "new-idea.json"
+    card_file.write_bytes(json.dumps(card).encode("utf8"))
+    prices = app.prices.invent(5000, "dip")
+    app.ideas.propose(home, card_file, test_chart.TODAY)
+    app.ideas.approve(home, NAME, test_chart.TODAY)
+    app.prices.save(prices, folder)
+    return home, folder, prices, settings
+
+
+def _page(test, port):
+    # the idea's page as the server sends it, and the parts of it
+    _, _, body = test_chart._get(port, f"/idea/{NAME}")
+    parts = _Parts()
+    parts.feed(body)
+    return body, parts
+
+
+def _check_grid(test, parts, last, shares):
+    # the page holds one grid, with one image of each share of the last test
+    test.assertEqual(
+        len(parts.grids), 1, f"the page holds {len(parts.grids)} grids, not one"
+    )
+    srcs = [src for src, _ in parts.grids[0]]
+    alts = [alt for _, alt in parts.grids[0]]
+    test.assertTrue(
+        srcs == [f"/idea/{NAME}/{last}/{share}.svg" for share in shares],
+        f"the grid's sources are not the {last} drawings",
+    )
+    test.assertTrue(
+        alts == [f"{last} {share}" for share in shares],
+        f"the grid's alt texts are not the {last} drawings",
+    )
+    test.assertEqual(parts.grid_hrefs, [], "the grid holds a link")
+    test.assertEqual(
+        parts.grid_in_details, [False], "the grid is inside the all-charts details"
+    )
+    return srcs
+
+
+def _check_links(test, port, parts, srcs):
+    # every image answers as an SVG, and no link leaves this computer
+    for src in srcs:
+        status, kind, _ = test_chart._get(port, src)
+        test.assertEqual(status, 200, f"{src} did not answer 200")
+        test.assertEqual(kind, "image/svg+xml", f"{src} is not sent as an SVG")
+    for value in parts.values:
+        local = value.startswith("/") and not value.startswith("//")
+        test.assertTrue(
+            local or value.startswith(("http://127.0.0.1:", "http://127.0.0.1/")),
+            f"a link leaves the computer: {value}",
+        )
+
+
+class GridTest(unittest.TestCase):
+    def test_the_last_test_is_shown(self):
+        import app.ideas
+
+        home, folder, prices, settings = _home(self)
+        port = _serve(self, home, str(folder))
+        status, _, body = test_chart._get(port, f"/idea/{NAME}")
+        self.assertEqual(status, 200, "the page of an idea not yet tried is not 200")
+        self.assertTrue(
+            "chart-grid" not in body, "the page of an idea not yet tried holds a grid"
+        )
+        app.ideas.try_older(home, NAME, prices, test_chart.TODAY)
+        app.ideas.try_older(home, NAME, prices, test_chart.TODAY, settings=settings)
+        body, parts = _page(self, port)
+        self.assertTrue("<img" in body, "the page holds no <img")
+        srcs = _check_grid(self, parts, "try-2", ["S01", "S02"])
+        _check_links(self, port, parts, srcs)
+        hrefs = sorted(href for href, _ in parts.svg_links)
+        self.assertEqual(
+            hrefs,
+            sorted(
+                f"/idea/{NAME}/{test}/{share}.svg"
+                for test in ("try-1", "try-2")
+                for share in ("S01", "S02")
+            ),
+            "the drawings' links differ from the four of the two tries",
+        )
+        self.assertTrue(
+            all(inside for _, inside in parts.svg_links),
+            "a drawing's link is not inside the all-charts details",
+        )
+        self.assertEqual(
+            len(parts.all_charts_tags),
+            1,
+            "the page does not hold one all-charts details",
+        )
+        self.assertTrue(
+            "open" not in parts.all_charts_tags[0],
+            "the all-charts details starts open",
+        )
+        app.ideas.lock(home, NAME, prices, test_chart.TODAY)
+        app.ideas.final(home, NAME, prices, test_chart.TODAY)
+        port = _serve(self, home, str(folder))
+        _, parts = _page(self, port)
+        _check_grid(self, parts, "final", ["S01", "S02"])
+        port = _serve(self, home)
+        body, _ = _page(self, port)
+        self.assertTrue(
+            "chart-grid" not in body, "the page without prices holds a grid"
+        )
+        self.assertTrue("<img" not in body, "the page without prices holds an <img")

@@ -8,6 +8,9 @@ import html
 import numpy as np
 
 HEIGHT = 400
+# SVG fills a line as a black shape unless it is told not to, so each line and mark names its colour
+PRICE_COLOUR, BAND_COLOUR = "black", "darkgray"
+MARK_COLOURS = {"entry": "blue", "exit": "orangered"}
 
 
 def svg(prices, strategy, settings, result, share):
@@ -42,7 +45,12 @@ def _polyline(name, line, high, low):
     points = " ".join(
         f"{k:.2f},{_place(v, high, low)}" for k, v in enumerate(line) if not np.isnan(v)
     )
-    return f'<polyline class="{html.escape(name)}" points="{points}"/>\n'
+    colour = PRICE_COLOUR if name == "price" else BAND_COLOUR
+    # the drawing is stretched to its window; the line's width is not
+    return (
+        f'<polyline class="{html.escape(name)}" fill="none" stroke="{colour}" '
+        f'vector-effect="non-scaling-stroke" points="{points}"/>\n'
+    )
 
 
 def _place(value, high, low):
@@ -65,7 +73,7 @@ def _marks(trades, share, days, high, low):
             x = f"{days.index(day):.2f}"
             y = _place(float(close), high, low)
             marks.append(
-                f'<circle class="{kind}" cx="{x}" cy="{y}" r="3" '
+                f'<circle class="{kind}" cx="{x}" cy="{y}" r="3" fill="{MARK_COLOURS[kind]}" '
                 f'data-day="{html.escape(day)}" data-close="{html.escape(close)}"/>\n'
             )
     return marks

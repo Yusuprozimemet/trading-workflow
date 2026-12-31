@@ -200,6 +200,41 @@ class ChartTest(unittest.TestCase):
             self.assertTrue(x in price, "a mark is not at a day of the price line")
             self.assertTrue(abs(y - price[x]) <= 1, "a mark is not on the price line")
 
+    def test_lines_and_marks_can_be_told_apart(self):
+        # without a fill and a stroke of its own, a browser fills each line as a solid black shape
+        import app.chart
+        import app.prices
+        import app.strategy
+        import app.tester
+
+        prices = app.prices.invent(5000, "dip")
+        s = app.strategy.load(ROOT / "strategies" / "bbrsi.py")
+        result = app.tester.run(s, prices, s.settings).to_dict()
+        text = app.chart.svg(prices, s, s.settings, result, "S01")
+        lines = list(ET.fromstring(text).iter(SVG + "polyline"))
+        self.assertTrue(len(lines) == 3, "the drawing does not have three lines")
+        for line in lines:
+            self.assertTrue(line.get("fill") == "none", "a line is filled as a shape")
+            self.assertTrue(
+                line.get("stroke") not in (None, "none"), "a line has no colour"
+            )
+            self.assertTrue(
+                line.get("vector-effect") == "non-scaling-stroke",
+                "a line's width is stretched with the drawing",
+            )
+        strokes = {line.get("class"): line.get("stroke") for line in lines}
+        self.assertTrue(
+            strokes["price"] not in (strokes["lower"], strokes["upper"]),
+            "the price has the colour of a band",
+        )
+        entries = {c.get("fill") for c in _circles(text, "entry")}
+        exits = {c.get("fill") for c in _circles(text, "exit")}
+        self.assertTrue(
+            len(entries) == 1 and None not in entries, "an entry has no colour"
+        )
+        self.assertTrue(len(exits) == 1 and None not in exits, "an exit has no colour")
+        self.assertTrue(entries != exits, "an entry and an exit look the same")
+
     def test_bands_of_the_tests_settings(self):
         import app.chart
         import app.ideas

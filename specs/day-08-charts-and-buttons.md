@@ -290,4 +290,12 @@ python -m app planted dip
 - **Defect** D08.15 — found: break on purpose · at: Track A diff · cause: process · made: Day 08 · catchable: break on purpose ·
   C08.1's first break (the bands worked out on the test's days only) raised an `IndexError`, not an
   assertion: an error proves nothing. Replaced by an exit mark carrying the close bought.
+- **Defect** D08.16 — found: review · at: review · cause: spec · made: Day 08 · catchable: auditor ·
+  no line or mark of the drawing had a colour, so a browser filled the price and both bands as solid
+  black shapes and drew buys and sells as the same black dots. "The charts, exactly" names no colour and
+  the tests read only places, so CI and the driver's reviewer passed it; the yusup agent named it in its answer to #97, kept in the
+  loop's local log only, and a browser showed it.
+- **Defect** D08.17 — found: track-reviewer · at: Track A diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  D08.16's first test let an invisible price line (`stroke="none"`) and a line width stretched with the
+  drawing pass. Both are now asserted, and the second broken on purpose.
 - **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

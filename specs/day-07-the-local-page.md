@@ -1,6 +1,6 @@
 # Day 07 — The local page: every idea and every verdict
 
-**Phase:** 2 · **Depends on:** Day 6 · **Expected PRs:** 4
+**Phase:** 2 · **Depends on:** Day 6 · **Expected PRs:** 5
 
 ## Goal
 One page on this computer shows every idea of a home with its state, its tries and its verdict,
@@ -20,7 +20,14 @@ each number as the record holds it, and answers no other computer.
 | Track | Owner | Work |
 |---|---|---|
 | A | | the server that stays local: C07.1–C07.4 |
-| B | | the pages and their numbers: C07.5–C07.11 |
+| B | | the list and the broken record: C07.5, C07.11 |
+| C | | an idea's page and its numbers: C07.6–C07.10 |
+
+Track A's `/` answers `no ideas yet` for a home with no record and, for any other home, a page
+that names no idea; every `/idea/<name>` gets 404 in Track A, and Track A does not read the
+record's lines, so a broken chain changes nothing yet. Track B lists the ideas and shows the
+broken chain on `/` and `/idea/<name>`; Track C answers an idea's page with 200. So C07.5 and
+C07.11 are red at Track B's start, and C07.6 to C07.10 at Track C's.
 
 ## The page, exactly
 
@@ -28,32 +35,52 @@ each number as the record holds it, and answers no other computer.
 `127.0.0.1` and prints `the page is at http://127.0.0.1:8765/`. The address is not a setting.
 
 - A request is answered only when its `Host` header is `127.0.0.1:<port>`; any other, `localhost`
-  too, gets 403 and the text `this page answers this computer only`.
+  and `127.0.0.1` with no port too, or none, gets 403 and the text
+  `this page answers this computer only`.
+- For `GET`, `POST`, `PUT` and `DELETE`, the checks come in this order: the `Host` header
+  (403), the method (405), the record (500), the path (404). So a wrong `Host` with `POST` gets
+  403, and a broken chain with `/idea/not-there` gets 500.
 - `/` lists every idea in the order proposed: its name, kind, state, number of tries and, with a
-  verdict, the verdict. Above the list, one line counts them:
+  verdict, the verdict. The state is the word `ideas._state` gives the idea's last event:
+  `proposed`, `approved`, `failed` or `good enough` (its last try), `refused: <reason>`, `locked`,
+  `opened, no verdict`, or the verdict (`pass`, `fail`, `not enough evidence`). Above the list,
+  one line counts them:
   `6 ideas: 1 pass, 0 fail, 0 not enough evidence, 1 refused, 4 not yet tested`. "Not yet tested"
-  is every idea without a verdict and not refused.
+  is every idea without a verdict and not refused. The line says `ideas` whatever the count.
 - `/idea/<name>` shows the card (rule, reason, pass mark, strategy, settings, shares), each try
   (number, day, settings, trades, profit above holding, good enough or failed), the lock (day,
   settings, the fingerprint's first 12 digits), and the final test: the verdict, trades, profit
   above holding after costs and with costs doubled, holding's profit, the chance of luck and the
   limit. A refused idea shows its reason.
 - Every number is the record's own text, not worked out again. Each stands in an element that names
-  it, `<td data-field="profit">793.12</td>`, the names being the record's.
+  it, `<td data-field="above_holding">793.12</td>`, the names being the record's line's fields
+  (a try's: `try_number`, `day`, `settings`, `trades`, `above_holding`, `outcome`; the lock's:
+  `day`, `try_number`, `settings`, `fingerprint`; the verdict's: `verdict`, `trades`,
+  `above_holding`, `above_holding_costs_doubled`, `holding`, `luck`, `limit`). A field held as a
+  JSON string is shown as that string; one held as a JSON number (`trades`, `try_number`, `luck`,
+  `limit`) as Python's `str` of the number `json` reads; `settings` as
+  `json.dumps(settings, sort_keys=True)`; the fingerprint as its first 12 digits.
+- Each try stands in an element `data-try="<n>"`, the lock in one `data-part="lock"` and the final
+  test in one `data-part="final"`, so a field that a try and the verdict both have is told apart
+  by the element around it. The card is read from `ideas/<name>/card.json` in the home. An idea
+  whose last event is `proposed` shows `not yet approved` under its card.
 - The pages are built by Python, with no script and nothing fetched from another address. Every
   text from a card or the record is escaped.
 - Each request reads the record again; a broken chain (Day 5) gives a page that says
   `record.jsonl: the chain breaks at line 4` and shows no idea.
-- Only `GET` is answered: any other method gets 405. An unknown path, or an idea not in the
-  record, gets 404.
+- Only `GET` is answered: `POST`, `PUT` and `DELETE` get 405. Other methods are not settled
+  here (`http.server` answers 501 to a method it has no handler for). An unknown path, or an
+  idea not in the record, gets 404.
 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C07.1 **new** — The server `serve` starts is bound to `127.0.0.1`: its address reads
-      `127.0.0.1`, never `0.0.0.0` or the computer's name; `serve` has no option for the address,
-      and `--host 0.0.0.0` ends with an error before anything listens. Red today: there is no
-      `app/page.py`.
+- [ ] C07.1 **new** — The server `serve` starts is bound to `127.0.0.1`: its
+      `server_address[0]` reads `127.0.0.1`, never `0.0.0.0` or the computer's name; `serve` has
+      no option for the address: `python -m app serve --help` exits 0 and its text holds no
+      `--host`, and `serve --home <home> --host 0.0.0.0` exits 2, before anything listens, with
+      `unrecognized arguments: --host 0.0.0.0` in its error. Red today: there is no
+      `app/page.py`, and `serve` is an `invalid choice` (its `--help` exits 2).
       Test: `LocalOnlyTest.test_bound_to_this_computer` and `LocalOnlyTest.test_no_host_option`
       Plan: P21 "it cannot be opened from another computer"
 - [ ] C07.2 **new** — A request with the `Host` header `192.168.1.20:8765`, `example.com`,
@@ -72,43 +99,50 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       home that has no record, `/` says `no ideas yet`. Red today: `app` knows no `serve`.
       Test: `ServeCommandTest.test_prints_the_address` and `ServeCommandTest.test_empty_home`
       Plan: P20 "One page on this computer"
-- [ ] C07.5 **new** — For a home with six ideas (one proposed, one approved, one failed after 2
-      tries, one refused, one locked, one with the verdict `pass`), `/` lists the six in the order
+- [ ] C07.5 **new** — For a home with six ideas, written by the test as card files and
+      `record.add` lines in a sound chain with invented numbers (no prices are run): one
+      proposed, one approved, one failed after 2 tries, one refused, one locked, one with the
+      verdict `pass`, `/` lists the six in the order
       proposed, each with its state and number of tries, and the line
-      `6 ideas: 1 pass, 0 fail, 0 not enough evidence, 1 refused, 4 not yet tested`. Red today:
-      there is no page.
+      `6 ideas: 1 pass, 0 fail, 0 not enough evidence, 1 refused, 4 not yet tested`. Red at
+      Track B's start: Track A's `/` names no idea. The same home serves C07.6 to C07.11.
       Test: `ListPageTest.test_every_idea_and_the_count`
       Plan: P20 "ideas, verdicts"; P11 "failures included"
 - [ ] C07.6 **new** — `/idea/<name>` of the idea with a verdict holds, each in the element named for
-      it: the verdict, the trades, the profit above holding after costs and with costs doubled,
-      holding's profit, the chance of luck and the limit; and for each try its number, settings,
-      trades and profit. Each text equals the record's value for that name, character for
-      character. Red today: there is no page.
+      it inside `data-part="final"`: `verdict`, `trades`, `above_holding`,
+      `above_holding_costs_doubled`, `holding`, `luck` and `limit`; and inside each
+      `data-try="<n>"` its `try_number`, `settings`, `trades` and `above_holding`. Each text
+      equals the record's value for that name as "The page, exactly" renders it, character for
+      character. Red at Track C's start: an idea's page gets 404.
       Test: `IdeaPageTest.test_every_number_matches_the_record`
       Plan: P21 "Every number on it matches the record"
-- [ ] C07.7 **new** — In a home written by the test, whose `verdict` line holds the profit
-      `"123456.78"` and the luck `"0.0123"` in a sound chain, the page shows `123456.78` and
-      `0.0123`: the page reads the record and works nothing out again. Red today: there is no page.
+- [ ] C07.7 **new** — In a home written by the test, whose `verdict` line holds the string
+      `"above_holding": "123456.7800"` and the number `"luck": 0.012345678` in a sound chain, the
+      page's `above_holding` reads `123456.7800` and its `luck` `0.012345678`: the page reads the
+      record and neither rounds nor works anything out again. Red at Track C's start: an idea's
+      page gets 404.
       Test: `IdeaPageTest.test_the_page_reads_the_record`
       Plan: P21 "Every number on it matches the record"; P09 "Every number comes from tested code"
 - [ ] C07.8 **new** — The pages of the refused idea and of the failed one show the reason and the
       two failed tries; the page of the proposed one shows the card and `not yet approved`. Red
-      today: there is no page.
+      at Track C's start: an idea's page gets 404.
       Test: `IdeaPageTest.test_refused_failed_and_proposed`
       Plan: P11 "Every idea is counted"
 - [ ] C07.9 **new** — A card whose `reason` is `<script>alert(1)</script> & more` is shown as that
-      text: the answer holds `&lt;script&gt;` and no `<script`. Red today: there is no page.
+      text: the answer holds `&lt;script&gt;` and no `<script`. Red at Track C's start: an idea's
+      page gets 404.
       Test: `IdeaPageTest.test_text_is_escaped`
       Plan: none — a fault of a page that `plan.md` does not name
 - [ ] C07.10 **new** — `/` and the six ideas' pages each answer 200, and none of the seven holds
       `<script`, `http://` or `https://`, or a `src=` or `href=` that leaves `127.0.0.1`: the page
-      works with the network off and sends nothing out. Red today: an idea's page gets 404.
+      works with the network off and sends nothing out. Red at Track C's start: an idea's page
+      gets 404.
       Test: `IdeaPageTest.test_nothing_from_another_address`
       Plan: P12 "stay on this computer"
 - [ ] C07.11 **new** — After a number is changed in line 3 of the record, `/` and `/idea/<name>`
       answer 500 with `record.jsonl: the chain breaks at line 4` and no idea's name. After the line
-      is put back, the next request shows the ideas again, with no restart. Red today: there is no
-      page.
+      is put back, the next request shows the ideas again, with no restart. Red at Track B's
+      start: Track A reads no line of the record, so `/` answers 200.
       Test: `IdeaPageTest.test_a_changed_record_shows_nothing`
       Plan: P11 "Every idea is counted"
 
@@ -127,4 +161,41 @@ python -m unittest discover -s tests
 - Tests start the server on port 0 in a thread, and stop it; none uses a fixed port.
 - The test homes hold invented prices' results only. With real ideas the page shows the results
   that must stay on this computer, which is why C07.10 holds.
+- `tests/test_no_orders.py` (C03.13) reads `app/page.py` too: it allows no IPv4 address in
+  `app/` but `127.0.0.1`, so a `0.0.0.0` in the page's code or comments fails
+  `NoOrdersTest.test_no_order_address`.
+- `app/__main__.py`'s `main()` is 53 lines against the limit of 60: `serve` goes in through a
+  helper, as `try-pass-mark` did (H04.3).
+- The page reads the record with `record.read`; a home inside the repository is not refused
+  here as `ideas._open` refuses it, because the page writes nothing.
+- C07.4 reads the printed line through a pipe: `serve` flushes it before it starts to listen.
+- **Assumed:** a browser sends the name typed in its address bar as `Host` (what the check
+  relies on), and `http.server` answers 501 to a method with no handler (Python 3.13).
 - **Hand-off** H07.1 → Day 8: the charts and the two buttons, on this server.
+- **Hand-off** H07.2 → Day 8, its audit (from the plan-auditor at Phase 2's start):
+  - the final test's bands are worked out on every day from 2016 and only drawn from
+    2024-11-01 (`app/ideas.py`, `run(..., first=FIRST_NEWER)`): C08.1 should check the `lower`
+    line's 565 points against `indicators` on all days, cut, and say how the empty first
+    points are drawn;
+  - `/` takes the state from the last event, so a `stopped` line would hide the verdict and
+    change the count line: Day 8 says how `stopped` is shown beside the state;
+  - H04.4 (rewording `plan.md`'s "not tried" lines at the stop) belongs in H08.1.
+- **Defect** D07.1 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
+  C07.1's "`--host 0.0.0.0` ends with an error" was already true on `main` (`invalid choice:
+  'serve'`), so its test could be green before any code.
+- **Defect** D07.2 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
+  same-as: D01.3 ·
+  the spec never said what Track A's `/` and `/idea/<name>` answer, so C07.5 and C07.10 could be
+  green at Track B's start; Track B, seven criteria and two pages, is split into B and C.
+- **Defect** D07.3 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
+  the example `data-field="profit"` and C07.7's "profit" name no field of a try or verdict line
+  (`above_holding`), and C07.7 held `luck` as a string where the record holds a number.
+- **Defect** D07.4 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
+  C07.6 did not say how a try's `trades` is told from the verdict's, nor how `settings` is
+  shown; C07.7's values were ones a page rounding to 2 and 4 places would still show.
+- **Defect** D07.5 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
+  unsaid: how the six-idea home is built, the state words on `/`, the order of the checks,
+  `Host` with no port, methods other than three, and the reader `NoOrdersTest`.
+- **Defect** D07.6 — found: auditor · at: recheck · cause: spec · made: Day 07 · catchable: auditor ·
+  the first fix gave `main()` as 55 lines (53), said every other `Host` gets 403 where a method
+  with no handler gets 501 first, and left C07.8's `not yet approved` out of "The page, exactly".

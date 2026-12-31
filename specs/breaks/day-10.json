@@ -1,0 +1,3 @@
+[
+ {"what": "honest_gap also buying a share whose next close is half as much again", "file": "tests/strategies/honest_gap.py", "find": "ind[\"gap\"] < ind[\"average\"] - settings[\"deviations\"] * ind[\"deviation\"]", "replace": "(ind[\"gap\"] < ind[\"average\"] - settings[\"deviations\"] * ind[\"deviation\"]) | np.vstack([close[1:, :-1] > 1.5 * close[:-1, :-1], close[:1, :-1] < 0])", "command": ["python", "-m", "unittest", "tests.test_cut_off"], "report": "AssertionError: 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled' is not None", "blob": "21fae0e9ca5d951af57d53a1125f1022808eb460"}
+]

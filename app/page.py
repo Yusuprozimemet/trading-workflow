@@ -10,9 +10,7 @@ import secrets
 import threading
 import urllib.parse
 
-import numpy as np
-
-from app import buttons, chart, ideas, prices, record, strategy, style, summary
+from app import buttons, drawings, files, ideas, record, style, summary, trades
 
 ADDRESS = "127.0.0.1"
 PORT = 8765
@@ -78,13 +76,16 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, "text/html", self._page(events))
         prefix = "/idea/"
         if path.startswith(prefix) and path[len(prefix) :] in _names(events):
-            page = _idea_page(
-                self.server.home,
-                path[len(prefix) :],
-                events,
-                self.server.prices is not None,
-                self.server.token,
-            )
+            try:
+                page = _idea_page(
+                    self.server.home,
+                    path[len(prefix) :],
+                    events,
+                    self.server.prices is not None,
+                    self.server.token,
+                )
+            except ValueError as error:
+                return self._failed(error)
             return self._send(200, "text/html", page)
         if path.startswith(prefix) and path.endswith(".svg"):
             return self._drawing(events, path[len(prefix) : -len(".svg")])
@@ -145,14 +146,23 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         tests = _tests([event for event in events if event["idea"] == name])
         if test not in tests:
             return self._not_found()
-        card_path = pathlib.Path(self.server.home) / "ideas" / name / "card.json"
-        card = json.loads(card_path.read_text(encoding="utf8"))
+        try:
+            card = files.card(self.server.home, name, shares=True)
+        except ValueError as error:
+            return self._failed(error)
         if share not in card["shares"]:
             return self._not_found()
         file, settings, last = tests[test]
         try:
-            text = _drawing_text(
-                self.server.home, self.server.prices, card, share, file, settings, last
+            text = drawings._drawing_text(
+                self.server.home,
+                self.server.prices,
+                card,
+                share,
+                file,
+                settings,
+                last,
+                test,
             )
         except (ValueError, OSError) as error:
             # a broken or missing file of the test answers its error, as a broken record does
@@ -202,12 +212,14 @@ def _names(events):
 def _idea(home, name, events):
     """What the list shows of one idea: its kind from the card, its state, tries and verdict."""
     mine = [event for event in events if event["idea"] == name]
-    card_path = pathlib.Path(home) / "ideas" / name / "card.json"
-    card = json.loads(card_path.read_text(encoding="utf8"))
+    try:
+        kind = files.card(home, name)["kind"]
+    except ValueError:
+        kind = ""
     verdicts = [event["verdict"] for event in mine if event["event"] == "verdict"]
     return {
         "name": name,
-        "kind": card["kind"],
+        "kind": kind,
         "state": ideas.state(mine),
         "tries": len(ideas._tries(mine)),
         "verdict": verdicts[-1] if verdicts else "",
@@ -268,8 +280,7 @@ FINAL_FIELDS = (
 def _idea_page(home, name, events, prices_given, token):
     """One idea's page: its card, whether it is approved, and each step of its record."""
     mine = [event for event in events if event["idea"] == name]
-    card_path = pathlib.Path(home) / "ideas" / name / "card.json"
-    card = json.loads(card_path.read_text(encoding="utf8"))
+    card = files.card(home, name, shares=prices_given)
     page = [
         HEAD,
         f"<h1>{html.escape(name)}</h1>\n",
@@ -277,6 +288,7 @@ def _idea_page(home, name, events, prices_given, token):
     ]
     page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
     page.append(summary.section(mine, card, FINAL_FIELDS, _text))
+    page.append(trades.parts(home, mine))
     if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
     page.append(buttons.forms(name, mine, token))
@@ -287,7 +299,7 @@ def _idea_page(home, name, events, prices_given, token):
     if not prices_given:
         page.append("<p>no prices given: no charts</p>\n")
     else:
-        page.append(_charts(name, card, _tests(mine)))
+        page.append(drawings._charts(name, card, _tests(mine)))
     return "".join(page)
 
 
@@ -306,36 +318,6 @@ def _tests(mine):
     if locks and verdicts:
         tests["final"] = (verdicts[-1]["file"], locks[-1]["settings"], ideas.LAST_NEWER)
     return tests
-
-
-def _charts(name, card, tests):
-    """The list of links to each test's drawing of each share of the card."""
-    items = [
-        f'<li><a href="/idea/{html.escape(name)}/{test}/{share}.svg">'
-        f"{html.escape(test)} {html.escape(share)}</a></li>\n"
-        for test in tests
-        for share in card["shares"]
-    ]
-    return '<ul data-part="charts">\n' + "".join(items) + "</ul>\n"
-
-
-def _drawing_text(home, folder, card, share, file, settings, last):
-    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none."""
-    loaded = prices.load(folder)
-    if share not in loaded:
-        return None
-    days, closes = loaded[share]
-    whole = prices.Prices(
-        seed=None,
-        kind="folder",
-        days=days,
-        shares=[share],
-        closes=np.column_stack([closes]),
-        falls={share: []},
-    )
-    cut = ideas._cut(whole, [share], last)
-    result = json.loads(pathlib.Path(home, file).read_text(encoding="utf8"))
-    return chart.svg(cut, strategy.load(card["strategy"]), settings, result, share)
 
 
 def _refused_table(mine):

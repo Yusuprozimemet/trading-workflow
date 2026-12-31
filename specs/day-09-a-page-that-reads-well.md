@@ -386,3 +386,30 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
   its two test files, and nothing sized the track before it was built. It carries the
   repository's first `Oversized:` line, not a split that would part C09.3's and C09.4's tests
   from their code.
+- **Defect** D09.33 — found: track-reviewer · at: Track B brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief's C09.13 test made a `TemporaryDirectory` and kept no reference to it, so it was removed
+  at once and the home `_make_home` built in its place was never cleaned up. It keeps the object now.
+- **Defect** D09.34 — found: track-reviewer · at: Track B brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief sent the change to `_drawing_text` to its step 4, which is `app/page.py`'s; it is step 5.
+- **Defect** D09.35 — found: break on purpose · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief's tests compared a whole answer, status and body, to a 500: a break that left the page
+  in its place reported unittest's shortened `[N chars]`, which `break.py` refuses, and the three
+  record files of C09.13 failed under one message. The status is compared first now, and each
+  file is named.
+- **Defect** D09.36 — found: self · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief's C09.5 test came to 131 lines, over the 60 a function may hold (`code-size.py`); its
+  home and two of its checks are helpers now.
+- **Defect** D09.37 — found: self · at: Track B diff · cause: spec · made: Day 09 · catchable: spec-change PR · same-as: D09.32 ·
+  Track B came to 692 changed lines, 444 of them its test file; nothing sized the track
+  before it was built. It carries an `Oversized:` line.
+- **Defect** D09.38 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  C09.13's test took one day out of the folder, so an answer naming any day it lacks, not the
+  first, passed. It takes two out now and expects the earlier.
+- **Defect** D09.39 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  every record file of C09.5's test held `days`, so a trades part that asked its file for `days`
+  as a drawing does passed. `try-2`'s file holds `trades` only now.
+- **Defect** D09.40 — found: track-reviewer · at: Track B diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the PR's draft said the moved functions stayed unchanged and every recorded break of Days 7
+  to 9 found its text once, and gave the code as about 190 lines: `_drawing_text` takes the test
+  and reads its file through `files.result`, two Day 7 breaks find nothing on `main` already,
+  and the code is 209 lines.

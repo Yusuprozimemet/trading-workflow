@@ -18,6 +18,9 @@ def svg(prices, strategy, settings, result, share):
     # the test's days are the record's, so a try is drawn only up to the day its run stopped
     days = [day["day"] for day in result["days"]]
     index = {day.isoformat(): number for number, day in enumerate(prices.days)}
+    missing = [day for day in days if day not in index]
+    if missing:
+        raise ValueError(f"{share}: the folder has no price for {missing[0]}")
     column = prices.shares.index(share)
     rows = [index[day] for day in days]
     closes = prices.closes[rows, column]

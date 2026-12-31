@@ -75,7 +75,7 @@ C07.11 are red at Track B's start, and C07.6 to C07.10 at Track C's.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C07.1 **new** — The server `serve` starts is bound to `127.0.0.1`: its
+- [x] C07.1 **new** — The server `serve` starts is bound to `127.0.0.1`: its
       `server_address[0]` reads `127.0.0.1`, never `0.0.0.0` or the computer's name; `serve` has
       no option for the address: `python -m app serve --help` exits 0 and its text holds no
       `--host`, and `serve --home <home> --host 0.0.0.0` exits 2, before anything listens, with
@@ -83,23 +83,35 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `app/page.py`, and `serve` is an `invalid choice` (its `--help` exits 2).
       Test: `LocalOnlyTest.test_bound_to_this_computer` and `LocalOnlyTest.test_no_host_option`
       Plan: P21 "it cannot be opened from another computer"
-- [ ] C07.2 **new** — A request with the `Host` header `192.168.1.20:8765`, `example.com`,
+      Evidence: `LocalOnlyTest.test_bound_to_this_computer` and `LocalOnlyTest.test_no_host_option` (#75), seen red first on `516e855`'s code.
+      broken: the server bound to every address → AssertionError: '0.0.0.0' != '127.0.0.1'
+      broken: serve given an address option → AssertionError: False is not true : serve --help names --host
+- [x] C07.2 **new** — A request with the `Host` header `192.168.1.20:8765`, `example.com`,
       `localhost:<port>`, or none, gets 403 and `this page answers this computer only`, for `/` and
       for `/idea/<name>`, and no name or number of an idea is in the answer. With
       `127.0.0.1:<port>`, `/` gets 200. Red today: there is no server.
       Test: `LocalOnlyTest.test_other_host_names_are_refused`
       Plan: P21 "it cannot be opened from another computer"
-- [ ] C07.3 **new** — `POST`, `PUT` and `DELETE` on `/` and on `/idea/<name>` get 405, and the
+      Evidence: `LocalOnlyTest.test_other_host_names_are_refused` (#75), seen red first on `516e855`'s code.
+      broken: the Host check taken out → AssertionError: 200 != 403
+- [x] C07.3 **new** — `POST`, `PUT` and `DELETE` on `/` and on `/idea/<name>` get 405, and the
       record's bytes are the same after them. `/nothing` and `/idea/not-there` get 404. Red today:
       there is no server.
       Test: `LocalOnlyTest.test_only_get` and `LocalOnlyTest.test_not_found`
       Plan: P20 "One page on this computer"
-- [ ] C07.4 **new** — `python -m app serve --home <home> --port 0` prints
+      Evidence: `LocalOnlyTest.test_only_get` and `LocalOnlyTest.test_not_found` (#75), seen red first on `516e855`'s code.
+      broken: every method answered as GET → AssertionError: 200 != 405
+      broken: an unknown path answered 200 → AssertionError: 200 != 404
+- [x] C07.4 **new** — `python -m app serve --home <home> --port 0` prints
       `the page is at http://127.0.0.1:<port>/` with the port it got, and `/` answers there. With a
       home that has no record, `/` says `no ideas yet`. Red today: `app` knows no `serve`.
       Test: `ServeCommandTest.test_prints_the_address` and `ServeCommandTest.test_empty_home`
       Plan: P20 "One page on this computer"
-- [ ] C07.5 **new** — For a home with six ideas, written by the test as card files and
+      Evidence: `ServeCommandTest.test_prints_the_address` and `ServeCommandTest.test_empty_home` (#75), seen red first on `516e855`'s code.
+      broken: the address printed without a flush → AssertionError: serve printed no line within 30 seconds
+      broken: the empty home not said to have no ideas → AssertionError: 'no ideas yet' not found in '<!doctype html>\n<meta charset="utf-8">\n<title>ideas</title>\n<p>nothing here</p>\n'
+      broken: a home with a record said to have no ideas → AssertionError: False is not true : a home with a record has no ideas
+- [x] C07.5 **new** — For a home with six ideas, written by the test as card files and
       `record.add` lines in a sound chain with invented numbers (no prices are run): one
       proposed, one approved, one failed after 2 tries, one refused, one locked, one with the
       verdict `pass`, `/` lists the six in the order
@@ -108,7 +120,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Track B's start: Track A's `/` names no idea. The same home serves C07.6 to C07.11.
       Test: `ListPageTest.test_every_idea_and_the_count`
       Plan: P20 "ideas, verdicts"; P11 "failures included"
-- [ ] C07.6 **new** — `/idea/<name>` of the idea with a verdict holds, each in the element named for
+      Evidence: `ListPageTest.test_every_idea_and_the_count` (#76), seen red first on `2711d15`'s code.
+      broken: the refused ideas not counted → AssertionError: False is not true : the page does not count the six ideas
+      broken: the state taken from an idea's first event → AssertionError: 'proposed' != 'pass'
+- [x] C07.6 **new** — `/idea/<name>` of the idea with a verdict holds, each in the element named for
       it inside `data-part="final"`: `verdict`, `trades`, `above_holding`,
       `above_holding_costs_doubled`, `holding`, `luck` and `limit`; and inside each
       `data-try="<n>"` its `try_number`, `settings`, `trades` and `above_holding`. Each text
@@ -116,35 +131,47 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       character. Red at Track C's start: an idea's page gets 404.
       Test: `IdeaPageTest.test_every_number_matches_the_record`
       Plan: P21 "Every number on it matches the record"
-- [ ] C07.7 **new** — In a home written by the test, whose `verdict` line holds the string
+      Evidence: `IdeaPageTest.test_every_number_matches_the_record` (#79), seen red first on `c0e247f`'s code.
+      broken: a number shown as a float → AssertionError: '1.0' != '1'
+- [x] C07.7 **new** — In a home written by the test, whose `verdict` line holds the string
       `"above_holding": "123456.7800"` and the number `"luck": 0.012345678` in a sound chain, the
       page's `above_holding` reads `123456.7800` and its `luck` `0.012345678`: the page reads the
       record and neither rounds nor works anything out again. Red at Track C's start: an idea's
       page gets 404.
       Test: `IdeaPageTest.test_the_page_reads_the_record`
       Plan: P21 "Every number on it matches the record"; P09 "Every number comes from tested code"
-- [ ] C07.8 **new** — The pages of the refused idea and of the failed one show the reason and the
+      Evidence: `IdeaPageTest.test_the_page_reads_the_record` (#79), seen red first on `c0e247f`'s code.
+      broken: a number rounded to 4 places → AssertionError: '0.0123' != '0.012345678'
+- [x] C07.8 **new** — The pages of the refused idea and of the failed one show the reason and the
       two failed tries; the page of the proposed one shows the card and `not yet approved`. Red
       at Track C's start: an idea's page gets 404.
       Test: `IdeaPageTest.test_refused_failed_and_proposed`
       Plan: P11 "Every idea is counted"
-- [ ] C07.9 **new** — A card whose `reason` is `<script>alert(1)</script> & more` is shown as that
+      Evidence: `IdeaPageTest.test_refused_failed_and_proposed` (#79), seen red first on `c0e247f`'s code.
+      broken: a proposed idea not said to be not yet approved → AssertionError: False is not true : the proposed idea is not said to be not yet approved
+- [x] C07.9 **new** — A card whose `reason` is `<script>alert(1)</script> & more` is shown as that
       text: the answer holds `&lt;script&gt;` and no `<script`. Red at Track C's start: an idea's
       page gets 404.
       Test: `IdeaPageTest.test_text_is_escaped`
       Plan: none — a fault of a page that `plan.md` does not name
-- [ ] C07.10 **new** — `/` and the six ideas' pages each answer 200, and none of the seven holds
+      Evidence: `IdeaPageTest.test_text_is_escaped` (#79), seen red first on `c0e247f`'s code.
+      broken: a cell's text not escaped → AssertionError: False is not true : the reason is not escaped
+- [x] C07.10 **new** — `/` and the six ideas' pages each answer 200, and none of the seven holds
       `<script`, `http://` or `https://`, or a `src=` or `href=` that leaves `127.0.0.1`: the page
       works with the network off and sends nothing out. Red at Track C's start: an idea's page
       gets 404.
       Test: `IdeaPageTest.test_nothing_from_another_address`
       Plan: P12 "stay on this computer"
-- [ ] C07.11 **new** — After a number is changed in line 3 of the record, `/` and `/idea/<name>`
+      Evidence: `IdeaPageTest.test_nothing_from_another_address` (#79), seen red first on `c0e247f`'s code.
+      broken: the way back linked to another address → AssertionError: False is not true : calm-dip holds http://
+- [x] C07.11 **new** — After a number is changed in line 3 of the record, `/` and `/idea/<name>`
       answer 500 with `record.jsonl: the chain breaks at line 4` and no idea's name. After the line
       is put back, the next request shows the ideas again, with no restart. Red at Track B's
       start: Track A reads no line of the record, so `/` answers 200.
       Test: `IdeaPageTest.test_a_changed_record_shows_nothing`
       Plan: P11 "Every idea is counted"
+      Evidence: `IdeaPageTest.test_a_changed_record_shows_nothing` (#76), seen red first on `2711d15`'s code.
+      broken: a broken record answered as a page → AssertionError: 200 != 500
 
 ## Verify
 ```bash
@@ -180,6 +207,19 @@ python -m unittest discover -s tests
   - `/` takes the state from the last event, so a `stopped` line would hide the verdict and
     change the count line: Day 8 says how `stopped` is shown beside the state;
   - H04.4 (rewording `plan.md`'s "not tried" lines at the stop) belongs in H08.1.
+- **Hand-off** H07.3 → Day 8, its audit: what no Day 7 test checks, named in the track PRs
+  (#75, #76, #79). A missing card, a card that is not JSON, one with no `kind` or a try with no
+  `outcome` raises in the handler, and the connection closes with no answer, on `/` and on an
+  idea's page; the spec does not say what the page answers then. A name with `%`-escapes is
+  compared undecoded (404). Escaping is checked on an idea's page only, not on `/`. Unchecked
+  too: the `Allow: GET` header on a 405, the query string cut from the path, the default port 8765.
+- **Hand-off** H07.4 → the maintainer, a lesson for `CLAUDE.md` or `docs/procedure.md` (D07.16):
+  a track that changes what an earlier track's break command answers must replay the earlier
+  breaks of the Day (`break.py` on `specs/breaks/day-NN.json`) before its PR, not only check that
+  their finds still occur. Track C learned it from CI's replay.
+- **At the close:** the criteria's tests were run here (`tests/test_page.py`, 14 tests, and
+  `tests/test_no_orders.py`, OK); the whole Verify command was left to CI, as `CLAUDE.md`'s
+  "Before pushing" says. No departure from a criterion: each of the eleven is met as written.
 - **Defect** D07.1 — found: auditor · at: audit · cause: spec · made: Day 07 · catchable: auditor ·
   C07.1's "`--host 0.0.0.0` ends with an error" was already true on `main` (`invalid choice:
   'serve'`), so its test could be green before any code.

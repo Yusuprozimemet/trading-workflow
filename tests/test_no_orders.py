@@ -1,4 +1,4 @@
-"""Day 03, C03.13: the app and the strategies name no order address.
+"""Day 03, C03.13, and Day 08, C08.13 and C08.16: the app and the strategies name no order address.
 
 The test reads the files as text and never loads them, so it needs nothing
 but the standard library.
@@ -16,6 +16,8 @@ BARE_NAME = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|markets)\b"
 IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 ALLOWED = {"data.alpaca.markets", "127.0.0.1"}
 HELD = ("paper-api", "/orders")
+# the one address every SVG must name: it says what the file is and fetches nothing
+SVG_NAMESPACE = 'xmlns="http://www.w3.org/2000/svg"'
 
 
 def addresses(text):
@@ -37,6 +39,7 @@ def found(root):
                 continue
             rel = path.relative_to(root).as_posix()
             text = path.read_bytes().decode("utf-8", errors="replace").lower()
+            text = text.replace(SVG_NAMESPACE, "")
             for name in addresses(text):
                 problems.add(f"{rel}: names {name}")
             for word in HELD:
@@ -74,6 +77,19 @@ class NoOrdersTest(unittest.TestCase):
                     "strategies/bad.py: names paper-api.alpaca.markets",
                 ],
             )
+
+    def test_the_svg_namespace_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "app").mkdir()
+            chart = root / "app" / "chart.py"
+            chart.write_bytes(b'<svg xmlns="http://www.w3.org/2000/svg">\n')
+            self.assertEqual(found(root), [])
+            chart.write_bytes(
+                b'<svg xmlns="http://www.w3.org/2000/svg">\n'
+                b'<svg xmlns:xlink="http://www.w3.org/1999/xlink">\n'
+            )
+            self.assertEqual(found(root), ["app/chart.py: names www.w3.org"])
 
 
 if __name__ == "__main__":

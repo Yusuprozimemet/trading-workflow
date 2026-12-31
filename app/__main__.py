@@ -124,6 +124,7 @@ def _add_serve(commands):
     )
     serve.add_argument("--home", required=True)
     serve.add_argument("--port", type=int, default=page.PORT)
+    serve.add_argument("--prices")
 
 
 def _add_idea(commands):
@@ -317,7 +318,7 @@ def _download(args):
 
 
 def _serve(args):
-    the_server = page.server(args.home, args.port)
+    the_server = page.server(args.home, args.port, args.prices)
     print(
         f"the page is at http://127.0.0.1:{the_server.server_address[1]}/", flush=True
     )

@@ -238,3 +238,8 @@ python -m unittest discover -s tests
 - **Defect** D07.15 — found: break on purpose · at: Track C diff · cause: process · made: Day 07 ·
   catchable: track-reviewer · C07.10's messages named the path (`/idea/calm-dip holds http://`),
   which `break.py` refuses as an absolute path; they name the idea (`calm-dip holds http://`).
+- **Defect** D07.16 — found: CI · at: Track C PR · cause: process · made: Day 07 ·
+  catchable: track-reviewer · Track A's breaks "the Host check taken out" and "every method
+  answered as GET" were recorded when every `/idea/<name>` got 404; with an idea's page they get
+  200 there, so their reports became `200 != 403` and `200 != 405`, taken from CI's replay. The
+  diff's read checked that Track A's finds still occur, not that their reports still hold.

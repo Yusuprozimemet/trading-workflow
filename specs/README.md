@@ -570,8 +570,8 @@ commitments of Phases 3, 4 and 6 are added with theirs.
 ## Provisional specs
 
 Days 9 to 14, written on 31 Dec 2026. Day 9 was written against the page as it is; Days 10 to 14
-describe code that earlier Days of the six will have built, and none has been read by the
-spec-auditor. Each is read by the spec-auditor at the start of its Day, as the workflow asks, and
+describe code that earlier Days of the six will have built. The spec-auditor read Day 9 on 31 Dec
+2026, and none of Days 10 to 14 yet. Each of those is read by the spec-auditor at the start of its Day, as the workflow asks, and
 each names in a Hand-off to that audit what reading did not settle. Function names, messages and
 the numbers of the invented prices are the first things an audit may change.
 

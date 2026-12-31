@@ -36,8 +36,9 @@ other.
 
 **The file.** A strategy file may define `short(close, ind, settings)` and
 `cover(close, ind, settings)`, each giving True or False for every day and share, as `buy` and
-`sell` do. `load` gives a `Strategy` with the two new fields `short` and `cover`, both `None` for
-a file that has neither. A file with one and not the other is refused:
+`sell` do. `load` gives a `Strategy` with the two new fields `short` and `cover`, after `chart` and
+`None` when not given, so that a `Strategy` built from six values still is one; both are `None`
+for a file that has neither. A file with one and not the other is refused:
 `<file>: has short and no cover`, or `<file>: has cover and no short`.
 
 **The short sale.** One trade a share is open at a time, bought or sold short. On the decisions
@@ -156,8 +157,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       neighbours in the share order, it buys the first when the gap of their logarithms is more
       than 2 deviations under its average of the last 60 days, today included) on
       `invent(seed, "random")`, seeds 1 to 3. True today; Track 0 adds the file and the test.
-      To break, once Track C has merged: compare the first `d + 2` days of the decisions with
-      the cut-off's; an honest strategy is then refused.
+      To break, once Track C has merged: compare the cut-off's decisions with those of one day
+      later (`base[1 : d + 2]`); an honest strategy is then refused.
       Test: `CutOffTest.test_honest_strategies_pass`
       Plan: P29 "If a decision made on or before that day changes too, the idea used the future and is refused."
 - [ ] C10.10 **hold** — The three planted cheats keep the reasons they have today: for
@@ -213,12 +214,18 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   (C10.6), an open short valued as cash plus the shares (C10.4), a trade still open at the end
   dropped (C10.5). "Profit with the wrong sign" is C10.3's −2.21 and C10.5's −102.19.
 - **Assumed** — nothing of `gh`, `git` or the system beyond what Days 1 to 8 use.
-- **Hand-off** H10.1 → Day 10's spec-auditor: what reading did not settle. Whether a Day 2 test
-  compares the keys of a trade's record whole (C10.8 adds two); whether Day 5's fingerprint or
+- **Hand-off** H10.1 → Day 10's spec-auditor: what reading did not settle. `tests/test_tester.py` compares the keys of a trade's record with
+  `Trade._fields`, so both gain the same two names (C10.8); whether Day 5's fingerprint or
   record reads a field this Day moves; how long `uses_the_future` takes with the nine cut-off
   runs added (H03.3 measured 3.5 s for BBRSI), since `try_older` runs it on every first try
-  and Day 6's 300 runs with it; and `listed.py`'s way of numbering days, taken here as from 1.
+  and Day 6's 300 runs with it; `listed.py` numbers days from 1, as taken here.
 - **Hand-off** H10.2 → the maintainer, after Day 12: whether today's check comes out of
   `app/future.py` once the planted cheats of pairs and trend have run through both.
 - **Hand-off** H10.3 → Day 11: a strategy that sells short is judged how; the page's tables
   show `above_holding` for every idea today.
+- **Defect** D10.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · nothing said where `short` and `cover` stand in a `Strategy` or that they
+  have defaults; `tests/test_future.py`, which C10.10 keeps unedited, builds one from six values.
+- **Defect** D10.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · H10.1 asked whether a Day 2 test compares a trade's keys whole; one does,
+  against `Trade._fields`.
+- **Defect** D10.3 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · C10.9's break compared `d + 2` days with `d + 1`: numpy raises on the two
+  shapes, so the test would fail by an error and not refuse an honest strategy.

@@ -160,7 +160,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 
 ## Verify
 ```bash
-python -m unittest tests.test_trend_prices tests.test_macd tests.test_trend_idea
+python -m unittest tests.test_trend_prices tests.test_macd tests.test_trend_idea tests.test_planted_trend
 python -m checks.pass_mark_trend
 python -m app try-pass-mark trend
 python -m app planted trend
@@ -197,3 +197,9 @@ python -m app planted trend
   It opens the newer prices after BBRSI and the pairs idea, so its limit is 1.25%.
 - **Hand-off** H12.3 → the maintainer: `plan.md`'s "The MACD lesson gives the first real trend
   idea" rests on a notebook that draws MACD and makes no trade (the note, "Day 12").
+- The new tests' files: `tests/test_trend_prices.py`, `tests/test_macd.py`,
+  `tests/test_trend_idea.py`, and `tests/test_planted_trend.py` for `TryPassMarkTrendTest`,
+  `PlantedTrendTest` and `PlantedTrendCommandTest`.
+- **Defect** D12.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · `checks/pass_mark_trend.py` said Day 12 builds `invent(seed, "trend")`;
+  this spec builds `invent_trend(seed)`, and `invent` refuses that kind.
+- **Defect** D12.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · Verify ran no test file for C12.8 to C12.11.

@@ -30,8 +30,8 @@ it was sold and the day it was bought back.
 
 ## The drawing, exactly
 
-**The file.** A strategy file may define `PANEL`, a list of names of indicators. `load` gives
-them as the new field `panel` of a `Strategy`, `[]` for a file without one, and refuses a
+**The file.** A strategy file may define `PANEL`, a list of names of indicators. `load` gives them as the new field `panel` of a `Strategy`, the last one and empty when not
+given, `[]` for a file without one, and refuses a
 `PANEL` that is not a list of texts: `<file>: PANEL must be a list of names`.
 
 **The gap as indicators.** `strategies/pairs.py`'s `indicators` gives four arrays of one column
@@ -147,3 +147,5 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
   knows only from its own spec.
 - **Hand-off** H13.2 → the maintainer: this is Phase 5's last Day. After its close come the
   plan-auditor on Phase 5 and the outside review; Phases 3, 4 and 6 have no Day yet.
+- **Defect** D13.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 13 · catchable: spec-change PR · nothing said where `panel` stands in a `Strategy` or that it has a
+  default; `tests/test_future.py` and `checks/pass_mark_trend.py` build one from six values.

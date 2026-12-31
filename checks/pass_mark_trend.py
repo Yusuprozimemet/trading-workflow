@@ -2,7 +2,7 @@
 
 A trial written with the specs of Days 9 to 13 (2026-12-31), before any code of the trend checker.
 It uses the app's own tester and verdict, and its own MACD and its own trending prices, which
-Day 12 builds again as `strategies/macd.py` and `invent(seed, "trend")` and compares with these.
+Day 12 builds again as `strategies/macd.py` and `invent_trend(seed)` and compares with these.
 
     python -m checks.pass_mark_trend [sets]
 

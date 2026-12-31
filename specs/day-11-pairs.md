@@ -13,6 +13,8 @@ the right answers.
 - `strategies/pairs.py`: the rule of `plan.md`, with `short` and `cover`.
 - `app/ideas.py`: the kind `pairs`, judged on the test's own profit.
 - `app/__main__.py`: `try-pass-mark pairs` and `planted pairs`; `app/planted_pairs.py`.
+- The page: a pairs idea's fields in its tables and its summary. `app/page.py` has 393 lines
+  of 400, so the choice of fields by kind goes in a file of its own.
 - `planted/`: three pairs strategies that cheat.
 
 ## Out of scope
@@ -63,8 +65,9 @@ day before the `days`-th has none and decides nothing.
 **The hand pair.** Eight days from 2024-01-02, `days` 3 and `wide` 1.0, 1,000 a trade. `BBB`
 closes at 100.00 every day; `AAA` at 100.00, 100.00, 100.00, 110.00, 110.00, 100.00, 105.00,
 105.00. On day 4 the gap is 1.15 deviations above its average: `AAA` is sold short and `BBB`
-bought at day 5's close. On day 6 the gap is under its average: both close at day 7's close, and
-nothing opens after it.
+bought at day 5's close. On day 6 the gap is under its average: both close at day 7's close. The
+gap of day 6 is also 1.15 deviations under, so `AAA` is cheap; nothing opens, as a share whose
+trade closes on a day opens none that day (Day 10), and day 7 decides nothing to open.
 
 | Share | Side | Shares | `proceeds` | `amount` | Costs | `borrow` | `profit` |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -85,8 +88,9 @@ The run's profit is 41.35. Borrowing: 0.02 ÷ 252 × 909.09 on day 6 and × 954.
   start); its line holds `profit` and `profit_costs_doubled`, and no `holding`;
 - the card's pass mark reads `good enough with 30 pairs or more and a profit after costs on the
   older prices`;
-- on the page, the tables and the summary show `profit` (labelled `Profit after costs`) and
-  `profit_costs_doubled` (`Profit, costs doubled`) for it.
+- on the page, a try's row and the final table show `profit` where a dip idea's show
+  `above_holding`, the final table `profit_costs_doubled` too and no `holding`; the summary
+  labels them `Profit after costs` and `Profit, costs doubled`.
 
 The limit for luck is the one of every kind: a pairs idea that opens the newer prices after one
 other idea gets 0.025.
@@ -127,7 +131,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C11.3 **new** — On the eight days of the hand pair, `strategies/pairs.py` with `days` 3
       and `wide` 1.0 decides: on day 4, `short` for `AAA` and `buy` for `BBB`, and no `buy` for
       `AAA` or `short` for `BBB`; on day 6, `cover` for `AAA` and `sell` for `BBB`; nothing on
-      days 1 to 3. With three shares it raises `pairs needs an even number of shares, not 3`.
+      days 1 and 2, and on day 3, where the gap equals its average, `sell` and `cover` for both
+      shares and no `buy` or `short`. With three shares it raises `pairs needs an even number of shares, not 3`.
       Red today: there is no `strategies/pairs.py`.
       Test: `PairsRuleTest.test_dear_and_cheap` and `PairsRuleTest.test_an_odd_number_of_shares`
       Plan: P52 "buy the cheap one and sell the dear one for the same amount";
@@ -168,8 +173,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P38 "the limit for luck gets stricter with each one, whatever its kind";
       P33 "still a profit with costs doubled"
 - [ ] C11.9 **new** — The page of a pairs idea with a verdict shows `profit` and
-      `profit_costs_doubled` in its final table, each the record's text, and no `above_holding`
-      or `holding`; its summary's cards read `Profit after costs` and `Profit, costs doubled`.
+      `profit_costs_doubled` in its final table and `profit` in each try's row, each the record's
+      text, and no `above_holding` or `holding`; its summary's cards read `Profit after costs` and `Profit, costs doubled`.
       A dip idea's page in the same home is as before. Red today: no pairs idea can be
       proposed.
       Test: `PairsIdeaTest.test_the_page_of_a_pairs_idea`
@@ -208,7 +213,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 
 ## Verify
 ```bash
-python -m unittest tests.test_pair_prices tests.test_pairs_rule tests.test_pairs_idea
+python -m unittest tests.test_pair_prices tests.test_pairs_rule tests.test_pairs_idea tests.test_planted_pairs
 python -m checks.pairs_prices
 python -m app try-pass-mark pairs
 python -m app planted pairs
@@ -237,12 +242,23 @@ python -m app planted pairs
   and a ratio typed in from the same history, are tuning no check for a future price can see;
   the ten pairs are named by `plan.md`, by business.
 - The 300 runs of the three planted pairs ideas take about as long as Day 6's (H02.2, H03.3).
-- **Hand-off** H11.1 → Day 11's spec-auditor: what reading did not settle. Which criterion and
-  test of Day 5 refuse a card of the kind `pairs` (C05.2's break quotes
-  `kind "pairs" is not built yet`): C11.7 needs its `Replaces:` line; whether `PASS_MARK` in
-  `app/ideas.py` is read by a test as one text for every kind; and whether Day 9's summary
+- **Hand-off** H11.1 → Day 11's spec-auditor: C05.2 refuses a card of the kind `pairs`, in
+  `test_propose_refuses`, the second of its six cases (`tests/test_ideas.py`). C11.7 changes that
+  one case, and a `Replaces: C05.2` line retires all six: the Day's spec change writes the
+  criterion that replaces C05.2 with its five other refusals kept, and `trend` as the kind not
+  built. `PASS_MARK` is read at one place in `app/ideas.py`; the test keeps a copy of its own for
+  a dip card. Not settled: whether Day 9's summary
   takes its fields from `FINAL_FIELDS`, which C11.9 varies by kind.
 - **Hand-off** H11.2 → Day 13: `strategies/pairs.py` gains its chart's parts there, which
   changes its text and so the fingerprint of an idea locked on it.
 - **Hand-off** H11.3 → the maintainer, after Day 13: propose the real pairs idea on the ten
   pairs of `plan.md`. It is the second idea to open the newer prices, so its limit is 2.5%.
+- The new tests' files: `tests/test_pair_prices.py`, `tests/test_pairs_rule.py`,
+  `tests/test_pairs_idea.py`, and `tests/test_planted_pairs.py` for `TryPassMarkPairsTest`,
+  `PlantedPairsTest` and `PlantedPairsCommandTest`.
+- **Defect** D11.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · C11.3 said the rule decides nothing on days 1 to 3; day 3 is the third of
+  `days` 3, its gap equals its average, and `sell` and `cover` say yes. The hand pair also did
+  not say why `AAA`, cheap on day 6, is not bought.
+- **Defect** D11.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · In scope left out the page, which C11.9 changes, and "the tables" covered
+  a try's row that no criterion checked.
+- **Defect** D11.3 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · Verify ran no test file for C11.10 to C11.13.

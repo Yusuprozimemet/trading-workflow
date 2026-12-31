@@ -314,4 +314,16 @@ python -m app planted dip
   Day 7's two on the list's state and a proposed idea's page) and did not record them again; no test
   stops a proposed idea, so its kept "not yet approved" is unchecked (left to Track C, C08.15); and
   the PR's draft misread `brief-check.py`'s last run.
+- **Defect** D08.22 — found: track-reviewer · at: Track C brief · cause: process · made: Day 08 · catchable: track-reviewer ·
+  Track C's brief let the tests check a press's `Location` with `assertEqual`, whose failure prints a path
+  `break.py` refuses, read the stopped line through `_parts(...)[""]`, a `KeyError` on a wrong page, gave no
+  source for the token once the record is broken, and gave the token/`Origin` refusal the `Host` refusal's text.
+- **Defect** D08.23 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  two presses at once (a double click) could both pass `approve`'s or `stop`'s refusal and write two lines of
+  one number, breaking the record; a lock now takes one press at a time, untested. No test held the method
+  half of the press's route, the refusal's own text, or the token checked before the record and the idea:
+  each is asserted now and broken on purpose.
+- **Defect** D08.24 — found: review · at: Track C diff · cause: implementation · made: Day 08 · catchable: track-reviewer ·
+  `app/page.py` called a private `buttons._pressed` across modules (now `buttons.pressed`), and C08.15's
+  "the page shows `stopped on <day>` and no form" was asserted on the locked idea's page only, not the passed one's.
 - **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

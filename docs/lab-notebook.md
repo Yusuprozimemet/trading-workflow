@@ -103,6 +103,27 @@
 - **Not run:** the first real idea, BBRSI, on real prices (H06.1), which ends Phase 1 and is the
   maintainer's; pairs and trend's planted ideas are Phase 5's (H06.2).
 
+### Day 07 — The local page: every idea and every verdict (closed 31 Dec 2026)
+
+- **PRs:** 5 of 5 expected: the spec change #72, Tracks A #75, B #76 and C #79, and the close; one
+  area PR between the Days gave the evidence replay 60 minutes (#69).
+- **Criteria:** 11 of 11 ticked, all `new`, each seen red on `main` before its code; each broken on
+  purpose at least once (16 breaks, `specs/breaks/day-07.json`).
+- **Defects:** 16. auditor 6, track-reviewer 7, review 1, break on purpose 1, CI 1.
+  Causes: process 10, spec 6. Escapes: 0.
+  Catchable earlier: 3 of 16 (D07.11 found by review, catchable by track-reviewer; D07.15 found by break on purpose, catchable by track-reviewer; D07.16 found by CI, catchable by track-reviewer).
+- **Escapes per day:** 0: all 16 are `made: Day 07`
+- **Cost:** the `dashboard-data` branch holds no row for Day 7 at the close (`publish-counts.py`
+  found no session of this project on this machine); the dashboard holds the current figure.
+- **Finding:** `python -m app serve` shows every idea, its state and tries, and each idea's numbers
+  as the record holds them, on `127.0.0.1` only: other `Host` names get 403, methods other than
+  GET 405, and a changed record 500 with no idea's name. Seven of the 16 defects were
+  found by the track-reviewer, all in briefs or diffs before CI.
+- **Departures:** none from a criterion. Two of Track A's break reports were re-recorded by Track C
+  after an idea's page changed what they answer (D07.16; lesson handed off as H07.4).
+- **Not run:** the page on real ideas, which is the maintainer's; the charts and the two buttons are
+  Day 8's (H07.1), and what no test checks is handed to Day 8's audit (H07.3).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

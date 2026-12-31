@@ -199,3 +199,13 @@ python -m unittest discover -s tests
 - **Defect** D07.6 — found: auditor · at: recheck · cause: spec · made: Day 07 · catchable: auditor ·
   the first fix gave `main()` as 55 lines (53), said every other `Host` gets 403 where a method
   with no handler gets 501 first, and left C07.8's `not yet approved` out of "The page, exactly".
+- **Defect** D07.7 — found: track-reviewer · at: Track A brief · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief imported the page with `from app import page`, which on
+  `main` raises an `ImportError` naming an absolute path, not `No module named 'app.page'`, and
+  its one seen-red regex took `invalid choice` from the other tests, so the server tests' wrong
+  red would have passed; the import is `importlib.import_module("app.page")` and each class is
+  seen red on its own.
+- **Defect** D07.8 — found: track-reviewer · at: Track A brief · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief let a server that listened with `--host` end
+  `test_no_host_option` in an uncaught `TimeoutExpired`, an error naming paths, where a red was
+  meant; the test catches it and fails with `serve listened with --host`.

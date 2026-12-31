@@ -67,3 +67,4 @@ python -m unittest discover -s tests -p "test_reading.py"
 - **Defect** — found: track-reviewer · cause: implementation · made: none · catchable: self · the picture for this PR was saved with too few colours, so two lines looked alike; fixed in this PR.
 - **Defect** — found: self · cause: implementation · made: none · catchable: self · the new test file imported `test_page` in a way that failed from the repository's root, where CI's seen-red check loads it; fixed in this PR.
 - **Defect** — found: CI · cause: implementation · made: none · catchable: self · two of Day 7's breaks report another text on the new page, and this PR had not recorded them again; fixed in this PR.
+- **Defect** — found: CI · cause: implementation · made: none · catchable: self · a break of Day 8 painted exits blue, the entries' old colour, so with teal entries it broke nothing; it now takes the entry's own colour, in this PR.

@@ -253,6 +253,21 @@ python -m app planted pairs
   changes its text and so the fingerprint of an idea locked on it.
 - **Hand-off** H11.3 → the maintainer, after Day 13: propose the real pairs idea on the ten
   pairs of `plan.md`. It is the second idea to open the newer prices, so its limit is 2.5%.
+- **Hand-off** H11.4 → Day 11's spec-auditor, from the plan-auditor at the end of Phase 2: a pairs
+  idea's page would mislead. C11.7 and C11.8 count `trades` as pairs, but the list of closed trades
+  (`app/trades.py`) counts one line a share, so the page shows N trades at the top and about 2N below.
+  That list has no `side`, so a short sale reads "Bought" after "Sold" and nothing says why. C11.9's
+  label for `profit` is not the one in `app/words.py`, which the list shares, and
+  `profit_costs_doubled` has no label there. The Day's spec change says what the page shows for each.
+- **Hand-off** H11.5 → Day 11's spec-auditor and its tracks: which CI job runs the slow tests. The
+  maintainer's decision of 31 Dec 2026: a test job keeps its 8 minutes, and one job is added, shard 4.
+  The tests of C11.10 and C11.11 are named under 4 in `SLOW` in `tests/shards.py`, those that share
+  one set of runs together. If shard 4 passes 6 minutes on a pull request, move a group to the
+  shortest other shard; the limit does not move. "A track's breaks replay" stops at 30 minutes, and
+  Day 6's took up to 24: record a break of these tests on a command that works out few price sets.
+- **Hand-off** H11.6 → the maintainer, before H11.3: give BBRSI its final test on real prices first. It
+  can run from 1 January 2027, as `final` needs prices to 31 December 2026. The limit for luck counts the ideas
+  that have opened the newer prices, so a pairs idea that goes first takes BBRSI's 5%.
 - The new tests' files: `tests/test_pair_prices.py`, `tests/test_pairs_rule.py`,
   `tests/test_pairs_idea.py`, and `tests/test_planted_pairs.py` for `TryPassMarkPairsTest`,
   `PlantedPairsTest` and `PlantedPairsCommandTest`.

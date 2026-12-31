@@ -223,6 +223,17 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   `app/future.py` once the planted cheats of pairs and trend have run through both.
 - **Hand-off** H10.3 → Day 11: a strategy that sells short is judged how; the page's tables
   show `above_holding` for every idea today.
+- **Hand-off** H10.4 → Day 10's spec-auditor, from the architecture-auditor at the end of Phase 2: a rare
+  cheat passes the future check. `_days_checked` (`app/future.py`) takes day 31, every 397th day after it
+  and the last day but one, and this Day keeps those days. The auditor's cheat buys after a sharp fall
+  only if the day after tomorrow rises; at three thresholds it got the verdict `pass` in 21, 15 and 8
+  of the 100 worthless price sets (seeds 1000 to 1099), and 19, 9 and 4 of those got through a cut-off
+  on the same days too. `plan.md` promises "Refused". To settle: check the days on which the strategy
+  decides to trade as well, what that costs in time (H10.1), and a planted cheat that acts rarely.
+- **Hand-off** H10.5 → Day 10's spec-auditor, from the same report: `try_older` and `lock` run the future
+  check on the older prices only (`app/ideas.py`), and `final` never runs it, so a strategy that cheats
+  only on the newer prices is not refused. Whether a refusal there uses up the one opening of the
+  newer prices is the maintainer's to decide: record it, do not choose it.
 - **Defect** D10.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · nothing said where `short` and `cover` stand in a `Strategy` or that they
   have defaults; `tests/test_future.py`, which C10.10 keeps unedited, builds one from six values.
 - **Defect** D10.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 10 · catchable: spec-change PR · H10.1 asked whether a Day 2 test compares a trade's keys whole; one does,

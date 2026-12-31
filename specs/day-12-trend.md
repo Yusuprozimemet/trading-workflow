@@ -197,6 +197,12 @@ python -m app planted trend
   It opens the newer prices after BBRSI and the pairs idea, so its limit is 1.25%.
 - **Hand-off** H12.3 → the maintainer: `plan.md`'s "The MACD lesson gives the first real trend
   idea" rests on a notebook that draws MACD and makes no trade (the note, "Day 12").
+- **Hand-off** H12.4 → Day 12's spec-auditor and its tracks: which CI job runs the slow tests, as
+  H11.5 decides it. The tests of C12.8 and C12.9 are named under 3 in `SLOW` in `tests/shards.py`,
+  which has room (79 seconds on 31 Dec 2026), those that share one set of runs together; 4 is Day 11's. If
+  shard 3 passes 6 minutes on a pull request, move a group to the shortest other shard; the 8-minute
+  limit does not move. The tuned idea's 27 tries are the longest: Day 6's take most of shard 2.
+  Record a break of these tests on a command that works out few price sets.
 - The new tests' files: `tests/test_trend_prices.py`, `tests/test_macd.py`,
   `tests/test_trend_idea.py`, and `tests/test_planted_trend.py` for `TryPassMarkTrendTest`,
   `PlantedTrendTest` and `PlantedTrendCommandTest`.

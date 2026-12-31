@@ -151,6 +151,34 @@
   whether a browser sends `Origin` on another site's form (the spec's "Assumed"). Both are the
   maintainer's, at the main stopping point of `plan.md`.
 
+### Day 09 — A page that reads well (closed 31 Dec 2026)
+
+- **PRs:** 7 of 7 expected: the specs of Days 9 to 13 #104 and the spec change #107, Tracks A #110,
+  B #113, C #116 and D #119, and the close; the notes #103 came before them, and Day 14's spec #105
+  between them.
+- **Criteria:** 13 of 13 ticked: 12 `new`, each seen red on `main` before its code, and 1 `hold`
+  (C09.10); each broken on purpose at least once (25 breaks, `specs/breaks/day-09.json`).
+- **Defects:** 52. spec-change PR 1, auditor 15, track-reviewer 29, self 5, break on purpose 2.
+  Causes: spec 25, process 22, implementation 5 (D09.38, D09.39, D09.44, D09.49 and D09.50
+  relabelled at this close). Escapes: 0.
+  Catchable earlier: 15 of 52 (D09.2 found by track-reviewer, catchable by spec-change PR; D09.3 found by track-reviewer, catchable by spec-change PR; D09.4 found by track-reviewer, catchable by spec-change PR; D09.5 found by track-reviewer, catchable by spec-change PR; D09.6 found by track-reviewer, catchable by spec-change PR; D09.7 found by track-reviewer, catchable by spec-change PR; D09.8 found by track-reviewer, catchable by spec-change PR; D09.9 found by track-reviewer, catchable by spec-change PR; D09.10 found by track-reviewer, catchable by spec-change PR; D09.32 found by self, catchable by spec-change PR; D09.35 found by break on purpose, catchable by track-reviewer; D09.36 found by self, catchable by track-reviewer; D09.37 found by self, catchable by spec-change PR; D09.46 found by self, catchable by track-reviewer; D09.52 found by break on purpose, catchable by track-reviewer).
+- **Escapes per day:** 0: all 52 are `made: Day 09`
+- **Relabelled blind** (Phase 2's last close, Day 9 only, 52 lines): stage 42, cause 32, day 52
+  agree. Ten stage disagreements kept (found at the spec-change PR, before any code); of 20 cause
+  disagreements, five tests that let wrong code pass changed to `implementation`, fifteen kept (H06.3).
+- **Cost:** the `dashboard-data` branch's rows for Day 9 at the close sum to $7.31 at API list
+  prices; the dashboard holds the current figure.
+- **Finding:** an idea's page opens with its state, coloured, and a summary of seven cards whose
+  numbers are rounded by tested code beside the record's own texts; each test lists its trades
+  in a closed part; with prices, the last test's small charts stand in a grid, each drawing in a
+  frame with a title, days, closes and a legend; a card or record file that cannot be read gets a
+  500 naming it, not a closed connection. 29 of the 52 defects were found by the track-reviewer,
+  15 by the auditor before any code; three tracks went over 400 changed lines with nothing sizing
+  them beforehand (D09.32, D09.37).
+- **Departures:** none from a criterion; three tracks carry the repository's first `Oversized:` lines.
+- **Not run:** whether the page reads well by eye, on real ideas and prices, which is the
+  maintainer's at the stop after Phase 2; H09.2's unchecked rest of H08.3.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

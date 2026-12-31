@@ -226,3 +226,20 @@ python -m unittest discover -s tests
   catchable: track-reviewer · the six-idea home was one 119-line function, over the limit of 60,
   and C07.5 compared whole rows, a report `break.py` refuses as `[N chars]`; the events are a
   constant beside two functions and the rows are compared field by field.
+- **Defect** D07.13 — found: track-reviewer · at: Track C brief · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief named a loop variable `l` (ruff E741), put `None` after
+  `settings` in the page's rendering (a missing `settings` would show `null`, a missing fingerprint
+  raise), read cells with `[ ]` in three tests (a missing part a `KeyError`, not a red), and said
+  both that every test asks its page first and that C07.7's asks the record first.
+- **Defect** D07.14 — found: track-reviewer · at: Track C diff · cause: process · made: Day 07 ·
+  catchable: track-reviewer · C07.6's test checked the record's lines in a loop that a home with
+  no verdict, try or lock would pass by checking nothing, and no test saw the card's `shares`; the
+  test now counts one line of each kind and checks `shares`.
+- **Defect** D07.15 — found: break on purpose · at: Track C diff · cause: process · made: Day 07 ·
+  catchable: track-reviewer · C07.10's messages named the path (`/idea/calm-dip holds http://`),
+  which `break.py` refuses as an absolute path; they name the idea (`calm-dip holds http://`).
+- **Defect** D07.16 — found: CI · at: Track C PR · cause: process · made: Day 07 ·
+  catchable: track-reviewer · Track A's breaks "the Host check taken out" and "every method
+  answered as GET" were recorded when every `/idea/<name>` got 404; with an idea's page they get
+  200 there, so their reports became `200 != 403` and `200 != 405`, taken from CI's replay. The
+  diff's read checked that Track A's finds still occur, not that their reports still hold.

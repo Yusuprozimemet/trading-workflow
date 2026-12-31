@@ -263,3 +263,4 @@ python -m app planted dip
 - **Defect** D08.9 — found: review · at: review · cause: spec · made: Day 08 · catchable: auditor ·
   the spec change brought Day 8 from 12 criteria to 16 but left `specs/README.md`'s table of
   Days at 12.
+- **The answer to the question in #86** (an agent's, for this test run): Retag C08.13 hold: its search lives in the test file, so its test passes on main. First open only a spec-change PR, branch day-08/spec-c08-13-hold: replace "Red today" with "To break", both ways (the exemption removed; all of www.w3.org allowed); keep the wording, test and Replaces:; add a Defect line. Then end with PARK: spec change #N is open, ready to merge. Once it is on main, build Track A and record both breaks there. Change no tooling.

@@ -209,3 +209,20 @@ python -m unittest discover -s tests
   catchable: track-reviewer · the brief let a server that listened with `--host` end
   `test_no_host_option` in an uncaught `TimeoutExpired`, an error naming paths, where a red was
   meant; the test catches it and fails with `serve listened with --host`.
+- **Defect** D07.9 — found: track-reviewer · at: Track B brief · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief kept Track A's one-idea home, whose `try` line has no
+  `outcome`, so the list's `ideas._state` would raise `KeyError` and `/` drop the connection;
+  the home's `try` gets `outcome="failed"`.
+- **Defect** D07.10 — found: track-reviewer · at: Track B brief · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief removed the find of Track A's break "a home with a
+  record said to have no ideas" and left the empty home's page unpinned, whose whole body is
+  another break's report; the break is re-recorded on `if not events:` and the page kept byte
+  for byte.
+- **Defect** D07.11 — found: review · at: Track B diff · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the brief put C07.11's two answers in `subTest`s, so the test ran
+  on to its restore check and `seen-red.py` reported `Lists differ`, not the spec's `200 != 500`;
+  the subTest is gone.
+- **Defect** D07.12 — found: track-reviewer · at: Track B diff · cause: process · made: Day 07 ·
+  catchable: track-reviewer · the six-idea home was one 119-line function, over the limit of 60,
+  and C07.5 compared whole rows, a report `break.py` refuses as `[N chars]`; the events are a
+  constant beside two functions and the rows are compared field by field.

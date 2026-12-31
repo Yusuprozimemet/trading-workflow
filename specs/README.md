@@ -537,7 +537,7 @@ specs/
 | 7-9 | 2 Local dashboard | The page with every idea and verdict, the charts, the buttons to approve or stop; then a page that reads well | written |
 | none yet | 3 Daily run | | no spec |
 | none yet | 4 Agents and loop (optional) | | no spec |
-| 10-13 | 5 Pairs and trend checkers | Short sales and the check on cut-off prices, the pairs idea, the trend idea, the chart of a pair's gap | written |
+| 10-14 | 5 Pairs and trend checkers | Short sales and the check on cut-off prices, the pairs idea, the trend idea, the chart of a pair's gap; then an interactive chart | written |
 | none yet | 6 Portfolio and daily report | | no spec |
 
 | Day | Spec | Criteria |
@@ -555,11 +555,13 @@ specs/
 | 11 | [Pairs: the rule, its invented prices and its planted ideas](day-11-pairs.md) | 13 |
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 11 |
 | 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 9 |
+| 14 | [An interactive chart](day-14-an-interactive-chart.md) | 12 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
 stays in use, and that they need not come in number order. Days run in number order, so their
 numbers wait for the maintainer's choice. At the stop after Day 8, on 31 Dec 2026, the maintainer
-chose a Day 9 for a page that reads well, still Phase 2, and then Phase 5, Days 10 to 13.
+chose a Day 9 for a page that reads well, still Phase 2, and then Phase 5, Days 10 to 13;
+the same day they asked for an interactive chart, which became Day 14.
 
 [`plan/promises.json`](plan/promises.json) lists 58 commitments of `plan.md`: those of Phases 0 to
 2 and the rules (P01 to P46), and those of Phase 5 (P47 to P58), added with its specs. The
@@ -567,8 +569,8 @@ commitments of Phases 3, 4 and 6 are added with theirs.
 
 ## Provisional specs
 
-Days 9 to 13, written on 31 Dec 2026. Day 9 was written against the page as it is; Days 10 to 13
-describe code that earlier Days of the five will have built, and none has been read by the
+Days 9 to 14, written on 31 Dec 2026. Day 9 was written against the page as it is; Days 10 to 14
+describe code that earlier Days of the six will have built, and none has been read by the
 spec-auditor. Each is read by the spec-auditor at the start of its Day, as the workflow asks, and
 each names in a Hand-off to that audit what reading did not settle. Function names, messages and
 the numbers of the invented prices are the first things an audit may change.
@@ -599,4 +601,6 @@ verdict: worthless passed in 0 of 100 sets, tuned in 0, good in 100).
   own code, which cannot sell short before Day 10. If a worthless pairs idea passes too often, or
   a good one too rarely, the maintainer decides before the planted pairs ideas are built.
 - **After Day 13 (Phase 5): the maintainer runs the real pairs idea and the real trend idea**
-  (H11.3, H12.2), the second and third ideas to open the newer prices.
+  (H11.3, H12.2), the second and third ideas to open the newer prices. Day 14 changes nothing they
+  need.
+- **After Day 14: Phase 5's last close** (H14.3).

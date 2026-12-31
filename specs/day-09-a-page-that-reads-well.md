@@ -432,3 +432,21 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
 - **Defect** D09.46 — found: self · at: Track C diff · cause: process · made: Day 09 · catchable: track-reviewer ·
   the implementer's server test used `assertEqual` for the root's `viewBox`, so the seen-red line
   showed unittest's diff and not the spec's Red today; it is an `assertTrue` with that message now.
+- **Defect** D09.47 — found: track-reviewer · at: Track D brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief said `try_older` refuses only an idea not approved or locked; it also refuses one
+  stopped or refused, a changed card and an unknown setting.
+- **Defect** D09.48 — found: track-reviewer · at: Track D brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief left `tests/test_figure.py`'s docstring naming C09.7–C09.9 and C09.11 only, with
+  `GridTest` in the file.
+- **Defect** D09.49 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  no test served an idea approved and not yet tried with prices: without `_grid`'s guard its page
+  failed and nothing went red. The test serves one first now.
+- **Defect** D09.50 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  a link in the grid not ending in `.svg`, or the grid inside the closed list, passed the test. It
+  checks both now.
+- **Defect** D09.51 — found: track-reviewer · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the PR's draft said each small chart takes the frame's 640 by 320 (the drawing has no width or
+  height, so its box sizes it) and that the tries' images are fetched (only try-2's are).
+- **Defect** D09.52 — found: break on purpose · at: Track D diff · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the grid's sources were compared with `assertEqual`, whose report holds the addresses, which
+  `break.py` refuses as paths; it is an `assertTrue` with a fixed message now.

@@ -365,3 +365,24 @@ git diff --stat 9c04cc3 -- tests/test_page.py tests/test_chart.py tests/test_but
 - **Defect** D09.26 — found: auditor · at: recheck · cause: spec · made: Day 09 · catchable: auditor ·
   lines left stale or short: H09.1's "Not settled", C09.2's nine texts, `specs/README.md`'s list
   of specs not audited, and the split's line in `tooling/path-map.json`.
+- **Defect** D09.27 — found: track-reviewer · at: Track A brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief took a card's shown value from the table's text, so C09.10's break (`luck` through
+  `chance` in `_text`) would have raised in the summary and closed the connection in place of the
+  comparison (D09.25 again). The value now comes from the record's own value.
+- **Defect** D09.28 — found: track-reviewer · at: Track A brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief's assertion messages named pages as `/idea/<name>`, which `seen-red.py` and
+  `break.py` refuse as an absolute path; they now read `idea page <name>`.
+- **Defect** D09.29 — found: track-reviewer · at: Track A brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  `test_the_last_try` asserted the summary first, not the state of C09.4's Red today, and one
+  combined seen-red run would have hidden it; it asserts the state first and runs alone.
+- **Defect** D09.30 — found: track-reviewer · at: Track A brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief did not say where a test imports `app.words`; before the first assertion, the
+  summary's test would have been red for the missing module, not the spec's reason.
+- **Defect** D09.31 — found: track-reviewer · at: Track A brief · cause: process · made: Day 09 · catchable: track-reviewer ·
+  the brief left out the new record of Day 7's break of C07.4, whose report quotes the whole
+  page and so the style block; it is recorded again in this track.
+- **Defect** D09.32 — found: self · at: Track A diff · cause: spec · made: Day 09 · catchable: spec-change PR ·
+  Track A came to 547 changed lines, over the 400 a pull request may hold. 344 of them are
+  its two test files, and nothing sized the track before it was built. It carries the
+  repository's first `Oversized:` line, not a split that would part C09.3's and C09.4's tests
+  from their code.

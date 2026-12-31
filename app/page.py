@@ -12,12 +12,12 @@ import urllib.parse
 
 import numpy as np
 
-from app import buttons, chart, ideas, prices, record, strategy
+from app import buttons, chart, ideas, prices, record, strategy, style, summary
 
 ADDRESS = "127.0.0.1"
 PORT = 8765
 REASON = "this page answers this computer only"
-HEAD = '<!doctype html>\n<meta charset="utf-8">\n<title>ideas</title>\n'
+HEAD = '<!doctype html>\n<meta charset="utf-8">\n<title>ideas</title>\n' + style.BLOCK
 
 
 class _Server(http.server.ThreadingHTTPServer):
@@ -276,6 +276,7 @@ def _idea_page(home, name, events, prices_given, token):
         '<p><a href="/">all ideas</a></p>\n',
     ]
     page.append(_table("card", [(field, card.get(field)) for field in CARD_FIELDS]))
+    page.append(summary.section(mine, card, FINAL_FIELDS, _text))
     if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
     page.append(buttons.forms(name, mine, token))

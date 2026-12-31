@@ -21,7 +21,9 @@ jobs:
   replay:
     name: A closed day's evidence replays
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Day 6 works out its 100 tuned sets about eight times: 24 minutes on a fast runner, over 30 on
+    # a slow one (run 52868907897, cancelled twice). Cut the repeats before raising this again.
+    timeout-minutes: 60
     steps:
       # A pull request's checkout is its merge commit: first parent the base, second the branch.
       - uses: actions/checkout@v4

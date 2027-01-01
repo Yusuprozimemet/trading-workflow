@@ -208,11 +208,11 @@
   #164, and the close; and one area PR, #166, that split the breaks replay to unblock Track E.
 - **Criteria:** 15 of 15 ticked: 13 `new`, each seen red on `main` before its code (three slow
   tests of C11.11 excepted), and 2 `hold` (C11.14, C11.15); each broken on purpose at least once
-  (24 breaks, `specs/breaks/day-11.json`).
-- **Defects:** 47. auditor 12, track-reviewer 23, self 6, Track A 1, review 1, break on purpose 1, CI 2, close 1.
-  Causes: process 24, spec 18, implementation 5. Escapes: 0.
-  Catchable earlier: 9 of 47 (D11.1 found by track-reviewer, catchable by spec-change PR; D11.2 found by track-reviewer, catchable by spec-change PR; D11.3 found by track-reviewer, catchable by spec-change PR; D11.16 found by review, catchable by spec-change PR; D11.17 found by self, catchable by spec-change PR; D11.24 found by track-reviewer, catchable by spec-change PR; D11.41 found by CI, catchable by self; D11.46 found by CI, catchable by self; D11.47 found by close, catchable by spec-change PR).
-- **Escapes per day:** 0 from a day; 4 `made: none` (D11.43, D11.44, D11.45, D11.46); 43 of the 47 are `made: Day 11`
+  (30 breaks, `specs/breaks/day-11.json`, Track B's six recorded at the close, D11.48).
+- **Defects:** 48. auditor 12, track-reviewer 23, self 6, Track A 1, review 1, break on purpose 1, CI 2, close 1, rehearsal 1.
+  Causes: process 25, spec 18, implementation 5. Escapes: 0.
+  Catchable earlier: 10 of 48 (D11.1 found by track-reviewer, catchable by spec-change PR; D11.2 found by track-reviewer, catchable by spec-change PR; D11.3 found by track-reviewer, catchable by spec-change PR; D11.16 found by review, catchable by spec-change PR; D11.17 found by self, catchable by spec-change PR; D11.24 found by track-reviewer, catchable by spec-change PR; D11.41 found by CI, catchable by self; D11.46 found by CI, catchable by self; D11.47 found by close, catchable by spec-change PR; D11.48 found by rehearsal, catchable by self).
+- **Escapes per day:** 0 from a day; 4 `made: none` (D11.43, D11.44, D11.45, D11.46); 44 of the 48 are `made: Day 11`
 - **Cost:** the `dashboard-data` branch has no rows for Day 11 at the close (`publish-counts.py`:
   no session of this project on the closing machine); the dashboard holds the figure once counted.
 - **Finding:** a pairs idea runs through the same tester and workflow as a dip idea. On invented
@@ -223,7 +223,8 @@
   replay was cancelled at 30 minutes until its breaks ran on three sets each (D11.41) and the
   replay was split over four jobs (#166).
 - **Departures:** three slow tests of C11.11 not seen red; twelve auditor Defect lines retagged
-  at the close (D11.47).
+  at the close (D11.47);
+  Track B's six breaks recorded in the manifest at the close (D11.48).
 - **Not run:** a real pairs idea on real prices (H11.3, after Day 13, after BBRSI's final test, H11.6).
 
 ## What is being measured

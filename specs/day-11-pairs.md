@@ -183,12 +183,15 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P52 "buy the cheap one and sell the dear one for the same amount";
       P53 "more than 2 standard deviations from the average of the last 60 days"
       Evidence: `PairsRuleTest.test_dear_and_cheap` and `PairsRuleTest.test_an_odd_number_of_shares` (#157), seen red first on `main`'s code (`AssertionError: False is not true : there is no strategies/pairs.py`).
+      broken: C11.3 the deviation divided by days → AssertionError: False is not true : True != False
+      broken: C11.3 three shares accepted → AssertionError: ValueError not raised
 - [x] C11.4 **new** — `run` on the hand pair gives the two trades of the table, each field to
       the cent, both `decided` 2024-01-05, opened on 2024-01-08 and closed on 2024-01-10, and
       the profit 41.35. Red today: there is no `strategies/pairs.py`.
       Test: `PairsRuleTest.test_the_hand_pair`
       Plan: P58 "Both shares are booked"; P53 "the trade closes when the gap is back at that average"
       Evidence: `PairsRuleTest.test_the_hand_pair` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.4 cover on the wrong side of the average → AssertionError: 3 != 2
 - [x] C11.5 **new** — On `invent_pairs(1, "good")` with the settings of `plan.md`, every trade
       of `strategies/pairs.py` has its partner: for each short sale there is one trade of the
       other share of its pair with `side` `long`, the same `decided` and the same two days of
@@ -197,6 +200,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PairsRuleTest.test_both_shares_are_traded`
       Plan: P55 "only one of the two shares was traded"; P58 "Both shares are booked"
       Evidence: `PairsRuleTest.test_both_shares_are_traded` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.5 the cheap share not bought when the first is dear → AssertionError: False is not true : 1205 != 253
 - [x] C11.6 **new** — A pair whose closes are 2,500.00 and 3.00 trades 0.4 of the one share and
       333.33… of the other, 1,000.00 each: no number of shares is rounded to a whole. `load`
       takes `strategies/pairs.py` (it imports `numpy` only), and `uses_the_future` gives `None`
@@ -205,6 +209,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PairsRuleTest.test_part_shares` and `PairsRuleTest.test_it_reads_no_future`
       Plan: P52 "for the same amount"; P47 "each a strategy file in the same tester"
       Evidence: `PairsRuleTest.test_part_shares` and `PairsRuleTest.test_it_reads_no_future` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.6 shares rounded to a whole → AssertionError: False is not true : Decimal('0') != Decimal('0.4')
+      broken: C11.6 the average of every day → AssertionError: 'used the future: the decision to short S01 on 2016-03-25 changes when the prices after 2017-08-23 are taken away' is not None
 - [x] C11.7 **new** — `propose` takes a card of the kind `pairs`, and the card's pass mark reads
       `good enough with 30 pairs or more and a profit after costs on the older prices`. A try
       of it on the older prices of `invent_pairs(5000, "good")` records `trades` as the number
@@ -434,8 +440,9 @@ python -m app planted pairs
 - **Defect** D11.45 — found: break on purpose · at: Track E PR · cause: implementation · made: none · catchable: break on purpose · #166: a break that gave parts 2 and up nothing passed every test, and the refusal test was green on `main`. One test added, one made stricter.
 - **Defect** D11.46 — found: CI · at: Track E PR · cause: process · made: none · catchable: self · #166: the test that every CI job has a line in the local gates failed on the four parts, and was not among the related tests run. They are named as parts of a check that has one.
 - **Defect** D11.47 — found: close · at: close · cause: process · made: Day 11 · catchable: spec-change PR · D11.4 to D11.15, the spec-auditor's findings, were written `found: spec-auditor · at: spec-change PR · catchable: spec-change PR`; `spec-auditor` is not on the `found:` list, and `spec-drift.py` printed each as "not on the list". Retagged at the close as Day 10's are: `found: auditor · at: audit` (D11.15 `at: recheck`) `· catchable: auditor`.
+- **Defect** D11.48 — found: rehearsal · at: rehearsal · cause: process · made: Day 11 · catchable: self · Track B (#157) ran its six breaks and printed their `manifest:` lines in its PR body, but never recorded them in `specs/breaks/day-11.json`; the close's "Break lines read as text" failed C11.3 to C11.6 as `new` criteria with no break to replay. Recorded at the close with `break.py --record`, each report the same as #157's.
 - **Closed** on 1 Jan 2027 on `260efa0`: 15 of 15 criteria ticked, 13 `new` and 2 `hold`
-  (`break-lines.py --spec` read 0 of 0 before, 24 of 24 now). The tracks wrote D11.18 to D11.42
+  (`break-lines.py --spec` read 0 of 0 before, 30 of 30 now, with Track B's six breaks recorded here, D11.48). The tracks wrote D11.18 to D11.42
   into these Notes themselves; D11.43 to D11.46 are carried from #166, the area PR that split the
   breaks replay to unblock Track E, whose lines had no ID. The Verify block ran 26 tests and 32
   tests, `OK` both, and its three commands exited 0, in 11 min 53 s on 8 cores. `git diff --stat

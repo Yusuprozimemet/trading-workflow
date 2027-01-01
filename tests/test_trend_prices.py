@@ -68,6 +68,8 @@ class TrendPricesTest(unittest.TestCase):
                 self.assertEqual(got.shares, list(SHARES))
                 self.assertEqual(got.seed, seed)
                 self.assertEqual(got.kind, "trend")
+                # a share with no planted fall is still a key, as in every Prices
+                self.assertTrue(got.falls == want.falls)
 
     def test_seed_1(self):
         got = invent_trend(1)

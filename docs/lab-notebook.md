@@ -227,6 +227,32 @@
   Track B's six breaks recorded in the manifest at the close (D11.48).
 - **Not run:** a real pairs idea on real prices (H11.3, after Day 13, after BBRSI's final test, H11.6).
 
+### Day 12 — Trend: the MACD rule, its invented prices and its planted ideas (closed 1 Jan 2027)
+
+- **PRs:** 6 of 6 expected: the spec change #178, Tracks A #181, B #182, C #183 and D #184, and
+  the close.
+- **Criteria:** 12 of 12 ticked: 11 `new`, each seen red on `main` before its code, and 1 `hold`
+  (C12.12); each broken on purpose at least once (21 breaks, `specs/breaks/day-12.json`), and
+  four earlier breaks pinned (C11.14, C11.15 and two of Day 6's, D12.18, D12.20).
+- **Defects:** 28. auditor 6, track-reviewer 15, review 5, CI 1, close 1.
+  Causes: spec 14, process 14. Escapes: 0.
+  Catchable earlier: 13 of 28 (D12.1 found by track-reviewer, catchable by spec-change PR; D12.2 found by track-reviewer, catchable by spec-change PR; D12.9 found by review, catchable by track-reviewer; D12.10 found by review, catchable by self; D12.12 found by track-reviewer, catchable by auditor; D12.15 found by review, catchable by track-reviewer; D12.17 found by track-reviewer, catchable by auditor; D12.18 found by track-reviewer, catchable by auditor; D12.19 found by review, catchable by self; D12.20 found by track-reviewer, catchable by auditor; D12.21 found by CI, catchable by self; D12.25 found by review, catchable by self; D12.26 found by track-reviewer, catchable by auditor).
+- **Escapes per day:** 0 from a day; all 28 are `made: Day 12`
+- **Cost:** the `dashboard-data` branch has no rows for Day 12 at the close (`publish-counts.py`:
+  no session of this project on the closing machine); the dashboard holds the figure once counted.
+- **Finding:** a trend idea, MACD 12, 26 and 9, runs through the same tester and workflow as a
+  dip idea, with no change to the tester. On invented prices whose direction turns every 40
+  days the pass mark holds: worthless passes in 0 of 100 sets (20 with too little evidence),
+  good in 100 of 100 with 304 trades on average. The planted trend ideas all get their answers:
+  worthless and tuned (27 tries each) not a pass in 100 of 100, good a pass in 100 of 100, the
+  three cheats and the changed idea refused. The rule earns at the turns, not along a long
+  trend: that is a statement about the invented prices. The cost is CI time: `main`'s shard 1
+  ran 7 min 57 s of its 8 after the last track (D12.28).
+- **Departures:** three earlier breaks pinned that the spec did not name or said needed nothing
+  (D12.18, D12.20); C12.8's trade counts differ by one from the spec's (D12.17).
+- **Not run:** a real trend idea on real prices (H12.2, the maintainer's); a fifth shard (H12.5);
+  whether the cut-off check comes out (H10.2, now due).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

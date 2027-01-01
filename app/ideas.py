@@ -19,7 +19,7 @@ from app.tester import run
 from app.verdict import above_holding, limit, luck, verdict
 
 FIELDS = ("name", "kind", "rule", "reason", "strategy", "settings", "shares")
-KINDS = ("dip", "pairs")
+KINDS = ("dip", "pairs", "trend")
 PASS_MARK = "good enough with 30 trades or more and a profit above holding after costs on the older prices"
 PAIRS_PASS_MARK = (
     "good enough with 30 pairs or more and a profit after costs on the older prices"

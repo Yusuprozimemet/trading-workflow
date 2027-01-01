@@ -15,6 +15,7 @@ PLANTED = "test_planted.PlantedTest."
 PLANTED_PAIRS = "test_planted_pairs.PlantedPairsTest."
 PASS_MARK = "test_verdict.TryPassMarkTest."
 PASS_MARK_PAIRS = "test_planted_pairs.TryPassMarkPairsTest."
+PASS_MARK_TREND = "test_planted_trend.TryPassMarkTrendTest."
 SLOW = {
     # the three share the tuned idea's 100 sets, worked out once per process: keep them together
     2: (
@@ -25,6 +26,8 @@ SLOW = {
     3: (
         PLANTED + "test_worthless_does_not_pass",
         PLANTED + "test_good_passes",
+        # C12.8's one run of 200 trend sets (H12.4)
+        PASS_MARK_TREND + "test_the_pass_mark_holds_for_trend",
     ),
     # these share one run of the 200 sets; C11.10's run is its own (H11.5)
     4: (

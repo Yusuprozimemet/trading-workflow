@@ -25,6 +25,7 @@ from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
 from app.tester import _money, run
+from app.trend_judgment import trial as trend_trial
 from app.verdict import (
     FAIL,
     FIRST_LIMIT,
@@ -117,7 +118,7 @@ def _add_try_pass_mark(commands):
         "try-pass-mark",
         help="try the pass mark on 100 worthless and 100 good invented price sets of a kind",
     )
-    trial.add_argument("kind", choices=("dip", "pairs"))
+    trial.add_argument("kind", choices=("dip", "pairs", "trend"))
     trial.add_argument("--limit", type=float, default=FIRST_LIMIT)
 
 
@@ -247,6 +248,11 @@ def _try_pass_mark(args):
         rows = {
             "worthless": pairs_trial("random", 1000, args.limit),
             "good": pairs_trial("good", 5000, args.limit),
+        }
+    elif args.kind == "trend":
+        rows = {
+            "worthless": trend_trial("random", 1000, args.limit),
+            "good": trend_trial("trend", 5000, args.limit),
         }
     else:
         root = pathlib.Path(__file__).resolve().parent.parent

@@ -22,7 +22,11 @@ class ShardsTest(unittest.TestCase):
             test.id() for number in numbers for test in shards.part(number, tests)
         )
         wrong = [t.id().split(".")[-1] for t in tests if runs[t.id()] != 1]
-        self.assertEqual(sorted(wrong), [], "tests not run exactly once")
+        # a count and the first name: a list of names is shortened by unittest, which a break cannot record
+        first = sorted(wrong)[0] if wrong else "none"
+        self.assertTrue(
+            not wrong, f"{len(wrong)} tests not run exactly once, the first {first}"
+        )
 
     def test_every_slow_test_named_exists(self):
         found = {test.id() for test in shards.every_test()}

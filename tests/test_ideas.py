@@ -232,7 +232,7 @@ class CardTest(FolderTest):
         ideas = self._ideas()
         cases = [
             (1, {"reason": None}, "the card has no reason"),
-            (2, {"kind": "pairs"}, 'kind "pairs" is not built yet'),
+            (2, {"kind": "trend"}, 'kind "trend" is not built yet'),
             (
                 3,
                 {"name": "Dip-one"},
@@ -281,9 +281,9 @@ class CardTest(FolderTest):
             self._refuse_a_home_in_the_repository(ideas)
 
     def _refuse_a_home_in_the_repository(self, ideas):
-        # the kind pairs too, so that without the home's check nothing is written in the repository
+        # the kind trend, not built, so that without the home's check nothing is written in the repository
         home = str(ROOT / "no-such-home")
-        self._write_card("card.json", kind="pairs")
+        self._write_card("card.json", kind="trend")
         with self.assertRaises(ValueError) as ctx:
             ideas.propose(home, "card.json", TODAY)
         self.assertEqual(

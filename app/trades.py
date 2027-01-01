@@ -4,12 +4,10 @@ import html
 import json
 import pathlib
 
-from app import files, words
-
-FIELDS = ("share", "bought", "bought_at", "sold", "sold_at", "profit")
+from app import by_kind, files, words
 
 
-def parts(home, mine):
+def parts(home, mine, kind="dip"):
     """One closed part per try and for the final test, in the record's order; a test with no file
     in the home has none."""
     tests = [
@@ -21,10 +19,10 @@ def parts(home, mine):
     verdicts = [event for event in mine if event["event"] == "verdict"]
     if locks and verdicts:
         tests.append(("final", verdicts[-1].get("file")))
-    return "".join(_part(home, test, file) for test, file in tests)
+    return "".join(_part(home, test, file, kind) for test, file in tests)
 
 
-def _part(home, test, file):
+def _part(home, test, file, kind):
     if not file or not pathlib.Path(home, file).is_file():
         return ""
     head = f'<details data-part="trades-{html.escape(test)}">'
@@ -32,18 +30,19 @@ def _part(home, test, file):
         trades = files.result(home, file, test, ("trades",))["trades"]
     except ValueError as error:
         return f"{head}<summary>{html.escape(str(error))}</summary></details>\n"
-    header = "".join(f"<th>{words.LABELS[field]}</th>" for field in FIELDS)
-    rows = "".join(_row(trade) for trade in trades)
+    fields = by_kind.TRADE_FIELDS[kind]
+    header = "".join(f"<th>{words.LABELS[field]}</th>" for field in fields)
+    rows = "".join(_row(trade, fields) for trade in trades)
     return (
         f"{head}<summary>{html.escape(test)}: {len(trades)} trades</summary>\n"
         f"<table>\n<tr>{header}</tr>\n{rows}</table>\n</details>\n"
     )
 
 
-def _row(trade):
+def _row(trade, fields):
     cells = "".join(
         f'<td data-field="{field}">{html.escape(_text(trade.get(field)))}</td>'
-        for field in FIELDS
+        for field in fields
     )
     return f"<tr>{cells}</tr>\n"
 

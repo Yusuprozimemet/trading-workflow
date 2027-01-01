@@ -26,6 +26,8 @@ LABELS = {
     "sold": "Sold",
     "sold_at": "Sold at",
     "profit": "Profit",
+    "profit_costs_doubled": "Profit, costs doubled",
+    "side": "Side",
 }
 
 

@@ -254,6 +254,29 @@
   whether the doubling check of Day 3 comes out beside the cut-off (H10.2; settled after the close:
   both stay).
 
+### Day 13 — The chart of a pair's gap (closed 1 Jan 2027)
+
+- **PRs:** 6 against 5 expected: the spec changes #189 and #195 (D13.15), Tracks A #193, B #197
+  and C #198, and the close.
+- **Criteria:** 11 of 11 ticked: 7 `new`, each seen red on `main` before its code, and 4 `hold`
+  (C13.8 to C13.11); 11 breaks recorded (`specs/breaks/day-13.json`), one of them the hold of a
+  dip drawing that no criterion names (`DipDrawingTest`), and Day 8's exit break re-recorded.
+- **Defects:** 25. auditor 5, track-reviewer 14, self 3, review 1, driver reviewer 1, CI 1.
+  Causes: process 14, spec 7, implementation 4. Escapes: 0.
+  Catchable earlier: 3 of 25 (D13.1 found by track-reviewer, catchable by spec-change PR; D13.7 found by driver reviewer, catchable by spec-change PR; D13.15 found by CI, catchable by auditor).
+- **Escapes per day:** 0 from a day; all 25 are `made: Day 13`
+- **Cost:** the `dashboard-data` branch has no rows for Day 13 at the close (`publish-counts.py`:
+  no session of this project on the closing machine); the dashboard holds the figure once counted.
+- **Finding:** every drawing of a pairs idea answered 500 from Day 11 to Day 13, and no test read
+  one (the Day's Notes). A share of a pair is now drawn with its partner's prices, with the gap,
+  its average and both bands under the price, and a mark for every trade, a short sale's where it
+  was sold and bought back. 14 of the 25 defects were found by the track-reviewer, 9 of them on a
+  brief before any code.
+- **Departures:** the panel's lines and marks are built in `app/chart.py`, not `app/figure.py`;
+  the served picture is committed under `docs/pictures/` (both in the Day's Notes).
+- **Not looked at:** the picture of the gap chart (H13.4): nobody said in #198 that they looked.
+- **Not run:** the real pairs idea on real prices (H11.3, the maintainer's).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

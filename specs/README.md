@@ -555,7 +555,7 @@ specs/
 | 11 | [Pairs: the rule, its invented prices and its planted ideas](day-11-pairs.md) | 15 |
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 12 |
 | 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 11 |
-| 14 | [An interactive chart](day-14-an-interactive-chart.md) | 12 |
+| 14 | [An interactive chart](day-14-an-interactive-chart.md) | 14 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
 stays in use, and that they need not come in number order. Days run in number order, so their
@@ -571,7 +571,7 @@ commitments of Phases 3, 4 and 6 are added with theirs.
 
 Days 9 to 14, written on 31 Dec 2026. Day 9 was written against the page as it is; Days 10 to 14
 describe code that earlier Days of the six will have built. The spec-auditor read Day 9 on 31 Dec
-2026, and none of Days 10 to 14 yet. Each of those is read by the spec-auditor at the start of its Day, as the workflow asks, and
+2026 and Day 14 on 1 Jan 2027, each by hand, and Days 10 to 13 at their start. Each is read by the spec-auditor at the start of its Day, as the workflow asks, and
 each names in a Hand-off to that audit what reading did not settle. Function names, messages and
 the numbers of the invented prices are the first things an audit may change.
 

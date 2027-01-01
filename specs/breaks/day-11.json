@@ -1,0 +1,5 @@
+[
+ {"what": "C11.1 the first share rounded down", "file": "app/pair_prices.py", "find": "np.round(closes[:, 1::2]", "replace": "np.floor(closes[:, 1::2]", "command": ["python", "-m", "unittest", "tests.test_pair_prices.PairPricesTest.test_same_as_the_reference"], "report": "AssertionError: False is not true", "blob": "48d41d655541b7deee46f4599c2914cba4f7e94a"},
+ {"what": "C11.1 another kind accepted", "file": "app/pair_prices.py", "find": "if kind not in (\"random\", \"good\"):", "replace": "if kind not in (\"random\", \"good\", \"dip\"):", "command": ["python", "-m", "unittest", "tests.test_pair_prices.PairPricesTest.test_other_kinds"], "report": "AssertionError: ValueError not raised", "blob": "48d41d655541b7deee46f4599c2914cba4f7e94a"},
+ {"what": "C11.2 the good gap halves in 40 days", "file": "app/pair_prices.py", "find": "HALVES_IN = 20", "replace": "HALVES_IN = 40", "command": ["python", "-m", "unittest", "tests.test_pair_prices.PairPricesTest.test_the_gap_comes_back_or_does_not"], "report": "AssertionError: False is not true", "blob": "48d41d655541b7deee46f4599c2914cba4f7e94a"}
+]

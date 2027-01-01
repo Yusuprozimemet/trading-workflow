@@ -294,6 +294,14 @@ Decided by the maintainer on 31 Dec 2026, after Day 9's close: the work goes on 
 13 come first; it stops again after Day 13. Then Day 14's spec is audited, and BBRSI has its final test
 before the real pairs idea is proposed. No commitment changes.
 
+## Course correction after Phase 5
+
+Decided by the maintainer on 1 Jan 2027, at the stop after Day 13: the work goes on with Day 14, the
+interactive chart. Its spec is audited and rechecked (#202), and takes the maintainer's word on the
+page: a click on a chart opens it large, and every mark leads to its trade. They try the chart
+themselves before Day 14's closing pull request merges (H14.2). BBRSI still has its final test before the real
+pairs idea is proposed. No commitment changes.
+
 ## Day-by-day specs
 
 The phases are broken into day specs in [`specs/`](specs/). Read

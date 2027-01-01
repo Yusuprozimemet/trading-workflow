@@ -36,6 +36,10 @@ TUNED = [
     for w in (1.5, 2.0, 2.5)
     for r in (25, 30, 35)
 ]
+RULES = {
+    "dip": "buy below the lower band on a low RSI; sell on a high RSI or above the upper band",
+    "pairs": "buy the cheap share of each pair and sell the dear one short; close both when the gap is back at its average",
+}
 TODAY = datetime.date(2026, 12, 30)
 NAME = "planted"
 SEEDS = {
@@ -61,12 +65,12 @@ def one_set(idea, seed):
         shutil.rmtree(home)
 
 
-def _card(home, strategy=BBRSI, settings=None):
+def _card(home, strategy=BBRSI, settings=None, kind="dip"):
     """Write the planted card at the home's top, where ideas/ does not look; return its path."""
     card = {
         "name": NAME,
-        "kind": "dip",
-        "rule": "buy below the lower band on a low RSI; sell on a high RSI or above the upper band",
+        "kind": kind,
+        "rule": RULES[kind],
         "reason": "a planted idea whose right answer is known",
         "strategy": str(strategy),
         "settings": dict(PLAN if settings is None else settings),
@@ -77,14 +81,14 @@ def _card(home, strategy=BBRSI, settings=None):
     return path
 
 
-def _walk(home, card_path, prices, tries, before_final=None):
+def _walk(home, card_path, prices, tries, before_final=None, measure="above_holding"):
     """The whole way of Day 5: propose, approve, try, lock the best try, then the final test."""
     ideas.propose(home, card_path, TODAY)
     ideas.approve(home, NAME, TODAY)
     try:
         for settings in tries:
             ideas.try_older(home, NAME, prices, TODAY, settings)
-        best = _best(home)
+        best = _best(home, measure)
         if best is not None:
             ideas.lock(home, NAME, prices, TODAY, try_number=best["try_number"])
             if before_final is not None:
@@ -97,8 +101,8 @@ def _walk(home, card_path, prices, tries, before_final=None):
     return _result(home)
 
 
-def _best(home):
-    """The try with the highest profit above holding, the first of equal ones, if it was good enough.
+def _best(home, measure="above_holding"):
+    """The try with the highest profit (above holding for dip, the test's own for pairs), the first of equal ones, if it was good enough.
 
     The best try is chosen among all the tries, as the spec's trial does; a best try that failed is
     not locked, even when a less profitable one was good enough.
@@ -107,8 +111,8 @@ def _best(home):
     for line in _mine(home):
         if line["event"] != "try":
             continue
-        profit = decimal.Decimal(line["above_holding"])
-        if best is None or profit > decimal.Decimal(best["above_holding"]):
+        profit = decimal.Decimal(line[measure])
+        if best is None or profit > decimal.Decimal(best[measure]):
             best = line
     if best is None or best["outcome"] != "good enough":
         return None
@@ -145,11 +149,12 @@ def _result(home):
     }
 
 
-def the_sets(idea, seeds, workers=None):
+def the_sets(idea, seeds, workers=None, one=None):
     """The results of the seeds, in the seeds' order, run in worker processes started as Windows starts them."""
+    one = one_set if one is None else one
     workers = os.cpu_count() if workers is None else workers
     with multiprocessing.get_context("spawn").Pool(workers) as pool:
-        return pool.starmap(one_set, [(idea, seed) for seed in seeds], chunksize=1)
+        return pool.starmap(one, [(idea, seed) for seed in seeds], chunksize=1)
 
 
 def cheat(file_name):
@@ -198,6 +203,11 @@ def run_dip(workers=None):
 
 def judge(worthless, tuned, good, cheats, changed):
     """One line per planted idea, each cheat and the changed idea; a line is WRONG when its answer is."""
+    return judged(worthless, tuned, good, cheats, changed, CHEATS, len(TUNED))
+
+
+def judged(worthless, tuned, good, cheats, changed, names, tries):
+    """The judge of any kind: `names` are its cheats, and each tuned set must have `tries` tries."""
     answers = []
     n = _not_passes(worthless)
     opened = sum(result["opened"] for result in worthless)
@@ -218,12 +228,12 @@ def judge(worthless, tuned, good, cheats, changed):
     answers.append(
         (
             f"tuned: not a pass in {n} of {len(tuned)} ({opened} reached the newer prices, {each})",
-            n >= MARK and counts == [len(TUNED)],
+            n >= MARK and counts == [tries],
         )
     )
     n = sum(result["end"] == "pass" for result in good)
     answers.append((f"good: pass in {n} of {len(good)}", n >= MARK))
-    for name in CHEATS:
+    for name in names:
         result = cheats[name]
         right = result["end"] == "refused" and result["reason"].startswith(
             "used the future: "

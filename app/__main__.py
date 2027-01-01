@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 
-from app import page, planted
+from app import page, planted, planted_pairs
 from app.download import SourceError, alpaca, download, refusal
 from app.future import uses_the_future
 from app.ideas import (
@@ -230,10 +230,13 @@ def _idea_lines(args):
 
 
 def _planted_command(args):
-    if args.kind != "dip":
+    if args.kind == "trend":
         print(f'kind "{args.kind}" is not built yet')
         return 1
-    lines, all_right = planted.judge(*planted.run_dip())
+    if args.kind == "pairs":
+        lines, all_right = planted_pairs.judge(*planted_pairs.run_pairs())
+    else:
+        lines, all_right = planted.judge(*planted.run_dip())
     for line in lines:
         print(line)
     return 0 if all_right else 1

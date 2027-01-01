@@ -12,6 +12,7 @@ import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 PLANTED = "test_planted.PlantedTest."
+PLANTED_PAIRS = "test_planted_pairs.PlantedPairsTest."
 PASS_MARK = "test_verdict.TryPassMarkTest."
 PASS_MARK_PAIRS = "test_planted_pairs.TryPassMarkPairsTest."
 SLOW = {
@@ -33,6 +34,11 @@ SLOW = {
         PASS_MARK + "test_without_the_limit",
         PASS_MARK + "test_only_dip",
         PASS_MARK_PAIRS + "test_the_pass_mark_holds_for_pairs",
+        # these share one run of the 100 sets of each idea, as the planted dip's do (C11.11)
+        PLANTED_PAIRS + "test_worthless_does_not_pass",
+        PLANTED_PAIRS + "test_tuned_does_not_pass",
+        PLANTED_PAIRS + "test_tuned_counts_9_tries",
+        PLANTED_PAIRS + "test_good_passes",
     ),
 }
 

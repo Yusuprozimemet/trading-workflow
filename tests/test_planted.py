@@ -9,7 +9,6 @@ import contextlib
 import io
 import os
 import pathlib
-import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -277,19 +276,3 @@ class PlantedCommandTest(unittest.TestCase):
         self.assertEqual(
             lines[-1], "WRONG: changed after its lock: pass", lines[-1][:60]
         )
-
-    def test_other_kinds_are_not_built(self):
-        for kind in ("pairs", "trend"):
-            with self.subTest(kind=kind):
-                proc = subprocess.run(
-                    [sys.executable, "-m", "app", "planted", kind],
-                    check=False,
-                    cwd=ROOT,
-                    capture_output=True,
-                    text=True,
-                )
-                last = (proc.stderr.strip().splitlines() or [""])[-1]
-                self.assertEqual(proc.returncode, 1, last)
-                self.assertEqual(
-                    proc.stdout.strip(), f'kind "{kind}" is not built yet', last
-                )

@@ -140,6 +140,10 @@ would have saved on this machine's transcripts. Keep the main session's output s
   (`run_in_background`) with `gh pr checks <n> --watch > <file>`, then print only the final
   `gh pr checks <n>`: never watch it in the foreground. In a session the driver started, don't
   wait for CI after opening the pull request: end the session.
+- In a session the driver started, run every agent (the auditors, the track-reviewer, the implementer)
+  with `run_in_background: false`, several in one reply when they are independent, and never end a
+  turn while one runs: `claude -p` stops background work 10 minutes after the last turn, and the
+  session ends with no pull request (Day 12's spec audit, twice: #171, #173).
 - Read the part of a file you need (`offset`/`limit`, `grep -n`), not the whole file, unless the
   step changes all of it. Diffs: `--stat` first, then the files that matter. Hooks refuse a
   whole Read of a file over 8,000 bytes and cut long Bash output

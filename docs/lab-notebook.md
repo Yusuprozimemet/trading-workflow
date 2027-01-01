@@ -179,6 +179,29 @@
 - **Not run:** whether the page reads well by eye, on real ideas and prices, which is the
   maintainer's at the stop after Phase 2; H09.2's unchecked rest of H08.3.
 
+### Day 10 — Short sales, and the check for a future price on cut-off prices (closed 1 Jan 2027)
+
+- **PRs:** 6 of 6 expected: the spec change #129, Tracks 0 #136, A #139, B #140 and C #147, and
+  the close; the spec itself came with Day 9's, #104.
+- **Criteria:** 13 of 13 ticked: 10 `new`, each seen red on `main` before its code, and 3 `hold`
+  (C10.7, C10.9, C10.10); each broken on purpose at least once (20 breaks, `specs/breaks/day-10.json`).
+- **Defects:** 47. auditor 16, track-reviewer 25, review 3, driver reviewer 2, CI 1.
+  Causes: process 26, spec 21. Escapes: 0.
+  Catchable earlier: 9 of 47 (D10.1 found by track-reviewer, catchable by spec-change PR; D10.2 found by track-reviewer, catchable by spec-change PR; D10.3 found by track-reviewer, catchable by spec-change PR; D10.20 found by driver reviewer, catchable by spec-change PR; D10.29 found by review, catchable by track-reviewer; D10.34 found by track-reviewer, catchable by auditor; D10.39 found by review, catchable by track-reviewer; D10.40 found by driver reviewer, catchable by auditor; D10.47 found by CI, catchable by review).
+- **Escapes per day:** 0: all 47 are `made: Day 10`
+- **Cost:** the `dashboard-data` branch has no rows for Day 10 at the close (`publish-counts.py`:
+  no session of this project on the closing machine); the dashboard holds the figure once counted.
+- **Finding:** the tester sells a share it does not own, charges 2% a year to borrow it, and counts
+  an open short sale at nothing in the account's value (1,999.00, not 2,999.00 or 3,999.00); the
+  future check runs each strategy again on prices cut off after a day, and refuses three cheats
+  that compare shares, which doubling later prices cannot see. The cut-off costs time: the Verify
+  files took 504 s together. 25 of the 47 defects were found by the track-reviewer, 16 by the
+  auditor; rewriting the tester and the check left twelve earlier breaks without their code: eleven
+  retired, one recorded again (D10.39, D10.46), and one earlier break's report changed, which only CI's replay saw (D10.47).
+- **Departures:** C10.7's break fails on the values, and never reaches the profit it names (D10.34).
+- **Not run:** a short sale's marks on a drawing (swapped until Day 13); H10.4's rare cheat and
+  H10.5's newer prices, both the maintainer's before BBRSI's final test.
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

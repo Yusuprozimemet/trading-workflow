@@ -104,7 +104,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `FutureTest.test_tomorrows_price_is_caught` and `FutureTest.test_the_order_of_the_reason`
       Plan: P29 "the idea used the future and is refused"; P16 "a future price"
       Evidence: `FutureTest.test_tomorrows_price_is_caught` and `FutureTest.test_the_order_of_the_reason` (#24), seen red first on `87552b5`'s code.
-      broken: C03.1 the last day but one is not checked → AssertionError: None != 'used the future: the decision to buy S01 on 2026-12-30 changes when later prices are doubled'
+      broken: C03.1 the last day but one is not checked → AssertionError: 'used the future: the decision to buy S02 on 2016-02-12 changes when the prices after 2016-02-15 are taken away' != 'used the future: the decision to buy S01 on 2026-12-30 changes when later prices are doubled'
       broken: C03.1 halved before doubled → AssertionError: 'used the future: the decision to buy S12 on 2016-02-15 changes when later prices are halved' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
       broken: C03.1 sell before buy → AssertionError: 'used the future: the decision to sell S01 on 2016-02-15 changes when later prices are doubled' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
       broken: C03.1 the settings given are ignored → AssertionError: None != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'

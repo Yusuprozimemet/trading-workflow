@@ -155,7 +155,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       words of `planted dip`, and exits 0; with one answer made wrong it exits 1. Red today: `planted trend` prints
       `kind "trend" is not built yet` and exits 1.
       Test: `PlantedTrendCommandTest.test_seven_lines` and `PlantedTrendCommandTest.test_a_wrong_answer_fails_the_command`
-      Replaces: C11.13 — was: `planted trend` prints `kind "trend" is not built yet` and exits 1
+      Replaces: C11.14 — was: `planted trend` prints `kind "trend" is not built yet` and exits 1
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
 
 ## Verify
@@ -192,7 +192,8 @@ python -m app planted trend
 - **Hand-off** H12.1 → Day 12's spec-auditor: what reading did not settle. Whether `KINDS` in
   `app/ideas.py` and Day 11's judging by kind leave `trend` on the `dip` path with no change but
   the name; and whether a Day 5 or Day 11 test uses `trend` as its kind that is not built
-  (C11.13 does, and C12.11 replaces it).
+  (C11.14 does, and C12.11 replaces it; C11.15 refuses a `trend` card in `test_propose_refuses`,
+  and Day 12 replaces it too).
 - **Hand-off** H12.2 → the maintainer: propose the real trend idea, MACD on the twenty shares.
   It opens the newer prices after BBRSI and the pairs idea, so its limit is 1.25%.
 - **Hand-off** H12.3 → the maintainer: `plan.md`'s "The MACD lesson gives the first real trend

@@ -5,17 +5,23 @@ import pathlib
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 import numpy as np
 
+from app import chart, figure, prices
 from app.chart import svg
+from app.pair_prices import invent_pairs
 from app.strategy import load
 from app.tester import run
+from tests.test_pairs_rule import AAA_CLOSES, prices_of
+from tests.test_reading import _span
 from tests.test_tester import TesterHelpers
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LISTED_SHORT = ROOT / "tests" / "strategies" / "listed_short.py"
 PAIRS = ROOT / "strategies" / "pairs.py"
+SVG = "{http://www.w3.org/2000/svg}"
 # a strategy file with no PANEL, as tests/test_short_sale.py writes it
 BASE = """import numpy as np
 
@@ -46,6 +52,16 @@ CLOSES = [
 
 def hand_days():
     return [datetime.date(2024, 1, d) for d in (2, 3, 4, 5, 8, 9)]
+
+
+def panels(root):
+    return [e for e in root.iter() if e.get("class") == "panel"]
+
+
+def points(line):
+    """The points of a polyline as (x, y) floats."""
+    pairs = line.get("points").split()
+    return [tuple(float(v) for v in pair.split(",")) for pair in pairs]
 
 
 def marks(text):
@@ -153,3 +169,179 @@ class ShortMarksTest(TesterHelpers, unittest.TestCase):
         self.assertEqual(found["entry"]["cx"], "4.00")
         self.assertIn("cx", found["exit"])
         self.assertEqual(found["exit"]["cx"], "1.00")
+
+
+class PanelTest(unittest.TestCase):
+    def test_no_panel_without_the_name(self):
+        # BBRSI's drawing as tests/test_reading.py builds it, but without the ten times
+        invented = prices.invent(5000, "dip")
+        bbrsi = load(ROOT / "strategies" / "bbrsi.py")
+        result = run(bbrsi, invented, bbrsi.settings).to_dict()
+        root = ET.fromstring(
+            figure.framed(invented, bbrsi, bbrsi.settings, result, "S01", "final")
+        )
+        self.assertEqual(
+            [e.get("class") for e in panels(root)],
+            [],
+            "a drawing with no PANEL has a panel",
+        )
+        self.assertEqual(root.get("viewBox"), "0 0 640 320")
+
+    @classmethod
+    def setUpClass(cls):
+        # the two scenes are built once: the run of 2869 days is the slow part
+        pairs = load(PAIRS)
+        hand = prices_of(["AAA", "BBB"], [[a, 100.00] for a in AAA_CLOSES])
+        settings = {"days": 3, "wide": 1.0}
+        result = run(pairs, hand, settings).to_dict()
+        cls.hand = (pairs, hand, settings, result)
+        cls.hand_text = figure.framed(hand, pairs, settings, result, "AAA", "final")
+        invented = invent_pairs(5000, "good")
+        result = run(pairs, invented, pairs.settings).to_dict()
+        cls.good = (pairs, invented, result)
+        cls.good_texts = {
+            share: figure.framed(
+                invented, pairs, pairs.settings, result, share, "final"
+            )
+            for share in ("S01", "S02")
+        }
+
+    def test_the_four_lines(self):
+        pairs, hand, settings, _ = self.hand
+        root = ET.fromstring(self.hand_text)
+        found = panels(root)
+        self.assertTrue(found, "no drawing has a panel")
+        self.assertEqual(len(found), 1)
+        panel = found[0]
+
+        self.assertEqual(root.get("viewBox"), "0 0 640 480")
+        ground = [e for e in root.iter() if e.get("class") == "ground"]
+        self.assertEqual(len(ground), 1)
+        self.assertEqual(ground[0].get("height"), "480")
+
+        expected = {
+            "x": "90",
+            "y": "300",
+            "width": "500",
+            "height": "120",
+            "viewBox": "0 0 7 400",
+            "preserveAspectRatio": "none",
+            "overflow": "visible",
+        }
+        self.assertEqual({k: panel.get(k) for k in expected}, expected)
+
+        lines = panel.findall(f"{SVG}polyline")
+        self.assertEqual(
+            [line.get("class") for line in lines], ["gap", "average", "upper", "lower"]
+        )
+        self.assertEqual([len(points(line)) for line in lines], [8, 6, 6, 6])
+
+        ind = pairs.indicators(hand.closes, settings)
+        rows = np.array(
+            [ind[name][:, 0] for name in ("gap", "average", "upper", "lower")]
+        )
+        values = rows[~np.isnan(rows)]
+        high, low = values.max(), values.min()
+        colours = chart.colours(pairs)
+        for line in lines:
+            name = line.get("class")
+            self.assertEqual(line.get("stroke"), colours[name], name)
+            for x, y in points(line):
+                k = int(x)
+                with self.subTest(line=name, day=k):
+                    self.assertEqual(x, float(k))
+                    v = ind[name][k, 0]
+                    self.assertLessEqual(abs(y - 400 * (high - v) / (high - low)), 0.01)
+        self.assertEqual(len({line.get("stroke") for line in lines}), 4)
+
+    def test_a_mark_for_every_trade(self):
+        _, _, result = self.good
+        for share in ("S01", "S02"):
+            with self.subTest(share=share):
+                root = ET.fromstring(self.good_texts[share])
+                found = panels(root)
+                self.assertTrue(found, "no drawing has a panel")
+                panel = found[0]
+                entries = [
+                    c for c in panel.iter(f"{SVG}circle") if c.get("class") == "entry"
+                ]
+                exits = [
+                    c for c in panel.iter(f"{SVG}circle") if c.get("class") == "exit"
+                ]
+                trades = [t for t in result["trades"] if t["share"] == share]
+                self.assertEqual(len(entries), len(trades))
+                self.assertEqual(len(exits), len(trades))
+
+                marks = sorted(entries + exits, key=lambda c: float(c.get("cx")))
+                self.assertEqual(
+                    [c.get("class") for c in marks], ["entry", "exit"] * len(trades)
+                )
+
+                gap = [
+                    line
+                    for line in panel.findall(f"{SVG}polyline")
+                    if line.get("class") == "gap"
+                ]
+                self.assertEqual(len(gap), 1)
+                at = dict(points(gap[0]))
+                for mark in marks:
+                    cx = float(mark.get("cx"))
+                    self.assertIn(cx, at)
+                    self.assertLessEqual(abs(float(mark.get("cy")) - at[cx]), 1.0)
+
+                opened = [
+                    t["sold"] if t.get("side") == "short" else t["bought"]
+                    for t in trades
+                ]
+                closed = [
+                    t["bought"] if t.get("side") == "short" else t["sold"]
+                    for t in trades
+                ]
+                self.assertEqual(
+                    [
+                        e.get("data-day")
+                        for e in sorted(entries, key=lambda c: float(c.get("cx")))
+                    ],
+                    sorted(opened),
+                )
+                self.assertEqual(
+                    [
+                        x.get("data-day")
+                        for x in sorted(exits, key=lambda c: float(c.get("cx")))
+                    ],
+                    sorted(closed),
+                )
+
+    def test_the_legend_and_the_levels(self):
+        pairs, invented, result = self.good
+        root = ET.fromstring(self.good_texts["S01"])
+        levels = [t for t in root.iter(f"{SVG}text") if t.get("class") == "level"]
+        self.assertTrue(levels, "no drawing has a level text")
+
+        index = {day.isoformat(): number for number, day in enumerate(invented.days)}
+        rows = [index[day["day"]] for day in result["days"]]
+        column = invented.shares.index("S01")
+        ind = pairs.indicators(invented.closes, pairs.settings)
+        values = np.array([ind[name][:, column][rows] for name in pairs.panel])
+        values = values[~np.isnan(values)]
+        high, low = values.max(), values.min()
+        self.assertEqual(len(levels), 2)
+        self.assertEqual(
+            [(t.text, t.get("y")) for t in levels],
+            [(f"{high:.4f}", "300"), (f"{low:.4f}", "420")],
+        )
+        for level in levels:
+            self.assertEqual(level.get("x"), "84")
+            self.assertEqual(level.get("text-anchor"), "end")
+
+        legend = [t for t in root.iter(f"{SVG}text") if t.get("class") == "legend"]
+        self.assertEqual(
+            [t.text for t in legend],
+            ["price", "entry", "exit", "gap", "average", "upper", "lower"],
+        )
+        self.assertEqual([t.get("y") for t in legend], ["445"] * 3 + ["467"] * 4)
+
+        for text in root.iter(f"{SVG}text"):
+            first, last = _span(text)
+            self.assertGreaterEqual(first, 0, text.text)
+            self.assertLessEqual(last, 640, text.text)

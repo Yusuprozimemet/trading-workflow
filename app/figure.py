@@ -11,6 +11,8 @@ from app import chart, words
 
 WIDTH, HEIGHT = 640, 320
 LEFT, TOP, PLOT_WIDTH, PLOT_HEIGHT = 90, 36, 500, 226
+# a strategy with a PANEL is drawn taller, its panel under the plot's days
+TALL, PANEL_TOP, PANEL_HEIGHT = 480, 300, 120
 # a page shows two drawings to a row, each at about four fifths of its size: the texts allow for it
 TITLE_SIZE, TEXT_SIZE = 18, 16
 GROUND, INK, SOFT, RULE = "#0d0d0d", "white", "#a3a3a3", "#2b2b2b"
@@ -21,9 +23,15 @@ def framed(prices, strategy, settings, result, share, test):
     days, parts, high, low = chart.drawn(prices, strategy, settings, result, share)
     count = len(days)
     trades = sum(1 for trade in result["trades"] if trade["share"] == share)
+    panel = (
+        _panel(prices, strategy, settings, result, share, count)
+        if strategy.panel
+        else []
+    )
+    height = TALL if panel else HEIGHT
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}">\n',
-        f'<rect class="ground" width="{WIDTH}" height="{HEIGHT}" fill="{GROUND}"/>\n',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}">\n',
+        f'<rect class="ground" width="{WIDTH}" height="{height}" fill="{GROUND}"/>\n',
         _title(share, test, trades),
         f'<rect class="frame" x="{LEFT}" y="{TOP}" width="{PLOT_WIDTH}" height="{PLOT_HEIGHT}" fill="none" stroke="{RULE}"/>\n',
         f'<svg class="plot" x="{LEFT}" y="{TOP}" width="{PLOT_WIDTH}" height="{PLOT_HEIGHT}" viewBox="0 0 {max(count - 1, 1)} {chart.HEIGHT}" preserveAspectRatio="none" overflow="visible">\n',
@@ -32,7 +40,8 @@ def framed(prices, strategy, settings, result, share, test):
     ]
     out += _days(days, count)
     out += _closes(high, low)
-    out += _legend(strategy, trades)
+    out += panel
+    out += _legend(strategy, trades, bool(panel))
     out.append("</svg>\n")
     return "".join(out)
 
@@ -67,22 +76,42 @@ def _closes(high, low):
     ]
 
 
-def _legend(strategy, trades):
+def _panel(prices, strategy, settings, result, share, count):
+    # the panel is as wide as the plot and its days the plot's, so a day of the gap stands under
+    # the same day of the price
+    parts, high, low = chart.panel(prices, strategy, settings, result, share)
+    levels = [
+        f'<text class="level" x="{LEFT - 6}" y="{y}" fill="{SOFT}" text-anchor="end" dominant-baseline="middle" '
+        f'font-family="sans-serif" font-size="{TEXT_SIZE}">{float(value):.4f}</text>\n'
+        for value, y in ((high, PANEL_TOP), (low, PANEL_TOP + PANEL_HEIGHT))
+    ]
+    return [
+        f'<svg class="panel" x="{LEFT}" y="{PANEL_TOP}" width="{PLOT_WIDTH}" height="{PANEL_HEIGHT}" viewBox="0 0 {max(count - 1, 1)} {chart.HEIGHT}" preserveAspectRatio="none" overflow="visible">\n',
+        *parts,
+        "</svg>\n",
+        *levels,
+    ]
+
+
+def _legend(strategy, trades, panel=False):
     # a key for each line the strategy draws, and for the marks when the share has any trade
     kinds = ["price", *strategy.chart]
     if trades > 0:
         kinds += ["entry", "exit"]
+    # under a panel the legend moves below it, the panel's names on a second row
+    rows = [(kinds, 433), (strategy.panel, 455)] if panel else [(kinds, 297)]
     colour = chart.colours(strategy)
     items = []
-    for i, kind in enumerate(kinds):
-        x0 = LEFT + 100 * i
-        items.append(
-            f'<rect class="key" x="{x0}" y="297" width="12" height="12" fill="{colour[kind]}"/>\n'
-        )
-        items.append(
-            f'<text class="legend" x="{x0 + 18}" y="309" fill="{SOFT}" font-family="sans-serif" '
-            f'font-size="{TEXT_SIZE}">{html.escape(kind)}</text>\n'
-        )
+    for names, top in rows:
+        for i, kind in enumerate(names):
+            x0 = LEFT + 100 * i
+            items.append(
+                f'<rect class="key" x="{x0}" y="{top}" width="12" height="12" fill="{colour[kind]}"/>\n'
+            )
+            items.append(
+                f'<text class="legend" x="{x0 + 18}" y="{top + 12}" fill="{SOFT}" font-family="sans-serif" '
+                f'font-size="{TEXT_SIZE}">{html.escape(kind)}</text>\n'
+            )
     return items
 
 

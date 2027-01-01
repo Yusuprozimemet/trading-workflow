@@ -364,7 +364,7 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
 - **Closed** on 1 Jan 2027 on `e4d2bb1`: 13 of 13 criteria ticked, 10 `new` and 3 `hold`
   (`break-lines.py --spec` read 0 of 0 before, 20 of 20 now). The tracks' Defect lines D10.24 to
   D10.47 were in their PR bodies only (#139, #140, #147) and are carried here unchanged. The
-  Verify block ran VERIFY_RESULT, and `git diff --stat 942bc63 main` on the five test files C10.7 and
+  Verify block ran `Ran 80 tests in 617.093s`, `OK`, and `git diff --stat 942bc63 main` on the five test files C10.7 and
   C10.10 hold unedited printed nothing.
 - **Departures:** C10.7's break fails `test_values_day_by_day` on the values, and that test never
   reaches the profit 39.42 the criterion names; run on the whole `HandTradesTest`, 5 of its 6

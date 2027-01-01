@@ -22,12 +22,8 @@ def trial(kind, first_seed, the_limit):
     counts = {PASS: 0, FAIL: 0, NOT_ENOUGH: 0}
     total = 0
     for seed in range(first_seed, first_seed + 100):
-        if kind == "random":
-            prices = invent(seed, "random")
-        elif kind == "trend":
-            prices = invent_trend(seed)
-        else:
-            raise ValueError(f"no trend trial of {kind}")
+        # kind is "random", the worthless prices, or "trend", the good ones
+        prices = invent(seed, "random") if kind == "random" else invent_trend(seed)
         result = run(macd, prices, first=datetime.date(2024, 11, 1))
         above = above_holding(result, prices)
         got = verdict(

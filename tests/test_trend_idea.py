@@ -58,10 +58,12 @@ class TrendIdeaTest(WorkTest):
         older = _older(prices, SHARES)
         result = run(load("macd.py"), older, TREND_SETTINGS)
         above = above_holding(result, older)
-        self.assertTrue(try_line["trades"] == len(result.trades), "trades differ")
+        self.assertTrue(
+            try_line["trades"] == len(result.trades), "the try's trades differ"
+        )
         self.assertTrue(
             self._field(try_line, "above_holding") == str(above.profit),
-            "above_holding differs",
+            "the try's above_holding differs",
         )
 
         newer = _cut(prices, SHARES, LAST_NEWER)
@@ -69,11 +71,11 @@ class TrendIdeaTest(WorkTest):
         above = above_holding(result, newer)
         self.assertTrue(
             self._field(verdict_line, "trades") == len(result.trades),
-            "trades differ",
+            "the verdict's trades differ",
         )
         self.assertTrue(
             self._field(verdict_line, "above_holding") == str(above.profit),
-            "above_holding differs",
+            "the verdict's above_holding differs",
         )
         self.assertTrue(
             self._field(verdict_line, "above_holding_costs_doubled")

@@ -1,4 +1,4 @@
-"""Draws one share of a test as SVG: its closes, the strategy's CHART lines and the trades' marks.
+"""Draws one share of a test as SVG: its closes, the strategy's CHART lines, its PANEL lines and the trades' marks.
 
 The drawing is text built here, with no script in it and no address but the one every SVG names.
 """
@@ -12,13 +12,17 @@ HEIGHT = 400
 # they are read on the page's dark ground; a strategy's first line is amber and its second blue
 PRICE_COLOUR, BAND_COLOURS, OTHER_COLOUR = "white", ("#c98a1b", "#4a90e2"), "darkgray"
 MARK_COLOURS = {"entry": "#2bc4b0", "exit": "orangered"}
+# each PANEL name a colour of its own, none the price's or a mark's: gap yellow, average violet, upper blue, lower amber
+PANEL_COLOURS = ("#f2c14e", "#b07cd8", "#4a90e2", "#c98a1b")
 
 
 def colours(strategy):
-    """The colour of each kind a drawing of the strategy can hold: its lines and its marks."""
+    """The colour of each kind a drawing of the strategy can hold: its lines, its panel's lines and its marks."""
     bands = dict.fromkeys(strategy.chart, OTHER_COLOUR)
     bands.update(zip(strategy.chart, BAND_COLOURS))
-    return {"price": PRICE_COLOUR, **bands, **MARK_COLOURS}
+    panel = dict.fromkeys(strategy.panel, OTHER_COLOUR)
+    panel.update(zip(strategy.panel, PANEL_COLOURS))
+    return {"price": PRICE_COLOUR, **bands, **panel, **MARK_COLOURS}
 
 
 def svg(prices, strategy, settings, result, share):
@@ -29,6 +33,22 @@ def svg(prices, strategy, settings, result, share):
 
 def drawn(prices, strategy, settings, result, share):
     """The test's days, the lines and marks of one share as SVG strings, and the high and low they are placed between."""
+    days, closes, lines = _lines(
+        prices, strategy, settings, result, share, strategy.chart
+    )
+    values = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
+    high, low = values.max(), values.min()
+    colour = colours(strategy)
+    parts = [
+        _polyline(name, line, high, low, colour[name])
+        for name, line in [("price", closes), *lines]
+    ]
+    parts += _marks(result["trades"], share, days, high, low)
+    return days, parts, high, low
+
+
+def _lines(prices, strategy, settings, result, share, names):
+    """The test's days, the closes of one share and the named indicators on those days."""
     # the test's days are the record's, so a try is drawn only up to the day its run stopped
     days = [day["day"] for day in result["days"]]
     index = {day.isoformat(): number for number, day in enumerate(prices.days)}
@@ -40,16 +60,23 @@ def drawn(prices, strategy, settings, result, share):
     closes = prices.closes[rows, column]
     # the indicators are worked out on every day the run saw, as the run worked them out
     indicators = strategy.indicators(prices.closes, settings)
-    lines = [(name, indicators[name][:, column][rows]) for name in strategy.chart]
-    values = np.concatenate([closes] + [line[~np.isnan(line)] for _, line in lines])
-    high, low = values.max(), values.min()
+    lines = [(name, indicators[name][:, column][rows]) for name in names]
+    return days, closes, lines
+
+
+def panel(prices, strategy, settings, result, share):
+    """The lines of the strategy's PANEL for one share as SVG strings, the trades' marks on the first of them, and the high and low they are placed between."""
+    days, _, lines = _lines(prices, strategy, settings, result, share, strategy.panel)
+    values = np.concatenate(
+        [np.empty(0)] + [line[~np.isnan(line)] for _, line in lines]
+    )
+    # a panel with no value has nothing to place between: it is flat
+    high, low = (values.max(), values.min()) if values.size else (0.0, 0.0)
     colour = colours(strategy)
-    parts = [
-        _polyline(name, line, high, low, colour[name])
-        for name, line in [("price", closes), *lines]
-    ]
-    parts += _marks(result["trades"], share, days, high, low)
-    return days, parts, high, low
+    parts = [_polyline(name, line, high, low, colour[name]) for name, line in lines]
+    if lines:
+        parts += _marks(result["trades"], share, days, high, low, lines[0][1])
+    return parts, high, low
 
 
 def _open(count):
@@ -78,7 +105,7 @@ def _place(value, high, low):
     return f"{HEIGHT * (high - value) / (high - low):.2f}"
 
 
-def _marks(trades, share, days, high, low):
+def _marks(trades, share, days, high, low, line=None):
     # each mark sits on its day and close, and carries the record's own texts
     marks = []
     for trade in trades:
@@ -90,8 +117,13 @@ def _marks(trades, share, days, high, low):
         if trade.get("side") == "short":
             opened, closed = closed, opened
         for kind, (day, close) in (("entry", opened), ("exit", closed)):
-            x = f"{days.index(day):.2f}"
-            y = _place(float(close), high, low)
+            at = days.index(day)
+            # in the panel a mark stands on its first line, and a day that line has no value has no mark
+            value = float(close) if line is None else line[at]
+            if np.isnan(value):
+                continue
+            x = f"{at:.2f}"
+            y = _place(value, high, low)
             marks.append(
                 f'<circle class="{kind}" cx="{x}" cy="{y}" r="3" fill="{MARK_COLOURS[kind]}" '
                 # the stroke is wider than the mark, and stays that width when the drawing is stretched

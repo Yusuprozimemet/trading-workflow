@@ -38,11 +38,12 @@ def _charts(name, card, tests):
     )
 
 
-def _drawing_text(home, folder, card, share, file, settings, last, test):
-    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none.
+def _read(home, folder, card, share, file, last, test):
+    """The prices cut to the test's last day, the strategy and the record's result of one share's test.
 
     A strategy with a PANEL is drawn on all the card's shares, in the card's order, so a share of a
-    pair is drawn with its partner; None if the folder lacks any of them.
+    pair is drawn with its partner; None if the folder lacks any of them. The drawing and the chart's
+    data both read it, so each rule stands once.
     """
     loaded = prices.load(folder)
     if share not in loaded:
@@ -62,4 +63,13 @@ def _drawing_text(home, folder, card, share, file, settings, last, test):
     )
     cut = ideas._cut(whole, shares, last)
     result = files.result(home, file, test, ("days", "trades"))
+    return cut, drawn, result
+
+
+def _drawing_text(home, folder, card, share, file, settings, last, test):
+    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none."""
+    read = _read(home, folder, card, share, file, last, test)
+    if read is None:
+        return None
+    cut, drawn, result = read
     return figure.framed(cut, drawn, settings, result, share, test)

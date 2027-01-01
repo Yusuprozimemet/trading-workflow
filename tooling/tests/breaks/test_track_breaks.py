@@ -5,6 +5,7 @@ Each test builds a scratch git repository with one file and a check, writes PR b
 
     python tooling/tests/breaks/test_track_breaks.py
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -259,6 +260,15 @@ class EarlierDaysTest(Scratch):
             run = subprocess.run([sys.executable, SCRIPT, "--branch", "tooling/x", "--part", part],
                                  cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertIn("is not a part K/N", run.stderr)
+
+    def test_every_break_dealt_in_turn_goes_to_one_part(self):
+        spec = importlib.util.spec_from_file_location("track_breaks", SCRIPT)
+        track_breaks = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(track_breaks)
+        for of in range(1, 6):
+            parts = [track_breaks.Part(f"{k}/{of}") for k in range(1, of + 1)]
+            self.assertEqual([sum(p.takes_next() for p in parts) for _ in range(11)], [1] * 11, f"{of} parts")
 
     def moved(self, files, entry, moves, splits=()):
         """Day 01's break recorded as entry, the files written and the path map naming the moves and the

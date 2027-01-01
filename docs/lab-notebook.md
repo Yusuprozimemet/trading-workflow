@@ -251,7 +251,8 @@
 - **Departures:** three earlier breaks pinned that the spec did not name or said needed nothing
   (D12.18, D12.20); C12.8's trade counts differ by one from the spec's (D12.17).
 - **Not run:** a real trend idea on real prices (H12.2, the maintainer's); a fifth shard (H12.5);
-  whether the cut-off check comes out (H10.2, now due).
+  whether the doubling check of Day 3 comes out beside the cut-off (H10.2; settled after the close:
+  both stay).
 
 ## What is being measured
 

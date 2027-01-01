@@ -270,6 +270,8 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   and Day 6's 300 runs with it; `listed.py` numbers days from 1, as taken here.
 - **Hand-off** H10.2 → the maintainer, after Day 12: whether today's check comes out of
   `app/future.py` once the planted cheats of pairs and trend have run through both.
+  **Settled** by the maintainer on 1 Jan 2027, after the Day closed: both checks stay. That the
+  cut-off refuses all that the doubling check of Day 3 refuses rests on fourteen strategies and three seeds.
 - **Hand-off** H10.3 → Day 11: a strategy that sells short is judged how; the page's tables
   show `above_holding` for every idea today.
 - **Hand-off** H10.4 → the maintainer, before BBRSI's final test (H11.6), from the architecture-auditor at the end of Phase 2: a rare

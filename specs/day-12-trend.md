@@ -308,8 +308,8 @@ python -m app planted trend
   `tests/test_trend_idea.py`, and `tests/test_planted_trend.py` for `TryPassMarkTrendTest`,
   `PlantedTrendTest` and `PlantedTrendCommandTest`. Edited: `tests/test_ideas.py` (C12.12) and
   `tests/test_planted_pairs.py` (the removal of `test_trend_is_not_built`, C12.11).
-- For the close: H10.2 asks the maintainer, after Day 12, whether the cut-off check is still
-  needed once the pairs and trend cheats have run.
+- For the close: H10.2 asks the maintainer, after Day 12, whether the doubling check of
+  Day 3 is still needed beside the cut-off, once the pairs and trend cheats have run.
 - **Defect** D12.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · `checks/pass_mark_trend.py` said Day 12 builds `invent(seed, "trend")`;
   this spec builds `invent_trend(seed)`, and `invent` refuses that kind.
 - **Defect** D12.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · Verify ran no test file for C12.8 to C12.11.
@@ -353,6 +353,6 @@ python -m app planted trend
   not the reference's 462 and 303 (D12.17); `test_flat_prices` tests more than C12.4's words (D12.12).
 - **H12.4, answered:** on #184 the shards took 4 min 24 s, 3 min 30 s, 4 min 22 s and 1 min 37 s;
   on `main` after it, 7 min 57 s, 5 min 14 s, 2 min 15 s and 3 min 2 s (D12.28, H12.5).
-  **Still open:** H10.2 (the maintainer's, now due: the pairs and trend cheats have run through
-  the cut-off check), H12.2 and H12.3 (the maintainer's), H11.2 (Day 13).
+  **Settled after the close:** H10.2, both checks for the future stay (the maintainer, 1 Jan 2027).
+  **Still open:** H12.2 and H12.3 (the maintainer's), H11.2 (Day 13).
 - **Not a phase's last close:** Phase 5 runs to Day 13, so no blind relabel here.

@@ -105,17 +105,23 @@ def _place(value, high, low):
     return f"{HEIGHT * (high - value) / (high - low):.2f}"
 
 
+def orders(trade):
+    """The entry and the exit of a trade, each its day and close: a short sale's entry is its sale."""
+    opened = (trade["bought"], trade["bought_at"])
+    closed = (trade["sold"], trade["sold_at"])
+    # a short sale opens where it was sold and closes where it was bought back
+    if trade.get("side") == "short":
+        opened, closed = closed, opened
+    return opened, closed
+
+
 def _marks(trades, share, days, high, low, line=None):
     # each mark sits on its day and close, and carries the record's own texts
     marks = []
     for trade in trades:
         if trade["share"] != share:
             continue
-        opened = (trade["bought"], trade["bought_at"])
-        closed = (trade["sold"], trade["sold_at"])
-        # a short sale opens where it was sold and closes where it was bought back
-        if trade.get("side") == "short":
-            opened, closed = closed, opened
+        opened, closed = orders(trade)
         for kind, (day, close) in (("entry", opened), ("exit", closed)):
             at = days.index(day)
             # in the panel a mark stands on its first line, and a day that line has no value has no mark

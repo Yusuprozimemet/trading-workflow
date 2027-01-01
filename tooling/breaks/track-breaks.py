@@ -28,6 +28,11 @@ this PR, and its line names the command: re-record it (`break.py --record specs/
 with a find that occurs once at the Day's close and here, as #184 did), or pin it where it last
 applied (`break.py --retire`); then `break-lines.py --spec` checks the Day's spec against the record.
 
+With --part K/N only the Kth of N shares of the breaks that run is run here, dealt out in turn over
+this PR's and the earlier Days' together; the others get an `elsewhere:` line. The static checks are
+made in every part. CI runs the parts as parallel jobs: one job ran past its 30 minutes when a track
+touched a file that 53 slow breaks of Days 4 and 6 watch (#164).
+
 One line per break; exits 1 when one no longer applies or reports something else, 0 otherwise. A
 branch that is not a day's track has no PR body to replay; its earlier Days' breaks are checked.
 """
@@ -61,6 +66,21 @@ TEST_ARG = re.compile(r"^((?:\w+\.)*?tests(?:\.\w+)*?\.test_\w+)(?:\.|$)")
 MANIFEST = re.compile(r"^\s*manifest: (\{.*\})\s*$")
 
 
+class Part:
+    """One of N shares of the breaks that run, written K/N: each break is dealt to one share, in turn."""
+
+    def __init__(self, text="1/1"):
+        m = re.fullmatch(r"(\d+)/(\d+)", text)
+        if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+            raise argparse.ArgumentTypeError(f"{text!r} is not a part K/N with K from 1 to N")
+        self.number, self.of, self.dealt = int(m.group(1)), int(m.group(2)), 0
+
+    def takes(self):
+        """Whether the next break is this part's; asked once for each break that runs."""
+        self.dealt += 1
+        return (self.dealt - 1) % self.of == self.number - 1
+
+
 def entries(body):
     """{what: entry} from a PR body, each manifest entry with the report its `broken:` line gives;
     a manifest line whose broken: line is missing is kept with no report."""
@@ -92,10 +112,10 @@ def recorded(day, root="."):
                 for e in json.load(f) if "report" in e}
 
 
-def replay(found, root=".", takes=None):
+def replay(found, root=".", takes=None, part=None):
     """[(ok, line)] for each entry, run at root; takes, when given, gets {manifest, what, report} for
     each recorded entry whose replay reported otherwise."""
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    env, part = dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), part or Part()
     out = []
     for what, entry in found.items():
         if entry.get("unparsed"):
@@ -103,6 +123,9 @@ def replay(found, root=".", takes=None):
             continue
         if entry["report"] is None:
             out.append((False, f"no broken: line: {what}: paste it beside its manifest line"))
+            continue
+        if not part.takes():
+            out.append((True, f"elsewhere: {what}: another part replays it"))
             continue
         status, got = run_break({k: v for k, v in entry.items() if k not in ("report", "pr", "manifest")}, root, env)
         if status == "reported" and normal(got) == normal(entry["report"]):
@@ -205,9 +228,9 @@ def default_base(root="."):
 RAN = ("replays:", "differs:", "failed:", "error:")
 
 
-def check_earlier(items, changed, root=".", takes=None, specs="specs"):
+def check_earlier(items, changed, root=".", takes=None, specs="specs", part=None):
     """[(ok, line)] for each earlier Day's break: the static check always, the run when changed touches it."""
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    env, part = dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), part or Part()
     out = []
     moves, splits = path_map.load(root), path_map.load_splits(root)
     exists = lambda p: os.path.exists(os.path.join(root, p))  # noqa: E731
@@ -238,6 +261,9 @@ def check_earlier(items, changed, root=".", takes=None, specs="specs"):
             continue
         if entry.get("posix_only") and os.name == "nt":
             out.append((True, f"applies: {label}: a POSIX-only break, not run on Windows"))
+            continue
+        if not part.takes():
+            out.append((True, f"elsewhere: {label}: another part replays it"))
             continue
         status, got = run_break(entry, root, env)
         if status == "reported" and normal(got) == normal(report):
@@ -272,6 +298,7 @@ def main(argv=None):
     p.add_argument("--specs", default="specs", help="the specs folder, for earlier Days' breaks")
     p.add_argument("--reports", metavar="FILE",
                    help="save each recorded entry's report this replay words otherwise, for break.py --take-reports")
+    p.add_argument("--part", type=Part, default="1/1", metavar="K/N", help="run only the Kth of N shares of the breaks")
     a = p.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     track = TRACK.match(a.branch)
@@ -291,14 +318,14 @@ def main(argv=None):
             found.update({w: dict(e, pr=number) if number else e for w, e in entries(text).items()})
         found.update(entries(body))
         found.update(recorded(track.group(1)))
-        results = replay(found, takes=takes)
+        results = replay(found, takes=takes, part=a.part)
         for _, line in results:
             print(line)
-        bad = sum(not ok for ok, _ in results)
-        print(f"track-breaks: {len(results) - bad} of {len(results)} breaks replay on this code")
+        mine = [ok for ok, line in results if not line.startswith("elsewhere:")]
+        print(f"track-breaks: {sum(mine)} of {len(mine)} breaks replay on this code")
     own = DAY.match(a.branch)
     later = check_earlier(earlier_days(a.specs, own and own.group(1)), changed_since(a.base or default_base()),
-                          takes=takes, specs=a.specs)
+                          takes=takes, specs=a.specs, part=a.part)
     for _, line in later:
         print(line)
     # An earlier Day's entry Linux words otherwise is saved too: a tooling/ branch that re-records one
@@ -312,7 +339,8 @@ def main(argv=None):
     late_bad = sum(not ok for ok, _ in later)
     ran = sum(line.startswith(RAN) for _, line in later)
     print(f"track-breaks: {len(later) - late_bad} of {len(later)} earlier Days' breaks still apply, "
-          f"{ran} run because this change touches them")
+          f"{ran} run because this change touches them"
+          + (f"; part {a.part.number} of {a.part.of}" if a.part.of > 1 else ""))
     return 1 if late_bad or any(not ok for ok, _ in results) else 0
 
 

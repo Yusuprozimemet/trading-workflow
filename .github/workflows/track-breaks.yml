@@ -13,10 +13,17 @@ permissions:
   pull-requests: read
 
 jobs:
-  track-breaks:
-    name: A track's breaks replay
+  # The breaks that run are dealt over the parts, each break to one (track-breaks.py --part), so a
+  # change that wakes many slow breaks of earlier Days fits the limit: #164 needed 46 minutes in one
+  # job. For more room add a number to the matrix, rather than raising the limit.
+  parts:
+    name: Breaks replay, part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       # All of history: HEAD^1, main's side of the merge, is what the PR's changes are diffed against,
       # and an earlier Day's break may check against an older commit (Day 10's C10.31 diffs from 495bf69).
@@ -38,10 +45,45 @@ jobs:
           BRANCH: ${{ github.head_ref }}
           PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-        run: python tooling/breaks/track-breaks.py --branch "$BRANCH" --pr "$PR" --base HEAD^1 --reports linux-reports.json
-      # A recorded report Linux words otherwise: break.py --take-reports writes it into the record.
+          PART: ${{ matrix.part }}/${{ strategy.job-total }}
+        run: python tooling/breaks/track-breaks.py --branch "$BRANCH" --pr "$PR" --base HEAD^1 --reports linux-reports.json --part "$PART"
+      # A recorded report Linux words otherwise; the last job joins the parts' files into one.
       - uses: actions/upload-artifact@v4
         if: failure() && hashFiles('linux-reports.json') != ''
         with:
+          name: linux-reports-part-${{ matrix.part }}
+          path: linux-reports.json
+
+  # The required check. if: always(), or GitHub skips this job when a part fails, and a skipped
+  # required check counts as passed; a run that read no result fails too.
+  track-breaks:
+    name: A track's breaks replay
+    if: always()
+    needs: [parts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.parts.result == 'failure'
+        with:
+          pattern: linux-reports-part-*
+          path: parts
+      # break.py --take-reports writes the joined file into the record.
+      - name: Join the parts' reports
+        if: needs.parts.result == 'failure'
+        run: |
+          shopt -s nullglob
+          files=(parts/*/linux-reports.json)
+          if [ ${#files[@]} -gt 0 ]; then jq -s add "${files[@]}" > linux-reports.json; fi
+      - uses: actions/upload-artifact@v4
+        if: needs.parts.result == 'failure' && hashFiles('linux-reports.json') != ''
+        with:
           name: linux-reports
           path: linux-reports.json
+      - name: Every part succeeded
+        if: always()
+        env:
+          RESULT: ${{ needs.parts.result }}
+        run: |
+          echo "$RESULT"
+          [ "$RESULT" = success ]

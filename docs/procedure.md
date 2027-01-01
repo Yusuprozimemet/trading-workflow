@@ -146,7 +146,7 @@ wording.
   level of backslashes (`\s` for `\\s`) and no longer parses or matches (bearing D01.21). GitHub's
   rendered page drops one too: copy from the raw body.
 - CI's "A track's breaks replay" (`tooling/breaks/track-breaks.py`) replays them, and the day's earlier
-  tracks', on Linux on the PR's merge commit, and runs again when the body is edited: a report
+  tracks', on Linux on the PR's merge commit, over parallel jobs (`--part K/N`), and runs again when the body is edited: a report
   recorded on Windows, or a find this track rewrote, fails there and not at the close. Record the
   break again in this PR's body, under the same `<what>`, with CI's report.
 - On a `day-NN/` or `change/<slug>` branch, run it with `break.py --record` instead, commit the manifest

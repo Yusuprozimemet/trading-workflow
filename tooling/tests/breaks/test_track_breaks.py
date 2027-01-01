@@ -218,6 +218,36 @@ class EarlierDaysTest(Scratch):
             self.assertEqual(json.load(f), [{"manifest": "specs/breaks/day-01.json", "what": "the guard off",
                                              "report": "AssertionError: the guard is off"}])
 
+    def test_each_break_runs_in_exactly_one_part(self):
+        # this PR's two and the earlier Day's one, dealt over 1 to 4 parts: with 4, one part has none to run
+        self.write("this.md", body(what="first") + body(what="second"))
+        self.write("guard.py", "ok = True\n\n")
+        for of in (1, 2, 3, 4):
+            ran = []
+            for part in range(1, of + 1):
+                run = subprocess.run([sys.executable, SCRIPT, "--branch", "day-09/track-b-guard", "--body", "this.md",
+                                      "--base", "HEAD", "--part", f"{part}/{of}"], cwd=self.dir, capture_output=True,
+                                     text=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                lines = self.earlier(run)
+                self.assertEqual(sorted(what for _, what in lines), ["first", "second", "the guard off (C01.1)"])
+                ran += [what for state, what in lines if state == "replays"]
+            self.assertEqual(sorted(ran), ["first", "second", "the guard off (C01.1)"], f"{of} parts")
+
+    def test_a_break_that_no_longer_applies_fails_every_part(self):
+        self.write("guard.py", "ok = 1\n")
+        for part in ("1/2", "2/2"):
+            run = subprocess.run([sys.executable, SCRIPT, "--branch", "tooling/x", "--base", "HEAD", "--part", part],
+                                 cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+            self.assertEqual(self.earlier(run), [("no longer applies", "the guard off (C01.1)")])
+
+    def test_a_part_that_is_not_one_of_n_is_refused(self):
+        for part in ("0/4", "5/4", "4"):
+            run = subprocess.run([sys.executable, SCRIPT, "--branch", "tooling/x", "--part", part],
+                                 cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+
     def moved(self, files, entry, moves, splits=()):
         """Day 01's break recorded as entry, the files written and the path map naming the moves and the
         splits, all in the base commit: the move has merged."""
@@ -326,24 +356,42 @@ class EarlierDaysTest(Scratch):
 
 
 class WorkflowTest(unittest.TestCase):
-    def test_a_pull_request_and_an_edit_of_its_body_replay_the_track_s_breaks(self):
+    def workflow(self):
         import yaml
         path = os.path.join(os.path.dirname(SCRIPT), "..", "..", ".github", "workflows", "track-breaks.yml")
         with open(path, encoding="utf-8") as f:
-            workflow = yaml.safe_load(f)
+            return yaml.safe_load(f)
+
+    def test_the_parts_are_all_run_and_the_required_check_waits_for_them(self):
+        jobs = self.workflow()["jobs"]
+        parts, gate = jobs["parts"], jobs["track-breaks"]
+        numbers = parts["strategy"]["matrix"]["part"]
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))  # a gap would leave its breaks unrun
+        self.assertIs(parts["strategy"]["fail-fast"], False)
+        self.assertEqual((gate["name"], gate["if"], gate["needs"]), ("A track's breaks replay", "always()", ["parts"]))
+        last = gate["steps"][-1]
+        self.assertEqual((last["if"], last["env"]["RESULT"]), ("always()", "${{ needs.parts.result }}"))
+        self.assertIn('[ "$RESULT" = success ]', last["run"])
+        # the parts' reports are joined under the name break.py --take-reports is given
+        self.assertEqual([s["with"]["name"] for s in gate["steps"] if s.get("uses", "").startswith("actions/upload")],
+                         ["linux-reports"])
+
+    def test_a_pull_request_and_an_edit_of_its_body_replay_the_track_s_breaks(self):
+        workflow = self.workflow()
         triggers = workflow.get("on", workflow.get(True))  # YAML 1.1 reads the key `on` as true
         self.assertIn("edited", triggers["pull_request"]["types"])
-        [step] = [s for s in workflow["jobs"]["track-breaks"]["steps"] if s.get("name") == "Replay the track's breaks"]
+        [step] = [s for s in workflow["jobs"]["parts"]["steps"] if s.get("name") == "Replay the track's breaks"]
         self.assertEqual(step["run"], 'python tooling/breaks/track-breaks.py --branch "$BRANCH" --pr "$PR" --base HEAD^1 '
-                                      "--reports linux-reports.json")
+                                      '--reports linux-reports.json --part "$PART"')
+        self.assertEqual(step["env"]["PART"], "${{ matrix.part }}/${{ strategy.job-total }}")
         # the saved reports survive the failed step, for break.py --take-reports
-        [keep] = [s for s in workflow["jobs"]["track-breaks"]["steps"] if s.get("uses", "").startswith("actions/upload")]
-        self.assertEqual((keep["with"]["path"], keep["with"]["name"]), ("linux-reports.json", "linux-reports"))
+        [keep] = [s for s in workflow["jobs"]["parts"]["steps"] if s.get("uses", "").startswith("actions/upload")]
+        self.assertEqual((keep["with"]["path"], keep["with"]["name"]), ("linux-reports.json", "linux-reports-part-${{ matrix.part }}"))
         self.assertIn("failure()", keep["if"])
         self.assertEqual(step["env"]["BRANCH"], "${{ github.head_ref }}")
         # HEAD^1, main's side of the merge commit, and the older commits an earlier Day's break checks
         # against (C10.31's 495bf69: "bad revision" at depth 2, in #198) are there with all of history.
-        [checkout] = [s for s in workflow["jobs"]["track-breaks"]["steps"] if s.get("uses", "").startswith("actions/checkout")]
+        [checkout] = [s for s in workflow["jobs"]["parts"]["steps"] if s.get("uses", "").startswith("actions/checkout")]
         self.assertEqual(checkout["with"]["fetch-depth"], 0)
 
 

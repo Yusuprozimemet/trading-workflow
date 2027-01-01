@@ -102,14 +102,14 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `strategies/macd.py` and `tests/strategies/listed.py`, and as the four names for
       `strategies/pairs.py`; a file whose `PANEL` is the text `gap` is refused with
       `<file>: PANEL must be a list of names`. Red today: a `Strategy` has no `panel`.
-      Test: `tests/test_panel.py` `PanelFileTest.test_the_panel_of_a_file` and
-      `PanelFileTest.test_a_panel_that_is_no_list`
+      Test: `PanelFileTest.test_the_panel_of_a_file` and
+      `PanelFileTest.test_a_panel_that_is_no_list` in `tests/test_panel.py`
       Plan: P24 "A strategy is one small file"
 - [ ] C13.2 **new** — On the hand pair of Day 11 (`days` 3, `wide` 1.0), `strategies/pairs.py`'s
       indicators on day 4 are `gap` 0.0953, `average` 0.0318, `upper` 0.0868 and `lower`
       −0.0233, to four decimals, the same for `AAA` and `BBB`; `average`, `upper` and `lower`
       have no value on days 1 and 2. Red today: `indicators` gives no `upper`.
-      Test: `tests/test_panel.py` `GapIndicatorsTest.test_the_hand_pair`
+      Test: `GapIndicatorsTest.test_the_hand_pair` in `tests/test_panel.py`
       Plan: P53 "more than 2 standard deviations from the average of the last 60 days"
 - [ ] C13.3 **new** — For the hand trade of Day 10 (`ShortSaleTest.test_the_hand_trade`'s record)
       drawn for `AAA`, `chart.svg` puts the `entry` mark at `cx` 1.00 with `data-day` 2024-01-03,
@@ -117,7 +117,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       in the record, the `exit` mark's `data-close` is `55.00` and the `entry` mark's `50.00`.
       Red today: the `entry` mark stands at `cx` 4.00, the day the share was bought back, and
       carries `bought_at`.
-      Test: `tests/test_panel.py` `ShortMarksTest.test_a_short_sale_opens_where_it_was_sold`
+      Test: `ShortMarksTest.test_a_short_sale_opens_where_it_was_sold` in `tests/test_panel.py`
       Plan: P56 "The chart of the gap with entry and exit marks"
 - [ ] C13.4 **new** — For the hand pair run with `strategies/pairs.py` at
       `{"days": 3, "wide": 1.0}` and drawn for `AAA`, the framed drawing's root has the
@@ -126,7 +126,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `lower`, `gap` with 8 points and the others with 6, each point within 0.01 of the place of
       its indicator between the panel's highest and lowest value, each line's `stroke` its name's
       colour in `chart.colours`, the four colours different. Red today: no drawing has a panel.
-      Test: `tests/test_panel.py` `PanelTest.test_the_four_lines`
+      Test: `PanelTest.test_the_four_lines` in `tests/test_panel.py`
       Plan: P48 "the chart of a pair's gap"
 - [ ] C13.5 **new** — For the final test of the pairs idea on `invent_pairs(5000, "good")`
       drawn for `S01`, the panel has as many `entry` marks and as many `exit` marks as the
@@ -134,7 +134,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       each stands within one unit of the `gap` line's point on its day, and its `data-day`
       equals the day its trade opened, or closed, character for character. The same holds for
       `S02`. Red today: no drawing has a panel.
-      Test: `tests/test_panel.py` `PanelTest.test_a_mark_for_every_trade`
+      Test: `PanelTest.test_a_mark_for_every_trade` in `tests/test_panel.py`
       Plan: P56 "The chart of the gap with entry and exit marks is the model for the dashboard."
 - [ ] C13.6 **new** — The same drawing's legend reads `price`, `entry`, `exit`, `gap`,
       `average`, `upper`, `lower`, in that order, the first three at `y` 445 and the last four at
@@ -142,7 +142,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       measures it; its two `level` texts are the highest and the lowest value of the four lines
       on the test's days, four decimals each, at `y` 300 and 420. Red today: no drawing has a
       `level` text.
-      Test: `tests/test_panel.py` `PanelTest.test_the_legend_and_the_levels`
+      Test: `PanelTest.test_the_legend_and_the_levels` in `tests/test_panel.py`
       Plan: P48 "the chart of a pair's gap"
 - [ ] C13.7 **new** — Through `serve --prices`, each of the twenty drawings of a pairs idea's
       final test answers 200 with the type `image/svg+xml`, has a panel, holds no `<script` and
@@ -150,8 +150,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       points, and those of two shares of different pairs do not. With the partner of a share
       taken out of the prices folder, that share's drawing answers 404, as a missing share does.
       Red today: every drawing answers 500 with `pairs needs an even number of shares, not 1`.
-      Test: `tests/test_panel.py` `PairsDrawingTest.test_every_share_of_a_pairs_idea` and
-      `PairsDrawingTest.test_a_missing_partner`
+      Test: `PairsDrawingTest.test_every_share_of_a_pairs_idea` and
+      `PairsDrawingTest.test_a_missing_partner` in `tests/test_panel.py`
       Plan: P48 "the chart of a pair's gap"; P12 "stay on this computer"
 - [ ] C13.8 **hold** — The pairs rule decides what it decided on Day 11:
       `tests/test_pairs_rule.py` passes unedited with the four indicators and `PANEL` in
@@ -170,14 +170,14 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `exit` at 1.00, as today. Added green by Track A before its code. To break: in
       `app/chart.py`, read the side as `trade["side"]` where Track A reads it with `.get`; the test fails with
       `KeyError: 'side'`. Track A records the find it uses.
-      Test: `tests/test_panel.py` `ShortMarksTest.test_a_record_without_sides`
+      Test: `ShortMarksTest.test_a_record_without_sides` in `tests/test_panel.py`
       Plan: P56 "The chart of the gap with entry and exit marks"
 - [ ] C13.11 **hold** — The drawing of a strategy with no `PANEL` (BBRSI's) has no element
       classed `panel` and the `viewBox` `0 0 640 320`. Added green by Track B before its code.
       To break: in `app/figure.py`, draw the panel whatever the strategy's `panel`; the test, which
       asserts there is no element classed `panel` before it reads the `viewBox`, fails on that
       element. Track B records the find it uses.
-      Test: `tests/test_panel.py` `PanelTest.test_no_panel_without_the_name`
+      Test: `PanelTest.test_no_panel_without_the_name` in `tests/test_panel.py`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
 
 ## Verify

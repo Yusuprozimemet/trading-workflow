@@ -3,6 +3,7 @@
 import numpy as np
 
 SETTINGS = {"days": 60, "wide": 2.0}
+PANEL = ["gap", "average", "upper", "lower"]
 
 
 def indicators(close, settings):
@@ -19,17 +20,27 @@ def indicators(close, settings):
         win = np.lib.stride_tricks.sliding_window_view(gap, days, axis=0)
         average[days - 1 :] = win.mean(2)
         deviation[days - 1 :] = win.std(2, ddof=1)
-    return {"gap": gap, "average": average, "deviation": deviation}
+    upper = average + settings["wide"] * deviation
+    lower = average - settings["wide"] * deviation
+    # one column a share, so the first pair's numbers sit in both of its columns
+    return {
+        "gap": np.repeat(gap, 2, axis=1),
+        "average": np.repeat(average, 2, axis=1),
+        "upper": np.repeat(upper, 2, axis=1),
+        "lower": np.repeat(lower, 2, axis=1),
+    }
 
 
 def _signals(ind, settings):
+    # the even columns hold one column a pair, the first share's
+    gap, average = ind["gap"][:, 0::2], ind["average"][:, 0::2]
+    upper, lower = ind["upper"][:, 0::2], ind["lower"][:, 0::2]
     # nan compares false, so a day before the window has no decision
     with np.errstate(invalid="ignore"):
-        band = settings["wide"] * ind["deviation"]
-        dear = ind["gap"] - ind["average"] > band
-        cheap = ind["average"] - ind["gap"] > band
-        above = ind["gap"] >= ind["average"]
-        below = ind["gap"] <= ind["average"]
+        dear = gap > upper
+        cheap = gap < lower
+        above = gap >= average
+        below = gap <= average
     return dear, cheap, above, below
 
 

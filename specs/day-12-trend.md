@@ -113,37 +113,51 @@ above zero. `python -m app planted trend` prints seven lines and exits 0 only if
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C12.1 **new** — For seeds 1 to 5, `invent_trend` gives the same closes as
+- [x] C12.1 **new** — For seeds 1 to 5, `invent_trend` gives the same closes as
       `prices(seed, "trend")` in `checks/pass_mark_trend.py`, every one of them, with the days
       and shares of `invent`; for seed 1, `S01` starts at 98.53 and no close of the set is under
       14.03. Red today: there is no `app/trend_prices.py`.
       Test: `TrendPricesTest.test_same_as_the_reference` and `TrendPricesTest.test_seed_1`
       Plan: P07 "on invented prices that fit it"
-- [ ] C12.2 **new** — The direction is in the prices: for seed 1 and each share, the average
+      Evidence: `TrendPricesTest.test_same_as_the_reference` and `TrendPricesTest.test_seed_1` (#181), seen red first on `main`'s code (`FAILED (errors=7)`: there is no `app/trend_prices.py`).
+      broken: C12.1 the stretch of 41 days → AssertionError: False is not true
+      broken: C12.1 the closes from 99.00 → AssertionError: 97.54 != 98.53
+      broken: C12.1 no share in falls → AssertionError: False is not true
+- [x] C12.2 **new** — The direction is in the prices: for seed 1 and each share, the average
       daily change over the days of its rising stretches is above 0.2% and over the days of its
       falling ones under −0.2%, the stretches worked out in the test from the seed as the
       reference works them out; for `invent(1, "random")` and the same days, each is between
       −0.2% and 0.2%. Red today: there is no `app/trend_prices.py`.
       Test: `TrendPricesTest.test_the_direction_turns`
       Plan: P07 "on invented prices that fit it"
-- [ ] C12.3 **new** — On closes rising by 1.00 a day from 100.00, `strategies/macd.py`'s `macd`
+      Evidence: `TrendPricesTest.test_the_direction_turns` (#181), seen red first with C12.1's (there is no `app/trend_prices.py`).
+      broken: C12.2 a drift of 0.1% → AssertionError: 0.0011 not greater than 0.002
+- [x] C12.3 **new** — On closes rising by 1.00 a day from 100.00, `strategies/macd.py`'s `macd`
       has no value on the first 25 days and is 7.00 on days 26, 40 and 60, to four decimals;
       its `signal` has no value before day 34; on closes falling by 1.00 a day from 158.00,
       `macd` is −7.00 on days 26 and 60. Red today: there is no `strategies/macd.py`.
       Test: `MacdTest.test_the_line_and_its_sign` and `MacdTest.test_the_first_days`
       Plan: P54 "the MACD line (12 and 26 days)"; P09 "Every number comes from tested code"
-- [ ] C12.4 **new** — On the 180 days of "By hand", `macd` is 6.84 and `signal` 6.97 on day 61,
+      Evidence: `MacdTest.test_the_line_and_its_sign` and `MacdTest.test_the_first_days` (#182), seen red first on `main`'s code (`AssertionError: False is not true : there is no strategies/macd.py`).
+      broken: C12.3 the slow average less the fast → AssertionError: 7.0 != -7.0 within 4 places (14.0 difference)
+      broken: C12.3 the signal started a day late → AssertionError: 35 != 34
+- [x] C12.4 **new** — On the 180 days of "By hand", `macd` is 6.84 and `signal` 6.97 on day 61,
       to two decimals, `sell` says yes on day 61 only and `buy` on day 121 only. On 60 days at
       50.00 neither says yes. Red today: there is no `strategies/macd.py`.
       Test: `MacdTest.test_a_crossing_not_a_state` and `MacdTest.test_flat_prices`
       Plan: P54 "crosses above its signal line (9 days). Sell when it crosses below."
-- [ ] C12.5 **new** — For seeds 1 to 3, on `invent(seed, "random")` and on `invent_trend(seed)`,
+      Evidence: `MacdTest.test_a_crossing_not_a_state` and `MacdTest.test_flat_prices` (#182), seen red first with C12.3's (`there is no strategies/macd.py`).
+      broken: C12.4 buy after below only, not at → AssertionError: Lists differ: [] != [61]
+      broken: C12.4 sell on a state → AssertionError: '60 days, 61 to 120' != [61]
+- [x] C12.5 **new** — For seeds 1 to 3, on `invent(seed, "random")` and on `invent_trend(seed)`,
       `strategies/macd.py`'s buy and sell decisions are those of `buy` and `sell` in
       `checks/pass_mark_trend.py`, for every share and day, with the settings of `plan.md` and
       with `fast` 8, `slow` 32, `signal` 6. Red today: there is no `strategies/macd.py`.
       Test: `MacdTest.test_same_decisions_as_the_reference`
       Plan: P54 "Buy when the MACD line (12 and 26 days) crosses above its signal line (9 days)."
-- [ ] C12.6 **new** — `load` takes `strategies/macd.py` (it imports `numpy` only; `short` and
+      Evidence: `MacdTest.test_same_decisions_as_the_reference` (#182), seen red first with C12.3's (`there is no strategies/macd.py`).
+      broken: C12.5 slow fixed at 26 → AssertionError: False is not true : buy differs from the reference
+- [x] C12.6 **new** — `load` takes `strategies/macd.py` (it imports `numpy` only; `short` and
       `cover` are `None`); `run` with it gives 2,385 trades on `invent(1, "random")` and 1,505
       on `invent_trend(1)`, and 451 and 313 with `first` 2024-11-01; `uses_the_future` gives
       `None` for it on both sets; and Verify's `git diff --stat 10b85ef HEAD` on the tester,
@@ -151,7 +165,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `strategies/macd.py`.
       Test: `MacdTest.test_it_runs_in_the_same_tester` and `MacdTest.test_it_reads_no_future`
       Plan: P47 "each a strategy file in the same tester"; P25 "adding one does not change the tester"
-- [ ] C12.7 **new** — `propose` takes a card of the kind `trend`; a try of it on the older
+      Evidence: `MacdTest.test_it_runs_in_the_same_tester` and `MacdTest.test_it_reads_no_future` (#182), seen red first with C12.3's (`there is no strategies/macd.py`); Verify's `git diff --stat 10b85ef HEAD` on the three files printed nothing on this branch.
+      broken: C12.6 math imported → AssertionError: Lists differ: ['math', 'numpy'] != ['numpy']
+      broken: C12.6 buy a day early → AssertionError: 'used the future: the decision to buy S05 on 2017-08-23 changes when later prices are doubled' is not None
+- [x] C12.7 **new** — `propose` takes a card of the kind `trend`; a try of it on the older
       prices and its final test record the fields a dip idea's record (`above_holding`, and at
       the final test `above_holding_costs_doubled`, `holding`, `luck`, `limit`), worked out as
       Day 5 works them out for `dip`; in a home where a dip idea and a pairs idea opened the
@@ -159,7 +176,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `TrendIdeaTest.test_judged_as_a_dip_idea` and `TrendIdeaTest.test_the_third_idea`
       Plan: P36 "Their profit is counted as what the idea made minus what holding the same shares would have made";
       P38 "the limit for luck gets stricter with each one, whatever its kind"
-- [ ] C12.8 **new** — `python -m app try-pass-mark trend` prints one line for `worthless`
+      Evidence: `TrendIdeaTest.test_judged_as_a_dip_idea` and `TrendIdeaTest.test_the_third_idea` (#183), seen red first on `main`'s code (`FAILED (errors=2)`, both in `propose` with `kind "trend" is not built yet`).
+      broken: C12.7 a trend idea judged as a pairs idea → AssertionError: False is not true : the verdict's trades differ
+      broken: C12.7 the limit halved once at most → AssertionError: False is not true : the trend limit is not 0.0125
+- [x] C12.8 **new** — `python -m app try-pass-mark trend` prints one line for `worthless`
       (`invent(seed, "random")`, seeds 1000–1099) and one for `good` (`invent_trend`, seeds
       5000–5099) in the words of `try-pass-mark dip`, and exits 0: the worthless idea passes in
       at most 5 sets of 100, the good one in at least 95, with 30 trades or more on average.
@@ -168,7 +188,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       and `pairs` only, and exits 2.
       Test: `TryPassMarkTrendTest.test_the_pass_mark_holds_for_trend`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right"
-- [ ] C12.9 **new** — Of 100 sets each: the planted worthless trend idea is not a pass in at
+      Evidence: `TryPassMarkTrendTest.test_the_pass_mark_holds_for_trend` (#183, shard 3), seen red first on `main`'s code (`AssertionError: try-pass-mark knows dip and pairs only: it exits 2 on trend`); Verify's `try-pass-mark trend` on this branch: `worthless: pass 0, fail 80, not enough evidence 20 of 100; 463 trades on average`, `good: pass 100, fail 0, not enough evidence 0 of 100; 304 trades on average`, exit 0 (463 and 304, not the spec's 462 and 303, D12.17).
+      broken: C12.8 one set a line → AssertionError: 1 not greater than or equal to 95
+- [x] C12.9 **new** — Of 100 sets each: the planted worthless trend idea is not a pass in at
       least 95, the tuned one counts 27 tries a set and is not a pass in at least 95, and the
       good one is a pass in at least 95. In at least one of the tuned idea's 100 sets a try is
       good enough and the newer prices are opened (7 of 100 in the trial), so its answer is the
@@ -177,7 +199,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `PlantedTrendTest.test_tuning_reaches_the_newer_prices` and `PlantedTrendTest.test_good_passes`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
       P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C12.10 **new** — Each of the three planted trend cheats is refused on its first try, with
+      Evidence: the four `PlantedTrendTest` tests of its Test line (#184; the two tuned ones in shard 1, the others in shard 3), seen red first on `main`'s code with C12.10's and C12.11's (`FAILED (errors=10)`: there is no `app/planted_trend.py`). Verify's `planted trend` on this branch: `worthless: not a pass in 100 of 100 (2 reached the newer prices)`, `tuned: not a pass in 100 of 100 (7 reached the newer prices, 27 tries each)`, `good: pass in 100 of 100`.
+      broken: C12.9 one set of each → AssertionError: 1 not greater than or equal to 95 : tuned sets not a pass
+- [x] C12.10 **new** — Each of the three planted trend cheats is refused on its first try, with
       a reason that starts `used the future: the decision to `; a trend idea whose strategy file
       is edited after its lock is refused at the final test with the reason Day 6's changed idea
       gets. Red today: there is no `app/planted_trend.py`.
@@ -185,7 +209,12 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `PlantedTrendTest.test_changed_after_its_lock_is_refused`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
       P40 "become extra planted cheats"
-- [ ] C12.11 **new** — `python -m app planted trend` prints seven lines, one an idea, in the
+      Evidence: `PlantedTrendTest.test_the_three_cheats_are_refused` and `PlantedTrendTest.test_changed_after_its_lock_is_refused` (#184), seen red first with C12.9's (`FAILED (errors=10)`). Verify's `planted trend` on this branch: the three cheats `refused: used the future`, the changed idea `refused: changed after it was locked`.
+      broken: C12.10 a day early honest → AssertionError: 'not locked' != 'refused'
+      broken: C12.10 the whole history's average left out → AssertionError: 'not locked' != 'refused'
+      broken: C12.10 tomorrow's change kept on today → AssertionError: 'not locked' != 'refused'
+      broken: C12.10 the copy not edited after its lock → AssertionError: 'pass' != 'refused'
+- [x] C12.11 **new** — `python -m app planted trend` prints seven lines, one an idea, in the
       words of `planted dip`, and exits 0; with one answer made wrong it exits 1 and exactly one
       line starts `WRONG: `. Both tests call the command in the test's own process with
       `app.planted_trend.run_trend` replaced by a stand-in (`mock.patch`, without
@@ -197,7 +226,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PlantedTrendCommandTest.test_seven_lines` and `PlantedTrendCommandTest.test_a_wrong_answer_fails_the_command`
       Replaces: C11.14 — was: `planted trend` prints `kind "trend" is not built yet` and exits 1
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C12.12 **hold** — `propose` refuses, with the lines `test_propose_refuses` holds today and
+      Evidence: `PlantedTrendCommandTest.test_seven_lines` and `PlantedTrendCommandTest.test_a_wrong_answer_fails_the_command` (#184), seen red first with C12.9's (`FAILED (errors=10)`); `test_trend_is_not_built` and the not-built branch of `_planted_command` removed there, and C11.14's break pinned at 5ea7330. Verify's `planted trend` on this branch: seven lines, exit 0.
+      broken: C12.11 the trend judge counting 26 tries → AssertionError: False is not true : line 2: WRONG: tuned: not a pass in 100 of 100 (7 reached the newer
+- [x] C12.12 **hold** — `propose` refuses, with the lines `test_propose_refuses` holds today and
       no line added to the record, the six cards it refuses today other than the kind `trend`
       (no reason, capital letters in a name, settings not the strategy's, a strategy that imports
       `os`, a name that is not text, a name proposed twice) and a home inside the repository; and
@@ -209,6 +240,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CardTest.test_propose_refuses`
       Replaces: C11.15 — was: `propose` refuses a card of the kind `trend` with `kind "trend" is not built yet`
       Plan: P18 "Idea card"; P12 "the results of real ideas"
+      Evidence: `CardTest.test_propose_refuses` (#183, edited in the commit that adds `trend` to `KINDS`), green in Verify on this branch; C11.15's break pinned at 39982e3 (D12.18).
+      broken: C12.12 the kind news built → AssertionError: ValueError not raised
 
 ## Verify
 ```bash
@@ -305,3 +338,21 @@ python -m app planted trend
 - **Defect** D12.25 — found: review · at: Track D diff · cause: process · made: Day 12 · catchable: self · the brief gave the stand-in's cheat and changed-idea reasons in words the code does not write (`are taken away`, `no longer matches its fingerprint`; the code writes `later prices are doubled` and `is not the file that was locked`), and a `PLAN` no test used; the judge reads only the reasons' first words, so no test could see it. Fixed before the PR.
 - **Defect** D12.26 — found: track-reviewer · at: Track D diff · cause: spec · made: Day 12 · catchable: auditor · no test sees that the planted trend ideas run as the kind `trend`: the kind reaches only the card's rule in words and its fingerprint, and a dip card gives the same results, so `kind="trend"` in `app/planted_trend.py` could be `"dip"` with every test green; left as a known limit, said in the PR.
 - **Defect** D12.27 — found: track-reviewer · at: Track D diff · cause: process · made: Day 12 · catchable: self · Track D's PR draft counted 275 changed test lines; `git diff --numstat` gives 264.
+- **Defect** D12.28 — found: close · at: close · cause: spec · made: Day 12 · catchable: close · on `main`'s run of the Tests at `e1aac1d` (53155919923), shard 1 took 7 min 57 s against the job's 8-minute timeout, where H12.4 estimated about 330 s and #184's own run gave 4 min 24 s; shards 2 to 4 took 5 min 14 s, 2 min 15 s and 3 min 2 s. The two tuned trend tests left in no shard run there beside Day 6's and Day 11's slow tests, and a slower runner cancels the job. Nothing before the merge could see it: the pull request's run was 3 min 33 s faster. Not fixed here; H12.5.
+- **Hand-off** H12.5 → the maintainer: shard 1 at 7 min 57 s of its 8 (D12.28). A fifth shard for the two tuned trend tests, as H12.4 left to the maintainer, or a cheaper test of the tuned idea; until then a slow runner fails the Tests on any pull request.
+- **Closed** on 1 Jan 2027 on `e1aac1d`: 12 of 12 criteria ticked, 11 `new` and 1 `hold`
+  (`break-lines.py --spec` read 0 of 0 before, 21 of 21 now; the tracks recorded every break
+  with `break.py --record`). The tracks wrote D12.9 to D12.27 into these Notes themselves;
+  D12.28 is the close's. The Verify block ran 21 tests and 26 tests, `OK` both, its `git diff
+  --stat` printed nothing and its three commands exited 0, in 29 min 24 s on 8 cores.
+  `git diff --stat 44752c0 main -- tests/` touched, of the older tests, only `tests/shards.py`,
+  `tests/test_ideas.py` and `tests/test_planted_pairs.py`, as In scope says.
+- **Departures:** Day 6's breaks "CI's third shard left out" and "shard 1 runs shard 3's tests
+  too", which the spec did not name, and C11.15's, which it said needs no retire, were pinned at
+  39982e3 by Track C (D12.18, D12.20); C12.8's trade counts are 463 and 304 with the app's code,
+  not the reference's 462 and 303 (D12.17); `test_flat_prices` tests more than C12.4's words (D12.12).
+- **H12.4, answered:** on #184 the shards took 4 min 24 s, 3 min 30 s, 4 min 22 s and 1 min 37 s;
+  on `main` after it, 7 min 57 s, 5 min 14 s, 2 min 15 s and 3 min 2 s (D12.28, H12.5).
+  **Still open:** H10.2 (the maintainer's, now due: the pairs and trend cheats have run through
+  the cut-off check), H12.2 and H12.3 (the maintainer's), H11.2 (Day 13).
+- **Not a phase's last close:** Phase 5 runs to Day 13, so no blind relabel here.

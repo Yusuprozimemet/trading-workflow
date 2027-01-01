@@ -208,6 +208,13 @@ class PairsIdeaTest(WorkTest):
         try_line, final_line = self._pairs_to_final("pairs-one", prices)
         port = self._served()
         body = self._page(port, "pairs-one")
+        self._final_and_try_rows(body, try_line, final_line)
+        self._summary_cards(body, final_line)
+        self._trades_list(body, final_line)
+        self._table_labels(body)
+        self._dip_page(self._page(port, "bbrsi"))
+
+    def _final_and_try_rows(self, body, try_line, final_line):
         parts = test_page._parts(body)
         self.assertIn("final", parts)
         final = parts["final"]
@@ -233,6 +240,8 @@ class PairsIdeaTest(WorkTest):
         self.assertTrue(
             "above_holding" not in parts["try 1"], "a pairs try's row has above_holding"
         )
+
+    def _summary_cards(self, body, final_line):
         summary, seen = test_summary._summary(body)
         self.assertTrue(seen, "the page has no summary")
         cards = summary.cards
@@ -264,6 +273,8 @@ class PairsIdeaTest(WorkTest):
             cards[3]["value"] == words.money(final_line["profit_costs_doubled"]),
             "the summary's profit with costs doubled is not money",
         )
+
+    def _trades_list(self, body, final_line):
         trade_parts = test_trades._parts_of(body).parts
         named = [part for part in trade_parts if part["part"] == "trades-final"]
         self.assertEqual(len(named), 1)
@@ -282,6 +293,8 @@ class PairsIdeaTest(WorkTest):
             "the final part's summary is not twice the pairs",
         )
         self.assertTrue("<th>Side</th>" in body, "the trades list has no Side column")
+
+    def _table_labels(self, body):
         final_table = _table(body, "final")
         self.assertTrue("<th>Pairs</th>" in final_table, "the final table has no Pairs")
         self.assertTrue(
@@ -309,7 +322,7 @@ class PairsIdeaTest(WorkTest):
             "<th>Trades</th>" not in tries_table, "the tries table says Trades"
         )
 
-        dip_body = self._page(port, "bbrsi")
+    def _dip_page(self, dip_body):
         dip_parts = test_page._parts(dip_body)
         self.assertIn("final", dip_parts)
         self.assertIn("above_holding", dip_parts["final"])

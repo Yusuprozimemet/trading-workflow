@@ -12,14 +12,18 @@ import re
 from app import record
 from app.download import _inside
 from app.future import uses_the_future
+from app.pairs_judgment import judgment_of, pairs_verdict
 from app.prices import Prices
 from app.strategy import load
 from app.tester import run
 from app.verdict import above_holding, limit, luck, verdict
 
 FIELDS = ("name", "kind", "rule", "reason", "strategy", "settings", "shares")
-KINDS = ("dip",)
+KINDS = ("dip", "pairs")
 PASS_MARK = "good enough with 30 trades or more and a profit above holding after costs on the older prices"
+PAIRS_PASS_MARK = (
+    "good enough with 30 pairs or more and a profit after costs on the older prices"
+)
 NAME = re.compile(r"[a-z0-9-]+")
 # the older prices end here: the newer ones open only for a locked idea
 LAST_OLDER = datetime.date(2024, 10, 31)
@@ -62,6 +66,8 @@ def propose(home, card_path, today):
     if set(card["settings"]) != set(strategy.settings):
         raise ValueError("the card's settings are not the strategy's")
     card["pass_mark"] = PASS_MARK
+    if card["kind"] == "pairs":
+        card["pass_mark"] = PAIRS_PASS_MARK
     text = json.dumps(card, indent=2, sort_keys=True) + "\n"
     data = text.encode("utf8")
     path = _card(home, name)
@@ -152,6 +158,18 @@ def _tries(mine):
     return [event for event in mine if event["event"] == "try"]
 
 
+def _try_fields(kind, result, older):
+    """The trades, the measure and whether the try is good enough, as the kind is judged."""
+    # a pairs idea is judged on its pairs and its own profit, a dip idea on its trades and its profit above holding
+    if kind == "pairs":
+        judgment = judgment_of(result, older)
+        good = judgment.pairs >= 30 and judgment.profit > 0
+        return judgment.pairs, {"profit": str(judgment.profit)}, good
+    above = above_holding(result, older)
+    good = len(result.trades) >= 30 and above.profit > 0
+    return len(result.trades), {"above_holding": str(above.profit)}, good
+
+
 def try_older(home, name, prices, today, settings=None):
     """Run the idea on the older prices and record the try; return the record's line."""
     events = _open(home)
@@ -177,12 +195,11 @@ def try_older(home, name, prices, today, settings=None):
         if reason is not None:
             _refuse(home, name, today, reason)
     result = run(strategy, older, chosen)
-    above = above_holding(result, older)
     k = len(tries) + 1
     file = f"ideas/{name}/try-{k}.json"
     text = json.dumps(result.to_dict(), indent=2) + "\n"
     pathlib.Path(home, file).write_bytes(text.encode("utf8"))
-    good = len(result.trades) >= 30 and above.profit > 0
+    trades, measure, good = _try_fields(card["kind"], result, older)
     return record.add(
         home,
         name,
@@ -190,8 +207,8 @@ def try_older(home, name, prices, today, settings=None):
         today,
         try_number=k,
         settings=chosen,
-        trades=len(result.trades),
-        above_holding=str(above.profit),
+        trades=trades,
+        **measure,
         outcome="good enough" if good else "failed",
         file=file,
     )
@@ -287,6 +304,22 @@ def _final_test(home, name, card, settings, newer, the_limit, today):
     file = f"ideas/{name}/final.json"
     text = json.dumps(result.to_dict(), indent=2) + "\n"
     pathlib.Path(home, file).write_bytes(text.encode("utf8"))
+    if card["kind"] == "pairs":
+        judgment = judgment_of(result, newer)
+        got = pairs_verdict(judgment, the_limit)
+        return record.add(
+            home,
+            name,
+            "verdict",
+            today,
+            verdict=got,
+            trades=judgment.pairs,
+            profit=str(judgment.profit),
+            profit_costs_doubled=str(judgment.profit_costs_doubled),
+            luck=judgment.luck,
+            limit=the_limit,
+            file=file,
+        )
     above = above_holding(result, newer)
     chance = luck(above.daily)
     got = verdict(

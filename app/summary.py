@@ -2,20 +2,27 @@
 
 import html
 
-from app import ideas, words
+from app import by_kind, ideas, words
 
-TRY_FIELDS = ("try_number", "trades", "above_holding", "outcome")
-MONEY = ("above_holding", "above_holding_costs_doubled", "holding")
+MONEY = (
+    "above_holding",
+    "above_holding_costs_doubled",
+    "holding",
+    "profit",
+    "profit_costs_doubled",
+)
 CHANCE = ("luck", "limit")
 UNIT = '<p class="note">Amounts are in the currency of the prices.</p>\n'
 
 
 def section(mine, card, final_fields, text):
     """The summary's HTML; text is the page's own text of a field of the record."""
+    try_fields = by_kind.SUMMARY_TRY_FIELDS[by_kind.kind(card)]
+    labels = by_kind.labels(card)
     return (
         '<section data-part="summary">\n'
         + _state(mine)
-        + _cards(mine, final_fields, text)
+        + _cards(mine, final_fields, try_fields, labels, text)
         + _settings(mine, card)
         + _shares(card)
         + "</section>\n"
@@ -37,21 +44,21 @@ def _class(mine):
     return "plain"
 
 
-def _cards(mine, final_fields, text):
+def _cards(mine, final_fields, try_fields, labels, text):
     verdicts = [event for event in mine if event["event"] == "verdict"]
     tries = [event for event in mine if event["event"] == "try"]
     if verdicts:
         last = verdicts[-1]
-        rows = [_card(last, field, text) for field in final_fields]
+        rows = [_card(last, field, labels, text) for field in final_fields]
     elif tries:
         last = tries[-1]
-        rows = [_card(last, field, text) for field in TRY_FIELDS]
+        rows = [_card(last, field, labels, text) for field in try_fields]
     else:
         return ""
     return '<div class="cards">\n' + "".join(rows) + f"</div>\n{UNIT}"
 
 
-def _card(event, field, text):
+def _card(event, field, labels, text):
     # the value is made from the record's own value, never from its text
     raw = event.get(field)
     if raw is None or raw == "":
@@ -61,7 +68,7 @@ def _card(event, field, text):
         value = _value(field, raw, record)
     return (
         f'<div class="card" data-field="{field}" data-record="{html.escape(record)}">'
-        f'<span class="label">{html.escape(words.LABELS[field])}</span>'
+        f'<span class="label">{html.escape(labels[field])}</span>'
         f'<span class="value">{html.escape(value)}</span></div>\n'
     )
 

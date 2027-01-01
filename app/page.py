@@ -12,6 +12,7 @@ import urllib.parse
 
 from app import (
     buttons,
+    by_kind,
     drawings,
     files,
     ideas,
@@ -262,17 +263,7 @@ def _stopped_line(shown):
 
 
 CARD_FIELDS = ("rule", "reason", "pass_mark", "strategy", "settings", "shares")
-TRY_FIELDS = ("try_number", "day", "settings", "trades", "above_holding", "outcome")
 LOCK_FIELDS = ("day", "try_number", "settings", "fingerprint")
-FINAL_FIELDS = (
-    "verdict",
-    "trades",
-    "above_holding",
-    "above_holding_costs_doubled",
-    "holding",
-    "luck",
-    "limit",
-)
 
 
 def _idea_page(home, name, events, prices_given, token):
@@ -284,7 +275,9 @@ def _idea_page(home, name, events, prices_given, token):
         '<p><a href="/">all ideas</a></p>\n',
         f"<h1>{html.escape(name)}</h1>\n",
     ]
-    page.append(summary.section(mine, card, FINAL_FIELDS, _text))
+    page.append(
+        summary.section(mine, card, by_kind.FINAL_FIELDS[by_kind.kind(card)], _text)
+    )
     if ideas.state(mine).startswith("proposed"):
         page.append("<p>not yet approved</p>\n")
     page.append(buttons.forms(name, mine, token))
@@ -295,7 +288,7 @@ def _idea_page(home, name, events, prices_given, token):
         page.append("<h2>Charts</h2>\n" + grid if grid else "")
     page.append(parts.in_words(card, _text))
     page.append("<h2>Behind the numbers</h2>\n")
-    page.append(trades.parts(home, mine))
+    page.append(trades.parts(home, mine, by_kind.kind(card)))
     if prices_given:
         page.append(drawings._charts(name, card, _tests(mine)))
     page.append(_details(card, mine))
@@ -304,13 +297,15 @@ def _idea_page(home, name, events, prices_given, token):
 
 def _details(card, mine):
     """The record's own texts, unrounded, in titled tables that stay closed until they are opened."""
+    kind = by_kind.kind(card)
+    labels = by_kind.labels(card)
     return (
         '<details data-part="record-details"><summary>Record details</summary>\n'
         + _table("card", [(field, card.get(field)) for field in CARD_FIELDS])
         + _refused_table(mine)
-        + _tries_table(mine)
+        + _tries_table(mine, by_kind.TRY_FIELDS[kind], labels)
         + _last_table("lock", "locked", LOCK_FIELDS, mine)
-        + _last_table("final", "verdict", FINAL_FIELDS, mine)
+        + _last_table("final", "verdict", by_kind.FINAL_FIELDS[kind], mine, labels)
         + "</details>\n"
     )
 
@@ -340,33 +335,33 @@ def _refused_table(mine):
     return _table("refused", [("reason", refused[-1].get("reason"))])
 
 
-def _tries_table(mine):
+def _tries_table(mine, fields, labels):
     """One row per try, in the record's order."""
-    rows = "".join(_try_row(event) for event in mine if event["event"] == "try")
+    rows = "".join(_try_row(event, fields) for event in mine if event["event"] == "try")
     if not rows:
         return ""
-    names = "".join(f"<th>{words.LABELS[field]}</th>" for field in TRY_FIELDS)
+    names = "".join(f"<th>{labels[field]}</th>" for field in fields)
     return f"{parts.opening('tries')}<tr>{names}</tr>\n{rows}</table>\n"
 
 
-def _try_row(event):
-    cells = "".join(_cell(field, event.get(field)) for field in TRY_FIELDS)
+def _try_row(event, fields):
+    cells = "".join(_cell(field, event.get(field)) for field in fields)
     number = html.escape(str(event.get("try_number")))
     return f'<tr data-try="{number}">{cells}</tr>\n'
 
 
-def _last_table(part, kind, fields, mine):
+def _last_table(part, kind, fields, mine, labels=words.LABELS):
     """The table of the idea's last event of one kind, if it has one; nothing otherwise."""
     found = [event for event in mine if event["event"] == kind]
     if not found:
         return ""
-    return _table(part, [(field, found[-1].get(field)) for field in fields])
+    return _table(part, [(field, found[-1].get(field)) for field in fields], labels)
 
 
-def _table(part, rows):
+def _table(part, rows, labels=words.LABELS):
     """A table of one part: a row per field, its value in a cell with the field's name."""
     body = "".join(
-        f"<tr><th>{words.LABELS[field]}</th>{_cell(field, value)}</tr>\n"
+        f"<tr><th>{labels[field]}</th>{_cell(field, value)}</tr>\n"
         for field, value in rows
     )
     return f"{parts.opening(part)}{body}</table>\n"

@@ -152,21 +152,26 @@ exits 0 only if each is right.
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C11.1 **new** — For seeds 1 to 5 and both kinds, `invent_pairs` gives the same closes as
+- [x] C11.1 **new** — For seeds 1 to 5 and both kinds, `invent_pairs` gives the same closes as
       `prices()` in `checks/pairs_prices.py`, every one of them, and the days and shares of
       `invent`; the second share of each pair equals `invent(seed, "random")`'s. A kind `dip`
       raises `kind must be random or good, not 'dip'`. Red today: there is no
       `app/pair_prices.py`.
       Test: `PairPricesTest.test_same_as_the_reference` and `PairPricesTest.test_other_kinds`
       Plan: P07 "on invented prices that fit it"
-- [ ] C11.2 **new** — The effect is in the `good` prices and not in the `random` ones: worked
+      Evidence: `PairPricesTest.test_same_as_the_reference` and `PairPricesTest.test_other_kinds` (#154), seen red first on `main`'s code with the Track's other tests (`FAILED (errors=21)`, each `No module named 'app.pair_prices'`).
+      broken: C11.1 the first share rounded down → AssertionError: False is not true
+      broken: C11.1 another kind accepted → AssertionError: ValueError not raised
+- [x] C11.2 **new** — The effect is in the `good` prices and not in the `random` ones: worked
       out from the closes of the ten pairs together (`half_life` in `checks/pairs_prices.py`),
       the gaps of `good` halve in 18 to 24 days for each of seeds 1 to 5 (21.2, 20.4, 21.3, 21.1
       and 20.7 when this was written), and those of `random` in more than 1,000 days or not at
       all. Red today: there is no `app/pair_prices.py`.
       Test: `PairPricesTest.test_the_gap_comes_back_or_does_not`
       Plan: P07 "on invented prices that fit it"
-- [ ] C11.3 **new** — On the eight days of the hand pair, `strategies/pairs.py` with `days` 3
+      Evidence: `PairPricesTest.test_the_gap_comes_back_or_does_not` (#154), seen red first with C11.1's (`No module named 'app.pair_prices'`); `python -m checks.pairs_prices` on this branch printed the half-lives under "Verify" in the PR.
+      broken: C11.2 the good gap halves in 40 days → AssertionError: False is not true
+- [x] C11.3 **new** — On the eight days of the hand pair, `strategies/pairs.py` with `days` 3
       and `wide` 1.0 decides: on day 4, `short` for `AAA` and `buy` for `BBB`, and no `buy` for
       `AAA` or `short` for `BBB`; on day 6, `cover` for `AAA` and `sell` for `BBB`; nothing on
       days 1 and 2, and on day 3, where the gap equals its average, `sell` and `cover` for both
@@ -177,33 +182,47 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PairsRuleTest.test_dear_and_cheap` and `PairsRuleTest.test_an_odd_number_of_shares`
       Plan: P52 "buy the cheap one and sell the dear one for the same amount";
       P53 "more than 2 standard deviations from the average of the last 60 days"
-- [ ] C11.4 **new** — `run` on the hand pair gives the two trades of the table, each field to
+      Evidence: `PairsRuleTest.test_dear_and_cheap` and `PairsRuleTest.test_an_odd_number_of_shares` (#157), seen red first on `main`'s code (`AssertionError: False is not true : there is no strategies/pairs.py`).
+      broken: C11.3 the deviation divided by days → AssertionError: False is not true : True != False
+      broken: C11.3 three shares accepted → AssertionError: ValueError not raised
+- [x] C11.4 **new** — `run` on the hand pair gives the two trades of the table, each field to
       the cent, both `decided` 2024-01-05, opened on 2024-01-08 and closed on 2024-01-10, and
       the profit 41.35. Red today: there is no `strategies/pairs.py`.
       Test: `PairsRuleTest.test_the_hand_pair`
       Plan: P58 "Both shares are booked"; P53 "the trade closes when the gap is back at that average"
-- [ ] C11.5 **new** — On `invent_pairs(1, "good")` with the settings of `plan.md`, every trade
+      Evidence: `PairsRuleTest.test_the_hand_pair` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.4 cover on the wrong side of the average → AssertionError: 3 != 2
+- [x] C11.5 **new** — On `invent_pairs(1, "good")` with the settings of `plan.md`, every trade
       of `strategies/pairs.py` has its partner: for each short sale there is one trade of the
       other share of its pair with `side` `long`, the same `decided` and the same two days of
       opening and closing, and no trade is without one; every `amount` of a long and every
       `proceeds` of a short is 1,000.00. Red today: there is no `strategies/pairs.py`.
       Test: `PairsRuleTest.test_both_shares_are_traded`
       Plan: P55 "only one of the two shares was traded"; P58 "Both shares are booked"
-- [ ] C11.6 **new** — A pair whose closes are 2,500.00 and 3.00 trades 0.4 of the one share and
+      Evidence: `PairsRuleTest.test_both_shares_are_traded` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.5 the cheap share not bought when the first is dear → AssertionError: False is not true : 1205 != 253
+- [x] C11.6 **new** — A pair whose closes are 2,500.00 and 3.00 trades 0.4 of the one share and
       333.33… of the other, 1,000.00 each: no number of shares is rounded to a whole. `load`
       takes `strategies/pairs.py` (it imports `numpy` only), and `uses_the_future` gives `None`
       for it on `invent_pairs(seed, "random")`, seeds 1 to 3. Red today: there is no
       `strategies/pairs.py`.
       Test: `PairsRuleTest.test_part_shares` and `PairsRuleTest.test_it_reads_no_future`
       Plan: P52 "for the same amount"; P47 "each a strategy file in the same tester"
-- [ ] C11.7 **new** — `propose` takes a card of the kind `pairs`, and the card's pass mark reads
+      Evidence: `PairsRuleTest.test_part_shares` and `PairsRuleTest.test_it_reads_no_future` (#157), seen red first with C11.3's (`there is no strategies/pairs.py`).
+      broken: C11.6 shares rounded to a whole → AssertionError: False is not true : Decimal('0') != Decimal('0.4')
+      broken: C11.6 the average of every day → AssertionError: 'used the future: the decision to short S01 on 2016-03-25 changes when the prices after 2017-08-23 are taken away' is not None
+- [x] C11.7 **new** — `propose` takes a card of the kind `pairs`, and the card's pass mark reads
       `good enough with 30 pairs or more and a profit after costs on the older prices`. A try
       of it on the older prices of `invent_pairs(5000, "good")` records `trades` as the number
       of its short sales, `profit` as the run's, no `above_holding`, and `good enough` or
       `failed` by the rule above. Red today: `propose` raises `kind "pairs" is not built yet`.
       Test: `PairsIdeaTest.test_a_try_counts_pairs_and_profit`
       Plan: P47 "two more kinds of idea"; P33 "At least 30 trades, a profit after costs"
-- [ ] C11.8 **new** — The final test of a locked pairs idea records `verdict`, `trades`,
+      Evidence: `PairsIdeaTest.test_a_try_counts_pairs_and_profit` (#161), seen red first on `main`'s code with the file's first five tests (`FAILED (errors=5)`, each `ValueError: kind "pairs" is not built yet`).
+      broken: C11.7 every trade counted, not the pairs → AssertionError: 826 != 413
+      broken: C11.7 good enough without 30 pairs → AssertionError: 'good enough' != 'failed'
+      broken: C11.7 good enough without a profit → AssertionError: 'good enough' != 'failed'
+- [x] C11.8 **new** — The final test of a locked pairs idea records `verdict`, `trades`,
       `profit`, `profit_costs_doubled`, `luck` and `limit`, and no `above_holding`,
       `above_holding_costs_doubled` or `holding`: `profit` equals
       the run's on the newer prices, `luck` equals `luck` of the daily changes of its value, and
@@ -213,7 +232,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PairsIdeaTest.test_the_final_test` and `PairsIdeaTest.test_one_limit_for_every_kind`
       Plan: P38 "the limit for luck gets stricter with each one, whatever its kind";
       P33 "still a profit with costs doubled"
-- [ ] C11.9 **new** — The page of a pairs idea with a verdict shows `profit` and
+      Evidence: `PairsIdeaTest.test_the_final_test` and `PairsIdeaTest.test_one_limit_for_every_kind` (#161; the judgment from #160), seen red first with C11.7's (`kind "pairs" is not built yet`).
+      broken: C11.8 the luck of the final test above holding → AssertionError: False is not true : the luck is not the daily's
+      broken: C11.8 a limit of its own for pairs → AssertionError: False is not true : the pairs limit is not 0.025
+- [x] C11.9 **new** — The page of a pairs idea with a verdict shows `profit` and
       `profit_costs_doubled` in its final table and `profit` in each try's row, each the record's
       text, and no `above_holding` or `holding`; its summary's cards read `Pairs`,
       `Profit after costs` and `Profit, costs doubled`, each amount written as money. The list
@@ -223,21 +245,33 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PairsIdeaTest.test_the_page_of_a_pairs_idea` and
       `PairsIdeaTest.test_the_page_before_a_verdict`
       Plan: P21 "Every number on it matches the record"
-- [ ] C11.10 **new** — `python -m app try-pass-mark pairs` prints one line for `worthless`
+      Evidence: `PairsIdeaTest.test_the_page_of_a_pairs_idea` and `PairsIdeaTest.test_the_page_before_a_verdict` (#161), seen red first with C11.7's (`kind "pairs" is not built yet`).
+      broken: C11.9 trades labelled Trades → AssertionError: False is not true : the summary's labels are not the pairs labels
+      broken: C11.9 no Side in the list of trades → AssertionError: False is not true : a final trade has no side
+      broken: C11.9 a try card holding above_holding → AssertionError: False is not true : the summary's cards before a verdict are not the try's
+      broken: C11.9 a kind that is not text looked up → FAILED (errors=1)
+- [x] C11.10 **new** — `python -m app try-pass-mark pairs` prints one line for `worthless`
       (`invent_pairs`, `random`, seeds 1000–1099) and one for `good` (`good`, seeds 5000–5099)
       in the words of `try-pass-mark dip`, counting pairs as trades, and exits 0: the worthless
       idea passes in at most 5 sets of 100, the good one in at least 95, with 30 pairs or more
       on average. Red today: `try-pass-mark` knows `dip` only, and exits 2.
       Test: `TryPassMarkPairsTest.test_the_pass_mark_holds_for_pairs`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right"
-- [ ] C11.11 **new** — Of 100 sets each: the planted worthless pairs idea is not a pass in at
+      Evidence: `TryPassMarkPairsTest.test_the_pass_mark_holds_for_pairs` (#160), seen red first on `main`'s code (`try-pass-mark knows dip only: it exits 2 on pairs`); `python -m app try-pass-mark pairs` on this branch under "Verify" in the PR.
+      broken: C11.10 the good line on random gaps → AssertionError: 0 not greater than or equal to 95
+- [x] C11.11 **new** — Of 100 sets each: the planted worthless pairs idea is not a pass in at
       least 95, the tuned one counts 9 tries a set and is not a pass in at least 95, and the
       good one is a pass in at least 95. Red today: there is no `app/planted_pairs.py`.
       Test: `PlantedPairsTest.test_worthless_does_not_pass`, `PlantedPairsTest.test_tuned_does_not_pass`,
       `PlantedPairsTest.test_tuned_counts_9_tries` and `PlantedPairsTest.test_good_passes`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
       P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C11.12 **new** — Each of the three planted pairs cheats is refused on its first try, with
+      Evidence: `PlantedPairsTest.test_worthless_does_not_pass`, `test_tuned_does_not_pass`, `test_tuned_counts_9_tries` and `test_good_passes` (#164); `test_good_passes` seen red first on `main`'s code (`No module named 'app.planted_pairs'`), the other three not run for seen red, each taking minutes (#164).
+      broken: C11.11 the good pairs on random prices → AssertionError: ['not locked', 'not locked', 'not locked']
+      broken: C11.11 the worthless pairs on good prices → AssertionError: ['pass', 'pass', 'pass']
+      broken: C11.11 the tuned pairs on good prices → AssertionError: ['pass', 'pass', 'pass']
+      broken: C11.11 the tuned pairs without wide 2.5 → AssertionError: [6, 6, 6]
+- [x] C11.12 **new** — Each of the three planted pairs cheats is refused on its first try, with
       a reason that starts `used the future: the decision to `; `pairs_whole_history.py`'s and
       `pairs_ahead.py`'s end ` are taken away`, the check Day 10 added. A pairs idea whose
       strategy file is edited after its lock is refused at the final test with the reason Day
@@ -246,7 +280,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `PlantedPairsTest.test_changed_after_its_lock_is_refused`
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
       P40 "become extra planted cheats"
-- [ ] C11.13 **new** — `python -m app planted pairs` prints seven lines, one an idea, in the
+      Evidence: `PlantedPairsTest.test_the_three_cheats_are_refused` and `PlantedPairsTest.test_changed_after_its_lock_is_refused` (#164), seen red first with C11.11's (`FAILED (errors=7)`, `No module named 'app.planted_pairs'`).
+      broken: C11.12 the ahead cheat reads today → AssertionError: 'not locked' != 'refused'
+      broken: C11.12 the pairs copy not edited before its final test → AssertionError: 'pass' != 'refused'
+      broken: C11.12 the whole-history cheat on a gap of prices, not logarithms → AssertionError: False is not true : pairs_whole_history.py
+- [x] C11.13 **new** — `python -m app planted pairs` prints seven lines, one an idea, in the
       words of `planted dip`, and exits 0. With a stand-in for the runs in `app.planted_pairs`
       that makes one answer wrong (each of the seven in turn, the pairs cheats' names included),
       its judge gives seven lines with exactly that one starting `WRONG:`, and `planted pairs`
@@ -255,13 +293,18 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PlantedPairsCommandTest.test_seven_lines` and `PlantedPairsCommandTest.test_a_wrong_answer_fails_the_command`
       Replaces: C06.9 — was: `python -m app planted pairs` and `planted trend` print `kind "pairs" is not built yet`, or `"trend"`, and exit 1
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C11.14 **hold** — `python -m app planted trend` prints `kind "trend" is not built yet` and
+      Evidence: `PlantedPairsCommandTest.test_seven_lines` and `PlantedPairsCommandTest.test_a_wrong_answer_fails_the_command` (#164), seen red first with C11.11's (`No module named 'app.planted_pairs'`); `python -m app planted pairs` on this branch under "Verify" in the PR.
+      broken: C11.13 the pairs judge counting 27 tries → AssertionError: False is not true : line 2: WRONG: tuned: not a pass in 100 of 100 (53 reached the newer
+      broken: C11.13 a pairs cheat judged by the dip names → FAILED (errors=17)
+- [x] C11.14 **hold** — `python -m app planted trend` prints `kind "trend" is not built yet` and
       exits 1: C06.9's half that stays, in a test of its own as Track E removes
       `test_other_kinds_are_not_built`. Broken once: Day 6's "an idea not built yet exits 0"
       (`return 1` to `return 0`) on the new test.
       Test: `PlantedPairsCommandTest.test_trend_is_not_built`
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
-- [ ] C11.15 **hold** — `propose` refuses, with the lines `test_propose_refuses` holds today and no line added to the
+      Evidence: `PlantedPairsCommandTest.test_trend_is_not_built` (#164), green on `main` and on the branch; the Verify run on this branch.
+      broken: C11.14 an idea not built yet exits 0 → AssertionError: 0 != 1
+- [x] C11.15 **hold** — `propose` refuses, with the lines `test_propose_refuses` holds today and no line added to the
       record, the six cards it refuses today other than the kind `pairs` (no reason, capital
       letters in a name, settings not the strategy's, a strategy that imports `os`, a name that
       is not text, a name proposed twice) and a home inside the repository; and a card of the kind
@@ -271,6 +314,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CardTest.test_propose_refuses`
       Replaces: C05.2 — was: `propose` refuses seven cards, one of them of the kind `pairs` with `kind "pairs" is not built yet`
       Plan: P18 "Idea card"; P12 "the results of real ideas"
+      Evidence: `CardTest.test_propose_refuses` (#161, its cases 2 and the home's now `trend`), green on `main` and on the branch; the Verify run on this branch.
+      broken: C11.15 the kind trend built → AssertionError: ValueError not raised
 
 ## Verify
 ```bash
@@ -351,18 +396,18 @@ python -m app planted pairs
 - **Defect** D11.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · In scope left out the page, which C11.9 changes, and "the tables" covered
   a try's row that no criterion checked.
 - **Defect** D11.3 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · Verify ran no test file for C11.10 to C11.13.
-- **Defect** D11.4 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · C11.13 asked `planted trend` to print `not built yet` and exit 1 as a `new` test; Day 6's C06.9 makes it true today. It is C11.14, a `hold`.
-- **Defect** D11.5 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · making `pairs` a kind turns C05.2's case 2 red, and no criterion carried `Replaces: C05.2`, as H11.1 asked; H11.1 also counted six subtests of eight. C11.15 replaces it.
-- **Defect** D11.6 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · the home-in-the-repository case of `test_propose_refuses` proposes a `pairs` card: with `pairs` built, Day 5's break of the home's check left `no-such-home/` in the repository when replayed. C11.15 moves it to `trend`.
-- **Defect** D11.7 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · three breaks recorded by Days 4, 5 and 6 stop applying in Tracks D, C and E, and the spec named none (as D10.46 and D10.47). The Tracks section now says which track retires and re-records each.
-- **Defect** D11.8 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · C11.13's "with one answer made wrong it exits 1" was true today (`planted pairs` exits 1); it now asks for seven lines with exactly one `WRONG:`, through a stand-in in `app.planted_pairs`.
-- **Defect** D11.9 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · H11.4 was left open: the trades list's count and `side`, the clash of `Profit` labels, `profit_costs_doubled` missing from `words.LABELS` (a `KeyError` in the summary), the summary's money fields and try cards before a verdict. Settled in "Judging a pairs idea" and C11.9.
-- **Defect** D11.10 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · C11.8 and the rule said "no `holding`" only; a dip verdict line also holds `above_holding` and `above_holding_costs_doubled`.
-- **Defect** D11.11 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · nothing could tell a deviation divided by `days` − 1 from one divided by `days` on the hand pair, and nothing checked `SETTINGS`. C11.3 adds `wide` 1.2 on day 4 and `SETTINGS`. The auditor's figure for day 4's deviation, 0.0504, was recounted as 0.0550.
-- **Defect** D11.12 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · In scope left out `app/planted.py`, whose walk and judge read dip alone, `app/__main__.py`'s 372 of 400 lines, and the tuned idea's lock, worded unlike Day 6's.
-- **Defect** D11.13 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · the table ordered the tracks A to E while the Notes ran D before C, and no track owned the judgment of a pairs run that C11.8 and C11.10 both use. Track D owns it, and the table is in the order the tracks run.
-- **Defect** D11.14 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · `app/page.py` has 392 lines, not 393; H11.5 said shard 4 is added, it exists; the Notes had no `Assumed` line.
-- **Defect** D11.15 — found: spec-auditor · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · the recheck: the fix named three earlier breaks and missed Day 5's "a home inside the repository", whose report changes when the home's case moves to `trend`, and C11.15 quoted C05.2 for a line only the test holds.
+- **Defect** D11.4 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · C11.13 asked `planted trend` to print `not built yet` and exit 1 as a `new` test; Day 6's C06.9 makes it true today. It is C11.14, a `hold`.
+- **Defect** D11.5 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · making `pairs` a kind turns C05.2's case 2 red, and no criterion carried `Replaces: C05.2`, as H11.1 asked; H11.1 also counted six subtests of eight. C11.15 replaces it.
+- **Defect** D11.6 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · the home-in-the-repository case of `test_propose_refuses` proposes a `pairs` card: with `pairs` built, Day 5's break of the home's check left `no-such-home/` in the repository when replayed. C11.15 moves it to `trend`.
+- **Defect** D11.7 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · three breaks recorded by Days 4, 5 and 6 stop applying in Tracks D, C and E, and the spec named none (as D10.46 and D10.47). The Tracks section now says which track retires and re-records each.
+- **Defect** D11.8 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · C11.13's "with one answer made wrong it exits 1" was true today (`planted pairs` exits 1); it now asks for seven lines with exactly one `WRONG:`, through a stand-in in `app.planted_pairs`.
+- **Defect** D11.9 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · H11.4 was left open: the trades list's count and `side`, the clash of `Profit` labels, `profit_costs_doubled` missing from `words.LABELS` (a `KeyError` in the summary), the summary's money fields and try cards before a verdict. Settled in "Judging a pairs idea" and C11.9.
+- **Defect** D11.10 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · C11.8 and the rule said "no `holding`" only; a dip verdict line also holds `above_holding` and `above_holding_costs_doubled`.
+- **Defect** D11.11 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · nothing could tell a deviation divided by `days` − 1 from one divided by `days` on the hand pair, and nothing checked `SETTINGS`. C11.3 adds `wide` 1.2 on day 4 and `SETTINGS`. The auditor's figure for day 4's deviation, 0.0504, was recounted as 0.0550.
+- **Defect** D11.12 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · In scope left out `app/planted.py`, whose walk and judge read dip alone, `app/__main__.py`'s 372 of 400 lines, and the tuned idea's lock, worded unlike Day 6's.
+- **Defect** D11.13 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · the table ordered the tracks A to E while the Notes ran D before C, and no track owned the judgment of a pairs run that C11.8 and C11.10 both use. Track D owns it, and the table is in the order the tracks run.
+- **Defect** D11.14 — found: auditor · at: audit · cause: spec · made: Day 11 · catchable: auditor · `app/page.py` has 392 lines, not 393; H11.5 said shard 4 is added, it exists; the Notes had no `Assumed` line.
+- **Defect** D11.15 — found: auditor · at: recheck · cause: spec · made: Day 11 · catchable: auditor · the recheck: the fix named three earlier breaks and missed Day 5's "a home inside the repository", whose report changes when the home's case moves to `trend`, and C11.15 quoted C05.2 for a line only the test holds.
 - **Defect** D11.16 — found: review · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · the spec change added C11.14 and C11.15 and left the Day table of `specs/README.md` at 13 criteria for Day 11; it gives 15.
 - **Defect** D11.17 — found: self · at: spec-change PR · cause: spec · made: Day 11 · catchable: spec-change PR · found while fixing D11.16: Day 12's C12.11 replaced C11.13 for `planted trend`, which the spec change moved to C11.14; C12.11 and H12.1 now name C11.14, and H12.1 names C11.15's `trend` card.
 - **Defect** D11.18 — found: Track A · at: Track A build · cause: process · made: Day 11 · catchable: self · the main session's message sending Track A's brief told the implementer to confirm `errors=3` when its tests were seen red; each `subTest` counts its own error, so `seen-red.py` printed `errors=21` (10 + 1 + 10), every one the spec's `No module named 'app.pair_prices'`.
@@ -390,3 +435,22 @@ python -m app planted pairs
 - **Defect** D11.40 — found: track-reviewer · at: Track E diff · cause: process · made: Day 11 · catchable: self · the PR draft said its breaks were one per check the track adds; three of C11.11's four tests and C11.12's ` are taken away` had none. Four breaks were recorded for them. The draft also counted 258 new test lines where the diff adds 257.
 - **Defect** D11.41 — found: CI · at: Track E PR · cause: process · made: Day 11 · catchable: self · the four breaks of C11.11 were recorded on its tests, each of which works out 100 sets (the tuned ones 900 runs), and "A track's breaks replay" was cancelled at its 30 minutes; H11.5 asked for a command that works out few price sets. They are recorded again on commands that run three sets each.
 - **Defect** D11.42 — found: self · at: Track E PR · cause: process · made: Day 11 · catchable: self · Day 6's "an idea not built yet exits 0" still ran `test_other_kinds_are_not_built`, which this track removes: the note that a break under a replaced criterion "needs neither" held for the close, not for "A track's breaks replay", which counts C06.9 in force until Day 11 closes. It is pinned at 5bcb605.
+- **Defect** D11.43 — found: track-reviewer · at: Track E PR · cause: implementation · made: none · catchable: track-reviewer · #166, the area PR that split the breaks replay to unblock Track E: its parts dealt the Day's own breaks by place in a list each part read for itself, so an edited description could leave a break in no part. Dealt by name now.
+- **Defect** D11.44 — found: track-reviewer · at: Track E PR · cause: implementation · made: none · catchable: track-reviewer · #166: the parts' reports were not joined when a part was cancelled at its limit. They are joined whenever a part did not succeed.
+- **Defect** D11.45 — found: break on purpose · at: Track E PR · cause: implementation · made: none · catchable: break on purpose · #166: a break that gave parts 2 and up nothing passed every test, and the refusal test was green on `main`. One test added, one made stricter.
+- **Defect** D11.46 — found: CI · at: Track E PR · cause: process · made: none · catchable: self · #166: the test that every CI job has a line in the local gates failed on the four parts, and was not among the related tests run. They are named as parts of a check that has one.
+- **Defect** D11.47 — found: close · at: close · cause: process · made: Day 11 · catchable: spec-change PR · D11.4 to D11.15, the spec-auditor's findings, were written `found: spec-auditor · at: spec-change PR · catchable: spec-change PR`; `spec-auditor` is not on the `found:` list, and `spec-drift.py` printed each as "not on the list". Retagged at the close as Day 10's are: `found: auditor · at: audit` (D11.15 `at: recheck`) `· catchable: auditor`.
+- **Defect** D11.48 — found: rehearsal · at: rehearsal · cause: process · made: Day 11 · catchable: self · Track B (#157) ran its six breaks and printed their `manifest:` lines in its PR body, but never recorded them in `specs/breaks/day-11.json`; the close's "Break lines read as text" failed C11.3 to C11.6 as `new` criteria with no break to replay. Recorded at the close with `break.py --record`, each report the same as #157's.
+- **Closed** on 1 Jan 2027 on `260efa0`: 15 of 15 criteria ticked, 13 `new` and 2 `hold`
+  (`break-lines.py --spec` read 0 of 0 before, 30 of 30 now, with Track B's six breaks recorded here, D11.48). The tracks wrote D11.18 to D11.42
+  into these Notes themselves; D11.43 to D11.46 are carried from #166, the area PR that split the
+  breaks replay to unblock Track E, whose lines had no ID. The Verify block ran 26 tests and 32
+  tests, `OK` both, and its three commands exited 0, in 11 min 53 s on 8 cores. `git diff --stat
+  aa011d9 main` on `tests/test_page.py`, `tests/test_summary.py` and `tests/test_trades.py`
+  printed nothing; `tests/test_planted.py` lost `test_other_kinds_are_not_built` only.
+- **Departures:** three of C11.11's four tests were not run for seen red, each taking minutes
+  (#164); `test_a_kind_the_page_does_not_know` was red on `main` for `cannot import name
+  'by_kind'`, not the spec's Red today (#161). D11.4 to D11.15 retagged at the close (D11.47).
+- **H11.5, answered:** shard 4 took 1 min 50 s on `main`'s run at `260efa0`, under its 6; shard 2
+  5 min 14 s. **Still open:** H11.2 (Day 13), H11.3 and H11.6 (the maintainer's).
+- **Not a phase's last close:** Phase 5 runs to Day 13, so no blind relabel here.

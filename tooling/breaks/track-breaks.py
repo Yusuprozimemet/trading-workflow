@@ -28,8 +28,10 @@ this PR, and its line names the command: re-record it (`break.py --record specs/
 with a find that occurs once at the Day's close and here, as #184 did), or pin it where it last
 applied (`break.py --retire`); then `break-lines.py --spec` checks the Day's spec against the record.
 
-With --part K/N only the Kth of N shares of the breaks that run is run here, dealt out in turn over
-this PR's and the earlier Days' together; the others get an `elsewhere:` line. The static checks are
+With --part K/N only the Kth of N shares of the breaks that run is run here; the others get an
+`elsewhere:` line. Earlier Days' breaks are dealt in turn, as their list comes from the code checked out.
+The Day's own are dealt by their <what>: each part reads the PR bodies for itself, and a body edited
+between two reads would shift a place in the list and leave a break in no part. The static checks are
 made in every part. CI runs the parts as parallel jobs: one job ran past its 30 minutes when a track
 touched a file that 53 slow breaks of Days 4 and 6 watch (#164).
 
@@ -44,6 +46,7 @@ import re
 import shlex
 import subprocess
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, os.pardir, "close"), os.path.join(HERE, os.pardir)]  # evidence.py's folder, and path_map.py's
@@ -67,7 +70,7 @@ MANIFEST = re.compile(r"^\s*manifest: (\{.*\})\s*$")
 
 
 class Part:
-    """One of N shares of the breaks that run, written K/N: each break is dealt to one share, in turn."""
+    """One of N shares of the breaks that run, written K/N: each break is dealt to one share."""
 
     def __init__(self, text="1/1"):
         m = re.fullmatch(r"(\d+)/(\d+)", text)
@@ -75,7 +78,11 @@ class Part:
             raise argparse.ArgumentTypeError(f"{text!r} is not a part K/N with K from 1 to N")
         self.number, self.of, self.dealt = int(m.group(1)), int(m.group(2)), 0
 
-    def takes(self):
+    def takes_named(self, what):
+        """Whether the break of this name is this part's, whatever else the list holds."""
+        return zlib.crc32(what.encode("utf-8")) % self.of == self.number - 1
+
+    def takes_next(self):
         """Whether the next break is this part's; asked once for each break that runs."""
         self.dealt += 1
         return (self.dealt - 1) % self.of == self.number - 1
@@ -124,7 +131,7 @@ def replay(found, root=".", takes=None, part=None):
         if entry["report"] is None:
             out.append((False, f"no broken: line: {what}: paste it beside its manifest line"))
             continue
-        if not part.takes():
+        if not part.takes_named(what):
             out.append((True, f"elsewhere: {what}: another part replays it"))
             continue
         status, got = run_break({k: v for k, v in entry.items() if k not in ("report", "pr", "manifest")}, root, env)
@@ -262,7 +269,7 @@ def check_earlier(items, changed, root=".", takes=None, specs="specs", part=None
         if entry.get("posix_only") and os.name == "nt":
             out.append((True, f"applies: {label}: a POSIX-only break, not run on Windows"))
             continue
-        if not part.takes():
+        if not part.takes_next():
             out.append((True, f"elsewhere: {label}: another part replays it"))
             continue
         status, got = run_break(entry, root, env)

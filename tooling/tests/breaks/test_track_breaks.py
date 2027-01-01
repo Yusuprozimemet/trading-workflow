@@ -234,6 +234,18 @@ class EarlierDaysTest(Scratch):
                 ran += [what for state, what in lines if state == "replays"]
             self.assertEqual(sorted(ran), ["first", "second", "the guard off (C01.1)"], f"{of} parts")
 
+    def test_a_body_edited_between_two_parts_leaves_no_break_unrun(self):
+        # part 1 reads the body before an entry is added at its front, part 2 after
+        names = ["first", "second", "third", "fourth"]
+        before, ran = "".join(body(what=w) for w in names), []
+        for part, text in (("1/2", before), ("2/2", body(what="added") + before)):
+            self.write("this.md", text)
+            run = subprocess.run([sys.executable, SCRIPT, "--branch", "day-09/track-b-guard", "--body", "this.md",
+                                  "--base", "HEAD", "--part", part], cwd=self.dir, capture_output=True, text=True,
+                                 encoding="utf-8")
+            ran += [what for state, what in self.earlier(run) if state == "replays" and what in names]
+        self.assertEqual(sorted(ran), sorted(names))
+
     def test_a_break_that_no_longer_applies_fails_every_part(self):
         self.write("guard.py", "ok = 1\n")
         for part in ("1/2", "2/2"):
@@ -372,6 +384,13 @@ class WorkflowTest(unittest.TestCase):
         last = gate["steps"][-1]
         self.assertEqual((last["if"], last["env"]["RESULT"]), ("always()", "${{ needs.parts.result }}"))
         self.assertIn('[ "$RESULT" = success ]', last["run"])
+        join = gate["steps"][:-1]
+        self.assertEqual(join[0]["with"], {"pattern": "linux-reports-part-*", "path": "parts"})
+        self.assertEqual(join[0]["uses"], "actions/download-artifact@v4")  # v5 puts a single match elsewhere
+        self.assertIn("parts/*/linux-reports.json", join[1]["run"])
+        self.assertIn('jq -s add "${files[@]}" > linux-reports.json', join[1]["run"])
+        for s in join:  # a part past its time limit is cancelled, not failed
+            self.assertTrue(s["if"].startswith("always() && needs.parts.result != 'success'"), s["if"])
         # the parts' reports are joined under the name break.py --take-reports is given
         self.assertEqual([s["with"]["name"] for s in gate["steps"] if s.get("uses", "").startswith("actions/upload")],
                          ["linux-reports"])

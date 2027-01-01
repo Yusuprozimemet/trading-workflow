@@ -15,7 +15,7 @@ permissions:
 jobs:
   # The breaks that run are dealt over the parts, each break to one (track-breaks.py --part), so a
   # change that wakes many slow breaks of earlier Days fits the limit: #164 needed 46 minutes in one
-  # job. For more room add a number to the matrix, rather than raising the limit.
+  # run, on a machine of 8 cores. For more room add a number to the matrix, rather than raising the limit.
   parts:
     name: Breaks replay, part ${{ matrix.part }}
     runs-on: ubuntu-latest
@@ -64,19 +64,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v4
-        if: needs.parts.result == 'failure'
+        if: always() && needs.parts.result != 'success'
         with:
           pattern: linux-reports-part-*
           path: parts
       # break.py --take-reports writes the joined file into the record.
       - name: Join the parts' reports
-        if: needs.parts.result == 'failure'
+        if: always() && needs.parts.result != 'success'
         run: |
           shopt -s nullglob
           files=(parts/*/linux-reports.json)
           if [ ${#files[@]} -gt 0 ]; then jq -s add "${files[@]}" > linux-reports.json; fi
       - uses: actions/upload-artifact@v4
-        if: needs.parts.result == 'failure' && hashFiles('linux-reports.json') != ''
+        if: always() && needs.parts.result != 'success' && hashFiles('linux-reports.json') != ''
         with:
           name: linux-reports
           path: linux-reports.json

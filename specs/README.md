@@ -554,7 +554,7 @@ specs/
 | 10 | [Short sales, and the check for a future price on cut-off prices](day-10-short-sales-and-cut-off-prices.md) | 13 |
 | 11 | [Pairs: the rule, its invented prices and its planted ideas](day-11-pairs.md) | 15 |
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 12 |
-| 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 9 |
+| 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 11 |
 | 14 | [An interactive chart](day-14-an-interactive-chart.md) | 12 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app

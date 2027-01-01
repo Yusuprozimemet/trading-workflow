@@ -112,19 +112,23 @@ A day of the test the prices do not have raises `ValueError`:
 
 The JSON is written with `allow_nan=False`, so a missing value can never leave as `NaN`.
 
-**The page.** It holds, in this order: Day 9's style block; a `<title>` and an `<h1>`, both
-`<share> · <test> · <n> trades`, the words of the drawing's title; a link back to the idea and one to
-the same drawing as SVG; `<div id="chart" data-source="<the data's address>">`, as wide as the window
-but for the body's margin and `75vh` high; an empty `<p data-part="reading">`; the list of trades; an
-empty `<pre data-part="drawn" hidden>`; the credit; and the two scripts, by `src`. No script is
-written in the page itself.
+**The page.** It holds, in this order: Day 9's style block, and after it a short one of this page's
+own; a `<title>` and an `<h1>`, both `<share> · <test> · <n> trades`, the words of the drawing's title;
+a link back to the idea and one to the same drawing as SVG; an empty `<p data-part="reading">`;
+`<div id="chart" data-source="<the data's address>">`; the list of trades; an empty
+`<pre data-part="drawn" hidden>`; the credit; and the two scripts, by `src`. No script is written in
+the page itself.
+
+The page's own style makes the body as wide as the window less 3rem, where Day 9's keeps it to 66rem;
+the `<h1>` 1.5rem; and the chart `75vh` high. So the title, the reading and the whole chart stand in
+the window at once, and the reading is in sight while the pointer is on the chart.
 
 **The list of trades.** `<table data-part="trades">` has one row for each trade of the share, in the
 order of their numbers: the number, as a link to `#trade-<n>`; `long` or `short`; the entry's day and
 close; the exit's day and close, as the record's file writes them. No element has the id `trade-<n>`,
-so the page does not scroll away from the chart. With scripts off the list still reads.
+so the browser itself scrolls nowhere. With scripts off the list still reads.
 
-It is sent with the header `Content-Security-Policy: default-src 'none'; script-src 'self';
+The page is sent with the header `Content-Security-Policy: default-src 'none'; script-src 'self';
 connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:`, so the browser itself
 refuses a request to any other address.
 
@@ -141,21 +145,23 @@ address, the idea's name in it, to TradingView when pressed.
   line's name as its series' `title` and its `color` as its colour;
 - puts `marks` on `price` as arrows whose only text is the trade's number: `kind` and `close` are not
   given to the library;
-- shows every day of the test at first: `minBarSpacing` is `0.05` and `fitContent` is called;
+- shows every day of the test at first: `minBarSpacing` is `0.05` and `fitContent` is called; and
+  keeps `rightOffsetPixels: 70` free at the right, or the lines' names cover the newest marks;
 - writes in `reading`, as the pointer moves, the day, each line's value to its precision, and for
   each mark of that day its trade's number, its `kind`, `bought at` or `sold at`, and its `close`;
   with no pointer on the chart, the test's last day. That first text is written before the first
   frame;
-- for an address that ends in `#trade-<n>`, at the start or after a click in the list, shows the days
+- for an address that ends in `#trade-<n>` at the start, and at every click on a number in the list,
+  the same one pressed again included, brings `reading` and the chart into the window, shows the days
   from 20 before the trade's entry to 20 after its exit, and writes in `reading`
   `trade <n>: entry <day> <bought or sold> at <close>, exit <day> <bought or sold> at <close>`, until
   the pointer moves over the chart; a number no trade has changes nothing;
 - writes in `drawn`, once the lines are set, one JSON text built from what the library gives
   back (`series.data()`, `series.options()`, `markers()`, `panes()`), never from the data it fetched:
-  `{"panes", "marks", "size", "lines": [{"name", "color", "values", "first", "last"}]}`, `lines`
+  `{"panes", "marks", "size", "window", "lines": [{"name", "color", "values", "first", "last"}]}`, `lines`
   holding the panel's too, `values` the count of days with a value, `first` and `last` the first and
-  last of them, `marks` the arrows' texts in their order, and `size` the width and height of the
-  chart's element;
+  last of them, `marks` the arrows' texts in their order, `size` the width and height of the
+  chart's element, and `window` the window's `innerWidth` and `innerHeight`;
 - when the data does not come, writes `the chart could not be drawn` in `reading`.
 
 **The links.** With `--prices`, on an idea's page:
@@ -255,7 +261,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `tests/test_chart.py`, `tests/test_buttons.py`, `tests/test_panel.py`, `tests/test_trades.py`,
       `tests/test_summary.py`, `tests/test_reading.py` and `tests/test_no_orders.py` pass, unedited by
       this Day, and `tests/test_figure.py` with one assertion changed, the one that the grid holds no
-      link (C14.8). To break:
+      link (C14.8): C13.9's "unedited" was said of Day 13. To break:
       in `app/page.py`, put the script's tag on an idea's page;
       `IdeaPageTest.test_nothing_from_another_address` fails.
       Plan: P12 "stay on this computer"
@@ -264,9 +270,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       idea. The text it finds in `drawn` has one pane for the first and two for the second; its
       `marks` are the numbers of the trades of the data's `marks`, in their order; for every line it
       has the same name, colour, count of values, first and last value as the data's address gives;
-      and its `size` is at least 1440 wide and 600 high. `reading` holds the test's last day and each
+      and its `size` is at least the `window`'s width less 64, and 0.74 of its height. `reading` holds the test's last day and each
       line's last value to its precision; opened again at `#trade-2`, it holds the days and closes of
-      the second row of the list of trades. The page has no link to TradingView but the credit's. With
+      the second row of the list of trades; and for a page whose data's address is made wrong, exactly
+      `the chart could not be drawn`. The page has no link to TradingView but the credit's. With
       no browser the test is skipped, except where `CI` is set: there it fails. Red at Track E's start:
       `drawn` is empty. Red today: the address gets 404.
       Test: `BrowserTest.test_the_library_draws_the_data`
@@ -286,8 +293,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 
 ## Verify
 ```bash
-python -m unittest tests.test_vendor tests.test_points tests.test_chart_page tests.test_browser
-python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.test_figure tests.test_panel tests.test_no_orders
+python -m unittest tests.test_vendor tests.test_points tests.test_chart_data tests.test_chart_page tests.test_browser
+python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.test_figure tests.test_panel tests.test_no_orders tests.test_trades tests.test_summary tests.test_reading
 ```
 
 ## Notes
@@ -305,7 +312,7 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
   script; that holds for every page but this one, which has an address of its own so that no
   earlier criterion is replaced.
 - **What the tests do not show.** C14.12 checks what the library was given and holds, not the
-  picture, nor the text `the chart could not be drawn`. Zoom, drag, the reading under the pointer, the colours and that every day is in view
+  picture. Zoom, drag, the reading under the pointer, a click in the list, and that every day is in view
   at first are the maintainer's look before the close (H14.2).
 - **Arrows with a number only.** A mockup drawn with the library on invented prices (31 Dec 2026) had
   `entry 172.18` and the like on every arrow: with 12 trades in 565 days the texts covered one
@@ -328,6 +335,17 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
   open does not take the address, and `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"`.
   A start has 60 seconds; past them the test fails with a fixed text. The auditor's 13 starts beside an
   open Edge all filled `drawn`; those it timed took 2.3 to 5.0 seconds.
+- For Track C's and D's briefs: with everything but the calls in `app/chart_page.py`, and `_drawing`
+  given the function that makes the text rather than written twice, the recheck's trial left
+  `app/page.py` at 399 of its 400 lines. `NoOrdersTest` refuses `https://` followed by anything in
+  `app/`, a pattern included, so the code that links `NOTICE`'s address may not hold it.
+- **Known limit:** a name in `CHART` that the strategy file does not give raises a `KeyError`, which
+  the drawing's address does not catch today; the chart's addresses do the same (Day 13 accepted it).
+- **Tried at the recheck,** in headless Edge 159 on a trial of all five tracks: the colours and the
+  numbers come back from the library, `orangered` is taken as a colour, and a pairs final has two panes
+  and 24 numbers that can be read. In a try of 39 trades about five pairs of numbers overlap until the
+  reader zooms. A window asked for at 1600 by 900 gave the page 1556 by 751, so C14.12 measures against
+  `window`, not against a fixed size.
 - Track A checks `git ls-files --eol vendor` after its commit: the audit could not try the
   `.gitattributes` line.
 - **Assumed** — the library draws under the page's header, takes a day with no value as a point
@@ -349,8 +367,8 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
   in "The data" and "Where the numbers come from"; the browser and the bytes are above.
 - **Hand-off** H14.2 → the maintainer, before the close: open one dip idea's chart and one pairs
   idea's on invented prices, each by a click on its small chart; see that it fills the window; zoom,
-  drag, move the pointer, press two trades in the list and check that the chart goes to them. Then block the data's address in the browser's developer
-  tools, reload, and see `the chart could not be drawn`.
+  drag, move the pointer, press two trades in the list and check that the chart goes to them. Press
+  the last trade of a long list too: the chart and the reading must both be in the window.
 - **Hand-off** H14.3 → the maintainer: this is Phase 5's last Day now, so the plan-auditor on
   Phase 5 and the outside review come after its close (H13.2). Its close also relabels the defects of
   Days 10 to 14 blind (`docs/procedure.md`, the close): Days 10 to 12 left that to Day 13, whose spec
@@ -395,17 +413,23 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 - **Defect** D14.12 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 14 ·
   catchable: spec-change PR · C14.4 spoke of special settings for days with no band; the default
   ones have 19.
-- **Defect** D14.7 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `app/page.py` was said to have 393 lines and Track C to make `app/drawings.py`, which Day 9 made.
-- **Defect** D14.8 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing said where the chart's data gets its prices; the one function that reads them returns SVG, so two rules would have stood twice.
-- **Defect** D14.9 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.5 gave no settings: at the file's own, a pair's three bands have no value on eight days.
-- **Defect** D14.10 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `_send` takes text, and `app/draw.js` read as text differs from its file in a Windows checkout.
-- **Defect** D14.11 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no line had a colour, so the library would draw every one in the same blue, and no criterion saw it.
-- **Defect** D14.12 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the rule for a short sale would have stood in two files.
-- **Defect** D14.13 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · a test file that imports `app.points` at its top does not load on main, which `track-red.py` refuses.
-- **Defect** D14.14 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · how the browser is found, started and stopped was not said.
-- **Defect** D14.15 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing checked that the chart works with the network off, or what `reading` holds.
-- **Defect** D14.16 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the page's title was named after a function that returns SVG.
-- **Defect** D14.17 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.9 left out a strategy file that cannot be read, and its text can hold a path of this computer.
-- **Defect** D14.18 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · one track held seven criteria, likely over 400 lines; now Tracks C and D.
-- **Defect** D14.19 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no Day named the blind relabel of Phase 5, left by Days 10 to 12 to Day 13 (H14.3).
-- **Defect** D14.20 — found: maintainer · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the new chart hung on a list of links of its own, and a click on a chart, what a reader does first, still did nothing; no mark said which trade it was.
+- **Defect** D14.13 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `app/page.py` was said to have 393 lines and Track C to make `app/drawings.py`, which Day 9 made.
+- **Defect** D14.14 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing said where the chart's data gets its prices; the one function that reads them returns SVG, so two rules would have stood twice.
+- **Defect** D14.15 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.5 gave no settings: at the file's own, a pair's three bands have no value on eight days.
+- **Defect** D14.16 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `_send` takes text, and `app/draw.js` read as text differs from its file in a Windows checkout.
+- **Defect** D14.17 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no line had a colour, so the library would draw every one in the same blue, and no criterion saw it.
+- **Defect** D14.18 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the rule for a short sale would have stood in two files.
+- **Defect** D14.19 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · a test file that imports `app.points` at its top does not load on main, which `track-red.py` refuses.
+- **Defect** D14.20 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · how the browser is found, started and stopped was not said.
+- **Defect** D14.21 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing checked that the chart works with the network off, or what `reading` holds.
+- **Defect** D14.22 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the page's title was named after a function that returns SVG.
+- **Defect** D14.23 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.9 left out a strategy file that cannot be read, and its text can hold a path of this computer.
+- **Defect** D14.24 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · one track held seven criteria, likely over 400 lines; now Tracks C and D.
+- **Defect** D14.25 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no Day named the blind relabel of Phase 5, left by Days 10 to 12 to Day 13 (H14.3).
+- **Defect** D14.26 — found: spec-change PR · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the new chart hung on a list of links of its own, and a click on a chart, what a reader does first, still did nothing; no mark said which trade it was.
+- **Defect** D14.27 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the page kept Day 9's width limit and the chart's size was asked in fixed pixels, which no browser window tried gives.
+- **Defect** D14.28 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · a click in the list of trades moved a chart that stood above the window.
+- **Defect** D14.29 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the reading stood under the chart, out of the window while the pointer was on the chart.
+- **Defect** D14.30 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the lines' names covered the newest marks.
+- **Defect** D14.31 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · a second click on the same trade would have done nothing.
+- **Defect** D14.32 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · Verify left out four of the Day's test files, and six new Defect IDs were already taken.

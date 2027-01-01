@@ -13,6 +13,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 PLANTED = "test_planted.PlantedTest."
 PASS_MARK = "test_verdict.TryPassMarkTest."
+PASS_MARK_PAIRS = "test_planted_pairs.TryPassMarkPairsTest."
 SLOW = {
     # the three share the tuned idea's 100 sets, worked out once per process: keep them together
     2: (
@@ -24,13 +25,14 @@ SLOW = {
         PLANTED + "test_worthless_does_not_pass",
         PLANTED + "test_good_passes",
     ),
-    # these share one run of the 200 sets; Day 11's slow tests go here too (H11.5)
+    # these share one run of the 200 sets; C11.10's run is its own (H11.5)
     4: (
         PASS_MARK + "test_worthless_rarely_passes",
         PASS_MARK + "test_good_passes",
         PASS_MARK + "test_counts_add_up",
         PASS_MARK + "test_without_the_limit",
         PASS_MARK + "test_only_dip",
+        PASS_MARK_PAIRS + "test_the_pass_mark_holds_for_pairs",
     ),
 }
 

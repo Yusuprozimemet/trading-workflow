@@ -20,6 +20,7 @@ from app.ideas import (
     stop,
     try_older,
 )
+from app.pairs_judgment import trial as pairs_trial
 from app.prices import KINDS, Prices, check, invent, load, save
 from app.shares import TWENTY
 from app.strategy import load as load_strategy
@@ -114,9 +115,9 @@ def _add_download(commands):
 def _add_try_pass_mark(commands):
     trial = commands.add_parser(
         "try-pass-mark",
-        help="try the pass mark on 100 worthless and 100 good invented price sets",
+        help="try the pass mark on 100 worthless and 100 good invented price sets of a kind",
     )
-    trial.add_argument("kind", choices=("dip",))
+    trial.add_argument("kind", choices=("dip", "pairs"))
     trial.add_argument("--limit", type=float, default=FIRST_LIMIT)
 
 
@@ -239,12 +240,18 @@ def _planted_command(args):
 
 
 def _try_pass_mark(args):
-    root = pathlib.Path(__file__).resolve().parent.parent
-    bbrsi = load_strategy(root / "strategies" / "bbrsi.py")
-    rows = {
-        "worthless": _trial_line("random", 1000, bbrsi, args.limit),
-        "good": _trial_line("dip", 5000, bbrsi, args.limit),
-    }
+    if args.kind == "pairs":
+        rows = {
+            "worthless": pairs_trial("random", 1000, args.limit),
+            "good": pairs_trial("good", 5000, args.limit),
+        }
+    else:
+        root = pathlib.Path(__file__).resolve().parent.parent
+        bbrsi = load_strategy(root / "strategies" / "bbrsi.py")
+        rows = {
+            "worthless": _trial_line("random", 1000, bbrsi, args.limit),
+            "good": _trial_line("dip", 5000, bbrsi, args.limit),
+        }
     for name, (passed, failed, not_enough, average) in rows.items():
         print(
             f"{name}: pass {passed}, fail {failed}, not enough evidence {not_enough} "

@@ -106,7 +106,7 @@ decisions on every day. The first difference, by day, then share, then `buy`, `s
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C10.1 **new** — `load` gives `short` and `cover` as `None` for `strategies/bbrsi.py` and
+- [x] C10.1 **new** — `load` gives `short` and `cover` as `None` for `strategies/bbrsi.py` and
       `tests/strategies/listed.py`, and as the file's two functions for
       `tests/strategies/listed_short.py`, whose `SETTINGS` list its four kinds of decision as
       `listed.py` lists two. A file with `short` and no `cover` is refused with
@@ -114,12 +114,17 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       today: a `Strategy` has no `short`, and both files load.
       Test: `ShortFileTest.test_the_two_new_parts` and `ShortFileTest.test_one_without_the_other`
       Plan: P24 "A strategy is one small file"
-- [ ] C10.2 **new** — A `short` that gives 5 days for 6 is refused by `run` with
+      Evidence: `ShortFileTest.test_the_two_new_parts` and `ShortFileTest.test_one_without_the_other` (#139), seen red first on `a3691a0`'s code (`'Strategy' object has no attribute 'short'`; `ValueError not raised`).
+      broken: load's refusal of a short without a cover → AssertionError: ValueError not raised
+      broken: load giving the file's short → AssertionError: None != 'short'
+- [x] C10.2 **new** — A `short` that gives 5 days for 6 is refused by `run` with
       `<file>: short gave 5 days for 6`, and a `cover` that gives numbers with
       `<file>: cover gave numbers, not yes or no`. Red today: `run` calls neither, and trades.
       Test: `ShortFileTest.test_a_bad_answer_is_refused`
       Plan: P09 "Every number comes from tested code"
-- [ ] C10.3 **new** — `run` on the six days of the hand trade gives one trade: `side` `short`,
+      Evidence: `ShortFileTest.test_a_bad_answer_is_refused` (#139), seen red first on `a3691a0`'s code (`ValueError not raised`: `run` calls neither).
+      broken: run asking short → AssertionError: ValueError not raised
+- [x] C10.3 **new** — `run` on the six days of the hand trade gives one trade: `side` `short`,
       `decided` 2024-01-02, `sold` 2024-01-03 at 50.00, `shares` 20, `bought` 2024-01-08 at 50.00,
       `proceeds` 1,000.00, `amount` 1,000.00, `cost_sold` 1.00, `cost_bought` 1.00, `borrow` 0.21,
       `profit` −2.21, `at_end` False; and the run's profit −2.21, costs 2.21 and profit with
@@ -127,13 +132,17 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `ShortSaleTest.test_the_hand_trade`
       Plan: P58 "small trades are checked by hand, one of them with a short sale still open";
       P32 "2% a year to borrow the share that is sold"
-- [ ] C10.4 **new** — The same run gives the six values and the six amounts in the market of the
+      Evidence: `ShortSaleTest.test_the_hand_trade` (#140), seen red first on `e28e55c`'s code (`0 != 1`: no trade).
+      broken: C10.3 no borrowing charged → AssertionError: False is not true : AAA borrow: Decimal('0.00') != Decimal('0.21')
+- [x] C10.4 **new** — The same run gives the six values and the six amounts in the market of the
       table. On day 2, with the short sale open, the value is 1,999.00: not 2,999.00, the cash,
       and not 3,999.00, the cash with the shares added. Red today: every value is 2,000.00.
       Test: `ShortSaleTest.test_an_open_short_sale_adds_nothing`
       Plan: P50 "a short sale that is still open adds nothing to the account's value";
       P55 "the money from a short sale was counted as value"
-- [ ] C10.5 **new** — With `AAA` at 50.00 on the first five days and 55.00 on the sixth, and a
+      Evidence: `ShortSaleTest.test_an_open_short_sale_adds_nothing` (#140), seen red first on `e28e55c`'s code (every value 2000.00).
+      broken: C10.4 an open short sale valued as cash plus the shares → AssertionError: False is not true : [Decimal('2000.00'), Decimal('3999.00'), Decimal('3798.94'), Decimal('3878.87'), Decimal('1997.79'), Decimal('1997.79')] != [Decimal('2000.00'), Decimal('1999.00'), Decimal('2198.94'), Decimal('2118.87'), Decimal('1997.79'), Decimal('1997.79')]
+- [x] C10.5 **new** — With `AAA` at 50.00 on the first five days and 55.00 on the sixth, and a
       short sale decided on day 4: one trade, `at_end` True, `amount` 1,100.00, `cost_bought`
       1.10, `borrow` 0.09, `profit` −102.19, and the values 1,999.00 on day 5 and 1,897.81 on
       day 6: a loss that is still open on the last day is in the profit. On the same prices, a
@@ -142,7 +151,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       trade, and a profit of 0.
       Test: `ShortSaleTest.test_open_at_the_end` and `ShortSaleTest.test_too_late_to_open`
       Plan: P58 "small trades are checked by hand, one of them with a short sale still open"
-- [ ] C10.6 **new** — On the hand trade's prices: a `sell` decision on day 2 leaves the short
+      Evidence: `ShortSaleTest.test_open_at_the_end` and `ShortSaleTest.test_too_late_to_open` (#140), seen red first on `e28e55c`'s code (`0 != 1`: no trade).
+      broken: C10.5 a short sale open at the end is dropped → AssertionError: 0 != 1
+      broken: C10.5 a short sale decided on the last day but one is traded → AssertionError: 2 != 1
+- [x] C10.6 **new** — On the hand trade's prices: a `sell` decision on day 2 leaves the short
       sale open (the value of day 3 stays 2,198.94), and a `buy` decision on day 2 opens
       nothing; with `AAA` bought on the decision of day 1, a `cover` decision on day 2 sells
       nothing and a `short` decision on day 2 opens nothing, and its one trade reads `side`
@@ -152,19 +164,26 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `run` reads no `short`, and a trade has no `side`.
       Test: `ShortSaleTest.test_one_open_trade_a_share` and `ShortSaleTest.test_the_other_side_closes_nothing`
       Plan: P58 "small trades are checked by hand"
-- [ ] C10.7 **hold** — Day 2's hand trades stay as they are: `tests/test_tester.py` passes
+      Evidence: `ShortSaleTest.test_one_open_trade_a_share` and `ShortSaleTest.test_the_other_side_closes_nothing` (#140), seen red first on `e28e55c`'s code (day 3's value; a trade with no field `side`).
+      broken: C10.6 a short sale closed by a sell → AssertionError: False is not true : Decimal('2198.14') != Decimal('2198.94')
+      broken: C10.6 a second trade opened on an open share → AssertionError: False is not true : AAA side: 'long' != 'short'
+- [x] C10.7 **hold** — Day 2's hand trades stay as they are: `tests/test_tester.py` passes
       unedited, the eight days' profit 39.42 and costs 6.05 among them. To break: in
       `app/tester.py`, on Track B's branch, in its PR, charge the borrowing on a share that is held as
       well; `HandTradesTest` fails, its values day by day first, then the profit 39.42.
       Plan: P25 "adding one does not change the tester"
-- [ ] C10.8 **new** — `result.to_dict()` gives every trade `side` and `borrow`, the borrowing
+      Evidence: `tests/test_tester.py` passes, unedited since the spec merged (`git diff --stat 942bc63 main -- tests/test_tester.py` prints nothing), in the Verify run on this branch; broken in #140. Departure: the break fails `test_values_day_by_day` on its values, and that test never reaches the profit; on the whole `HandTradesTest` 5 of its 6 tests fail (#140).
+      broken: C10.7 the borrowing charged on a share that is held → AssertionError: False is not true : [Decimal('2000.00'), Decimal('1999.00'), Decimal('2033.08'), Decimal('2095.06'), Decimal('2094.06'), Decimal('2125.59'), Decimal('1973.82'), Decimal('2038.93')] != [Decimal('2000.00'), Decimal('1999.00'), Decimal('2033.16'), Decimal('2095.23'), Decimal('2094.23'), Decimal('2125.84'), Decimal('1974.23'), Decimal('2039.42')]
+- [x] C10.8 **new** — `result.to_dict()` gives every trade `side` and `borrow`, the borrowing
       as a text with two decimals; for Day 2's eight days each trade reads `long` and `0.00`
       and the profit is still `"39.42"`; for the hand trade the record, written as JSON and read
       again, equals itself and its trade reads `short` and `0.21`. Red today: a trade's record
       has no `side`.
       Test: `ShortSaleTest.test_the_record`
       Plan: P01 "and is recorded"
-- [ ] C10.9 **hold** — `uses_the_future` gives `None` for `strategies/bbrsi.py`,
+      Evidence: `ShortSaleTest.test_the_record` (#140), seen red first on `e28e55c`'s code (`'side' not found`).
+      broken: C10.8 the record's side always long → AssertionError: False is not true : 'long' != 'short'
+- [x] C10.9 **hold** — `uses_the_future` gives `None` for `strategies/bbrsi.py`,
       `tests/strategies/listed.py` and `tests/strategies/honest_gap.py` (for each pair of
       neighbours in the share order, it buys the first when the gap of their logarithms is more
       than 2 deviations under its average of the last 60 days, today included) on
@@ -173,7 +192,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       later (`base[1 : d + 2]`); an honest strategy is then refused.
       Test: `CutOffTest.test_honest_strategies_pass`
       Plan: P29 "If a decision made on or before that day changes too, the idea used the future and is refused."
-- [ ] C10.10 **hold** — Today's check still gives the reason first: for
+      Evidence: `CutOffTest.test_honest_strategies_pass` (#136), green on `main` before the cut-off and after it (#147), in the Verify run on this branch; broken on today's check in #136 and on the cut-off in #147.
+      broken: honest_gap also buying a share whose next close is half as much again → AssertionError: 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled' is not None
+      broken: C10.9 the cut-off compared with the decisions of one day later → AssertionError: 'used the future: the decision to sell S01 on 2016-03-24 changes when the prices after 2017-08-23 are taken away' is not None
+- [x] C10.10 **hold** — Today's check still gives the reason first: for
       `planted/tomorrow.py` on seed 1, C03.1's line whole, ending `changes when later prices are
       doubled`; `tests/test_future.py`, `tests/test_planted.py` and the four tests that compare
       that line whole (two in `tests/test_final.py`, one each in `tests/test_ideas.py` and `tests/test_tester.py`)
@@ -182,7 +204,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       on Track C's branch, in its PR: run the cut-off before today's check; the reason then ends
       `are taken away`.
       Plan: P05 "Refused, with the reason"
-- [ ] C10.11 **new** — Three strategy files that today's check lets through are refused on
+      Evidence: `tests/test_future.py`, `tests/test_planted.py`, `tests/test_final.py`, `tests/test_ideas.py` and `tests/test_tester.py` pass unedited (`git diff --stat 942bc63 main` on the five prints nothing), in the Verify run on this branch; broken in #147. The last two lines replace Day 3's C03.3 and C03.1 breaks, whose finds #147 removed (D10.46).
+      broken: C10.10 the cut-off run before today's check → AssertionError: 'used the future: the decision to sell S01 on 2016-02-15 changes when the prices after 2016-02-15 are taken away' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
+      broken: C10.10 the latest differing day is named → AssertionError: 'used the future: the decision to buy S18 on 2016-02-15 changes when later prices are doubled' != 'used the future: the decision to buy S03 on 2016-01-04 changes when later prices are doubled'
+      broken: C10.10 sell before buy → AssertionError: 'used the future: the decision to sell S01 on 2016-02-15 changes when later prices are doubled' != 'used the future: the decision to buy S01 on 2016-02-15 changes when later prices are doubled'
+- [x] C10.11 **new** — Three strategy files that today's check lets through are refused on
       `invent(seed, "random")`, seeds 1 to 3, each with a reason that starts
       `used the future: the decision to ` and ends ` are taken away`:
       `tests/strategies/whole_history_gap.py` (as `honest_gap.py`, with the average and
@@ -192,17 +218,24 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `CutOffTest.test_three_cheats_that_compare_shares`
       Plan: P57 "It runs the test again on cut-off prices and compares";
       P29 "Run the test again with every price after a day changed"
-- [ ] C10.12 **new** — A strategy written in the test that buys every share on the day whose
+      Evidence: `CutOffTest.test_three_cheats_that_compare_shares` (#147), seen red first on `8341e29`'s code (`unexpectedly None`, 9 subtests).
+      broken: C10.11 the cut-off finds nothing → AssertionError: unexpectedly None : tests/strategies/best_tomorrow.py passes on seed 3
+- [x] C10.12 **new** — A strategy written in the test that buys every share on the day whose
       number is half the number of days, and reads no price, is refused with a reason ending
       ` are taken away`. Red today: `None`, as multiplying a price changes nothing it reads.
       Test: `CutOffTest.test_the_number_of_days_is_the_future_too`
       Plan: P57 "It runs the test again on cut-off prices and compares"
-- [ ] C10.13 **new** — A strategy whose `buy` and `sell` are honest and whose `short` reads the
+      Evidence: `CutOffTest.test_the_number_of_days_is_the_future_too` (#147), seen red first on `8341e29`'s code (`unexpectedly None`).
+      broken: C10.12 the cut-off finds nothing → AssertionError: unexpectedly None : half_the_days passes on seed 1
+- [x] C10.13 **new** — A strategy whose `buy` and `sell` are honest and whose `short` reads the
       next day's close is refused with a reason naming `the decision to short`; one whose
       `cover` does, with `the decision to cover`. Red today: `uses_the_future` reads `buy` and
       `sell` only, and gives `None`.
       Test: `CutOffTest.test_short_and_cover_are_checked`
       Plan: P29 "If a decision made on or before that day changes too, the idea used the future and is refused."
+      Evidence: `CutOffTest.test_short_and_cover_are_checked` (#147), seen red first on `8341e29`'s code (`unexpectedly None`, 4 subtests: two caught by today's check, two only by the cut-off, D10.45).
+      broken: C10.13 today's check reads buy and sell only → AssertionError: False is not true : used the future: the decision to cover S01 on 2016-02-15 changes when the prices after 2016-02-15 are taken away
+      broken: C10.13 the cut-off reads buy and sell only → AssertionError: unexpectedly None : cover, cut off: a decision on a later day passes
 
 ## Verify
 ```bash
@@ -304,3 +337,40 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
 - **Defect** D10.22 — found: track-reviewer · at: Track 0 brief · cause: process · made: Day 10 · catchable: track-reviewer · Track 0's brief said "all False" for `honest_gap`'s decisions without `dtype=bool`; a float array is refused by the tester ("gave numbers, not yes or no") and the test would have errored instead of testing.
 - **Defect** D10.23 — found: track-reviewer · at: Track 0 brief · cause: process · made: Day 10 · catchable: track-reviewer · Track 0's brief had the test call `np.asarray` with no `import numpy as np` in its import list.
 - **The answer to the question in #141** (an agent's, for this test run): No promise changes. C10.3–C10.6 and C13.3 agree: sold is the day a short sale opens, bought the day it is bought back. Day 10 puts a short sale's marks out of scope; Day 13 Track A repairs _marks in app/chart.py by reading side, and C13.3's "Red today" already expects the swapped marks. Leave app/chart.py and app/tester.py as they are here. Known limit until then: a short sale's entry and exit marks are drawn swapped.
+- **Defect** D10.24 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · Track A's brief named four functions for `listed_short.py` and not its `indicators` or `import numpy as np`: copied as written, `load` would have refused it with `has no indicators`, after seen red, where `main` could not show it.
+- **Defect** D10.25 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · Track A's brief gave one `--expect` regex for three tests: `seen-red.py` passes if any one matches, so two tests could have been red for another reason unseen; the brief now asks for each test's failure line.
+- **Defect** D10.26 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · Track A's brief gave the six-day closes one share at a time, not one row per day: transposed, every test would fail with `buy gave 2 days for 6`, before and after the change.
+- **Defect** D10.27 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · Track A's brief ran five test files, not the spec's Verify's eight (`test_planted`, `test_final`, `test_ideas` left out): D10.21's gap, made again.
+- **Defect** D10.28 — found: track-reviewer · at: Track A brief · cause: process · made: Day 10 · catchable: track-reviewer · Track A's brief said the hand trade's share is "bought back on day 4"; it is bought back on day 5, on day 4's decision.
+- **Defect** D10.29 — found: review · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · The implementer's `load` gave `namespace.get("short")`, so a file that only assigned a variable named `short` handed that value to `run`; it now gives the file's `short` only when it defines one.
+- **Defect** D10.30 — found: track-reviewer · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · This PR's draft said `buy` and `sell` share the gap of a file that only assigns `short`, and that such a variable is never handed to `run`: both false (`buy` alone is refused; a rebound `short = 3` after its `def` is handed over).
+- **Defect** D10.31 — found: track-reviewer · at: Track A diff · cause: process · made: Day 10 · catchable: track-reviewer · `test_a_bad_answer_is_refused` loaded its files outside `assertRaises`, so a break of `load`'s new check would have reported the temporary directory's absolute path, which `break.py` refuses; `load` now runs inside it.
+- **Defect** D10.32 — found: review · at: Track A diff · cause: process · made: Day 10 · catchable: review · `test_the_two_new_parts` read `strategy.short.__name__`, so a break that gave `None` reported only `FAILED (errors=1)`; it now compares the name and reports `None != 'short'`.
+- **Defect** D10.33 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · Track B's brief ran seen-red with `--expect "AssertionError"`, which one failure alone satisfies; it now expects `FAILED (failures=7)`.
+- **Defect** D10.34 — found: track-reviewer · at: Track B brief · cause: spec · made: Day 10 · catchable: auditor · C10.7's break says `HandTradesTest` fails "its values day by day first, then the profit 39.42"; `test_values_day_by_day` stops at the values, and the 39.42 is never reached under the break.
+- **Defect** D10.35 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · Track B's brief named no reader of a short trade's record: the drawing marks the entry at `bought` and the exit at `sold`, and the trades table shows them with no side (H10.7).
+- **Defect** D10.36 — found: track-reviewer · at: Track B brief · cause: process · made: Day 10 · catchable: track-reviewer · Track B's brief asked for one `held.side == "short"` in the file, which C10.7's break needs, with no check of it; it now gives `grep -c`, which prints 1.
+- **Defect** D10.37 — found: track-reviewer · at: Track B diff · cause: process · made: Day 10 · catchable: track-reviewer · `run`'s `borrow_rate` was a branch no test saw: fixing the rate at 0.02 failed nothing; `test_the_hand_trade` now runs at 0 too (borrow 0.00, profit −2.00).
+- **Defect** D10.38 — found: track-reviewer · at: Track B diff · cause: process · made: Day 10 · catchable: track-reviewer · This PR's draft said Track A's break "run asking short" was re-recorded before it was; it is now.
+- **Defect** D10.39 — found: review · at: Track B diff · cause: process · made: Day 10 · catchable: track-reviewer · Rewriting the tester left ten earlier breaks' finds absent (nine of Day 2, Track A's one), which neither brief nor implementer named; retired and re-recorded here.
+- **Defect** D10.40 — found: driver reviewer · at: Track B PR · cause: spec · made: Day 10 · catchable: auditor · The Day 10 spec lets the tester trade a short sale from Track B while the drawing marks it reversed until Day 13 (C13.3): a window in which a drawing is wrong, which no criterion or hand-off names as accepted.
+- **Defect** D10.41 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief's one-line `return` joining the two checks was 112 characters; `ruff format` would have split it, and C10.10's one-line break with it. Now `check = (...)` and `return _later_prices_changed(*check) or _cut_off(*check)`.
+- **Defect** D10.42 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief asked seen-red for "all three red" but `seen-red.py` only searches the output; it now also asks for `FAILED (failures=12)` with no errors (14 once D10.45 added two cases).
+- **Defect** D10.43 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief left today's check's slicing unwritten, so copying the cut-off's `whole[: d + 1]` would have made C10.9's break find two places; it now names `a[: d + 1]`.
+- **Defect** D10.44 — found: track-reviewer · at: Track C brief · cause: process · made: Day 10 · catchable: track-reviewer · The brief named a new `KINDS` in `app/future.py`, a name `app/ideas.py` and `app/prices.py` already use with other meanings; now `DECISIONS`.
+- **Defect** D10.45 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · C10.13's two strategies were caught by today's check, so no test saw the cut-off read `short` and `cover`: comparing `buy` and `sell` only in the cut-off failed nothing. Two cases that only the cut-off sees were added, each with its ending checked.
+- **Defect** D10.46 — found: track-reviewer · at: Track C diff · cause: process · made: Day 10 · catchable: track-reviewer · The rewrite of `app/future.py` removed the finds of two Day 3 breaks (C03.3, C03.1 sell before buy), which neither the brief nor the implementer named; retired, pinned at 8341e29, and recorded again.
+- **Defect** D10.47 — found: CI · at: Track C PR · cause: process · made: Day 10 · catchable: review · Day 3's break "C03.1 the last day but one is not checked" is still caught, but with the cut-off it now fails on the cut-off's reason instead of `None`; the recorded report differed and "A track's breaks replay" failed. Only this track's own breaks and the two retired ones were run locally, not the earlier Days' breaks on `app/future.py`. CI's Linux report taken with `break.py --take-reports`. The first fix took it into `specs/breaks/day-03.json` only; the replay also reads the closed Day's `broken:` line in `specs/day-03-future-and-download.md`, which is now changed to the same report, so the check failed a second time.
+- **Closed** on 1 Jan 2027 on `e4d2bb1`: 13 of 13 criteria ticked, 10 `new` and 3 `hold`
+  (`break-lines.py --spec` read 0 of 0 before, 20 of 20 now). The tracks' Defect lines D10.24 to
+  D10.47 were in their PR bodies only (#139, #140, #147) and are carried here unchanged. The
+  Verify block ran `Ran 80 tests in 617.093s`, `OK`, and `git diff --stat 942bc63 main` on the five test files C10.7 and
+  C10.10 hold unedited printed nothing.
+- **Departures:** C10.7's break fails `test_values_day_by_day` on the values, and that test never
+  reaches the profit 39.42 the criterion names; run on the whole `HandTradesTest`, 5 of its 6
+  tests fail (#140, D10.34). C10.13's test checks each reason's ending too, stricter than the
+  criterion, so that each check's reading of `short` and `cover` has a break (#147, D10.45).
+  H10.6 (five parts where `plan.md` says three) stays the maintainer's, at the stop after Day 13.
+- **H10.1, answered by the tracks:** `tests.test_cut_off` takes 18 s and the Verify block's files
+  504 s together with the cut-off added (#147). A short sale's marks are drawn swapped until Day 13 (#141).
+- **Not a phase's last close:** Phase 5 runs to Day 13, so no blind relabel here.

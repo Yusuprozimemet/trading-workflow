@@ -85,9 +85,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Evidence: `PlantedTest.test_worthless_does_not_pass` (#58), seen red first on `4569fae`'s code. The breaks of `ShardsTest`'s two tests and of `dashboard.tests.test_views_pr_times`, which no criterion names (the Departure of the three shards, Notes), are here too: they keep this criterion's slow test run in CI, once.
       broken: a set never locked counted as a pass, for the worthless idea → AssertionError: 23 not greater than or equal to 95 : worthless sets not a pass
       broken: the result's opened field read from the worker process → AssertionError: Lists differ: [1000, 1001, 1002, 1003] != []
-      broken: CI's third shard left out → AssertionError: False is not true : 3 tests not run exactly once, the first test_good_passes
+      broken: CI's third shard left out → AssertionError: Lists differ: ['test_good_passes', 'test_worthless_does_not_pass'] != []
       broken: a slow test's name misspelt → AssertionError: Lists differ: ['test_planted.PlantedTest.test_good_pass'] != []
-      broken: shard 1 runs shard 3's tests too → AssertionError: False is not true : 3 tests not run exactly once, the first test_good_passes
+      broken: shard 1 runs shard 3's tests too → AssertionError: Lists differ: ['test_good_passes', 'test_worthless_does_not_pass'] != []
       broken: a shard's limit moved without the dashboard's → AssertionError: '9' != '8'
 - [x] C06.2 **new** — The tuned idea is not a pass in at least 95 of its 100 price sets, and each
       of the 100 results' `tries` holds the 27 settings in the order given. Red today:

@@ -550,7 +550,7 @@ specs/
 | 6 | [The planted ideas, and BBRSI's card](day-06-the-planted-ideas.md) | 10 |
 | 7 | [The local page: every idea and every verdict](day-07-the-local-page.md) | 11 |
 | 8 | [Charts, and the buttons to approve or stop](day-08-charts-and-buttons.md) | 16 |
-| 9 | [A page that reads well](day-09-a-page-that-reads-well.md) | 12 |
+| 9 | [A page that reads well](day-09-a-page-that-reads-well.md) | 13 |
 | 10 | [Short sales, and the check for a future price on cut-off prices](day-10-short-sales-and-cut-off-prices.md) | 13 |
 | 11 | [Pairs: the rule, its invented prices and its planted ideas](day-11-pairs.md) | 15 |
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 12 |

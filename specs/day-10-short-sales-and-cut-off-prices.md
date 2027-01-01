@@ -373,4 +373,6 @@ python -m unittest tests.test_short_sale tests.test_cut_off tests.test_tester te
   H10.6 (five parts where `plan.md` says three) stays the maintainer's, at the stop after Day 13.
 - **H10.1, answered by the tracks:** `tests.test_cut_off` takes 18 s and the Verify block's files
   504 s together with the cut-off added (#147). A short sale's marks are drawn swapped until Day 13 (#141).
+- **A merge by hand:** #140 was merged on the maintainer's word (8341e29) over the reviewer's one blocker,
+  those swapped marks, accepted until Day 13 (C13.3; park #145). Added after the close, which left it out.
 - **Not a phase's last close:** Phase 5 runs to Day 13, so no blind relabel here.

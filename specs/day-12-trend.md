@@ -12,8 +12,16 @@ get the right answers.
 - `app/trend_prices.py`: `invent_trend(seed)`, invented prices whose direction turns.
 - `strategies/macd.py`: the rule of `plan.md`.
 - `app/ideas.py`: the kind `trend`, judged as `dip` is.
-- `app/__main__.py`: `try-pass-mark trend` and `planted trend`; `app/planted_trend.py`.
+- `app/__main__.py`: `try-pass-mark trend` and `planted trend`, each a few lines that call
+  another file: `app/__main__.py` holds 382 of its 400 lines. The trend trial of
+  `try-pass-mark` lives in `app/trend_judgment.py` (`trial`, as `pairs_judgment.trial` is for
+  pairs, a Track C file); the planted ideas in `app/planted_trend.py`.
+- `app/planted.py`: a rule in words for `trend` in `RULES`, which a planted trend card needs
+  (`_card` reads `RULES[kind]`).
 - `planted/`: three trend strategies that cheat.
+- Tests edited: `tests/test_ideas.py` (C12.12, Track C), `tests/test_planted_pairs.py`, whose
+  `PlantedPairsCommandTest.test_trend_is_not_built` Track D removes (C12.11 replaces C11.14), and
+  `tests/shards.py`, where Tracks C (C12.8) and D (C12.9) name their slow tests (H12.4).
 
 ## Out of scope
 - Other trend rules on closes (two averages crossing, a close above the highest of the last 60):
@@ -28,8 +36,32 @@ get the right answers.
 |---|---|---|
 | A | | the invented trend prices: C12.1, C12.2 |
 | B | | the rule as a strategy file: C12.3–C12.6 |
-| C | | the kind `trend`, and the pass mark tried with the app's own code: C12.7, C12.8 |
+| C | | the kind `trend`, and the pass mark tried with the app's own code: C12.7, C12.8, C12.12 |
 | D | | the planted trend ideas: C12.9–C12.11 |
+
+Before its PR, each of Tracks C and D runs every break in force on the files it edits, and
+re-records or retires each whose find or report changed (`specs/README.md`, "Re-record"); its PR
+names them. Three breaks in force and one record kept in step are known; others in the code the
+tracks edit (Day 6's `MARK = 95` and `return 0 if all_right else 1`, Day 11's C11.13 finds in
+`app/planted.py`, Day 4's C04.9 and C04.10 in `_try_pass_mark`) keep their finds if their lines
+are not copied a second time:
+
+- Track C: Day 11's "C11.15 the kind trend built" finds `KINDS = ("dip", "pairs")`, which Track
+  C rewrites; C12.12 replaces C11.15, and its break builds `news` instead.
+- Track C, a record kept in step (C05.2 is replaced, but its replay at Day 5's close must not
+  write into the repository): Day 5's "C05.2 a home inside the repository" keeps its find, but once the home's case
+  proposes a `news` card its report becomes `'kind "news" is not built yet' != ...`: Track C
+  re-takes its report in `day-05.json` and the matching `broken:` line of
+  `specs/day-05-the-idea-workflow.md`. Left on `trend`, its replay writes `no-such-home/` into the
+  repository (D11.6).
+- Track C: Day 4's "a kind other than dip accepted" finds `trial.add_argument("kind", choices=(`,
+  which still matches once `trend` is a choice; Track C runs it again and re-takes its report if
+  it changed.
+- Track D: Day 11's "C11.14 an idea not built yet exits 0" finds the `kind "{args.kind}" is not
+  built yet` lines of `_planted_command`, which Track D removes with the test it runs. Under a
+  replaced criterion a break needs neither a re-record nor a retire (`specs/README.md`), as
+  C11.15's does not; but "A track's breaks replay" counts C11.14 in force until Day 12 closes
+  (D11.42), so Track D pins it to a commit before its change, as Day 11 pinned Day 6's.
 
 ## The rules, exactly
 
@@ -68,7 +100,7 @@ the same shares, and its record and page hold the fields a dip idea's hold.
 | Idea | Prices | Sets | Right answer |
 |---|---|---|---|
 | worthless | `invent(seed, "random")`, seeds 1000–1099 | 100 | not a pass in at least 95 |
-| tuned: `fast` 8, 12, 16 × `slow` 20, 26, 32 × `signal` 6, 9, 12, the best try that is good enough locked | the same | 100 | not a pass in at least 95 |
+| tuned: `fast` 8, 12, 16 × `slow` 20, 26, 32 × `signal` 6, 9, 12, the best try locked if it is good enough, as Day 6's `_best` | the same | 100 | not a pass in at least 95 |
 | good | `invent_trend(seed)`, seeds 5000–5099 | 100 | pass in at least 95 |
 | cheating: `planted/macd_a_day_early.py`, `planted/macd_whole_history.py`, `planted/trend_tomorrow.py` | seed 1, `random` | 1 each | refused, with the reason |
 | changed after its lock | `invent_trend(5000)` | 1 | refused, with the reason |
@@ -114,14 +146,16 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 - [ ] C12.6 **new** — `load` takes `strategies/macd.py` (it imports `numpy` only; `short` and
       `cover` are `None`); `run` with it gives 2,385 trades on `invent(1, "random")` and 1,505
       on `invent_trend(1)`, and 451 and 313 with `first` 2024-11-01; `uses_the_future` gives
-      `None` for it on both sets. Red today: there is no `strategies/macd.py`.
+      `None` for it on both sets; and Verify's `git diff --stat 10b85ef HEAD` on the tester,
+      `app/future.py` and `app/strategy.py` prints nothing. Red today: there is no
+      `strategies/macd.py`.
       Test: `MacdTest.test_it_runs_in_the_same_tester` and `MacdTest.test_it_reads_no_future`
       Plan: P47 "each a strategy file in the same tester"; P25 "adding one does not change the tester"
 - [ ] C12.7 **new** — `propose` takes a card of the kind `trend`; a try of it on the older
       prices and its final test record the fields a dip idea's record (`above_holding`, and at
       the final test `above_holding_costs_doubled`, `holding`, `luck`, `limit`), worked out as
-      Day 5 works them out for `dip`; in a home where two ideas opened the newer prices before
-      it, its `limit` is 0.0125. Red today: `propose` raises `kind "trend" is not built yet`.
+      Day 5 works them out for `dip`; in a home where a dip idea and a pairs idea opened the
+      newer prices before it, its `limit` is 0.0125. Red today: `propose` raises `kind "trend" is not built yet`.
       Test: `TrendIdeaTest.test_judged_as_a_dip_idea` and `TrendIdeaTest.test_the_third_idea`
       Plan: P36 "Their profit is counted as what the idea made minus what holding the same shares would have made";
       P38 "the limit for luck gets stricter with each one, whatever its kind"
@@ -152,23 +186,43 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: P49 "Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right";
       P40 "become extra planted cheats"
 - [ ] C12.11 **new** — `python -m app planted trend` prints seven lines, one an idea, in the
-      words of `planted dip`, and exits 0; with one answer made wrong it exits 1. Red today: `planted trend` prints
-      `kind "trend" is not built yet` and exits 1.
+      words of `planted dip`, and exits 0; with one answer made wrong it exits 1 and exactly one
+      line starts `WRONG: `. Both tests call the command in the test's own process with
+      `app.planted_trend.run_trend` replaced by a stand-in (`mock.patch`, without
+      `create=True`), as C11.13 does, so neither works out the 300 sets and neither is in `SLOW`.
+      Red today: `planted trend` prints `kind "trend" is not built yet` and exits 1, and the
+      stand-in fails with `AttributeError: module 'app' has no attribute 'planted_trend'`. Track D removes `test_trend_is_not_built` from
+      `tests/test_planted_pairs.py` and the not-built branch of `_planted_command`: no kind is
+      left unbuilt there.
       Test: `PlantedTrendCommandTest.test_seven_lines` and `PlantedTrendCommandTest.test_a_wrong_answer_fails_the_command`
       Replaces: C11.14 — was: `planted trend` prints `kind "trend" is not built yet` and exits 1
       Plan: P07 "Each kind of idea (dip, pairs, trend) gets its own five"
+- [ ] C12.12 **hold** — `propose` refuses, with the lines `test_propose_refuses` holds today and
+      no line added to the record, the six cards it refuses today other than the kind `trend`
+      (no reason, capital letters in a name, settings not the strategy's, a strategy that imports
+      `os`, a name that is not text, a name proposed twice) and a home inside the repository; and
+      a card of the kind `news`, invented because no planned kind is left unbuilt, with
+      `kind "news" is not built yet`. The home's case proposes a `news` card, so that without the
+      home's check nothing is written in the repository. Broken once: `KINDS` with `news` added.
+      Track C edits `CardTest.test_propose_refuses`, whose case 2 and home's case are `trend`
+      today, in the same commit as `trend` joins `KINDS`.
+      Test: `CardTest.test_propose_refuses`
+      Replaces: C11.15 — was: `propose` refuses a card of the kind `trend` with `kind "trend" is not built yet`
+      Plan: P18 "Idea card"; P12 "the results of real ideas"
 
 ## Verify
 ```bash
 python -m unittest tests.test_trend_prices tests.test_macd tests.test_trend_idea tests.test_planted_trend
+python -m unittest tests.test_ideas tests.test_planted_pairs
+git diff --stat 10b85ef HEAD -- app/tester.py app/future.py app/strategy.py   # nothing
 python -m checks.pass_mark_trend
 python -m app try-pass-mark trend
 python -m app planted trend
 ```
 
 ## Notes
-- **Provisional.** Written on 31 Dec 2026 with Days 9 to 11 and 13. Not read by the
-  spec-auditor: it reads this spec at the start of the Day.
+- Written on 31 Dec 2026 with Days 9 to 11 and 13; read by the spec-auditor on 1 Jan 2027, and
+  its findings fixed in the spec-change PR (D12.3 to D12.7).
 - Picks up H06.2 (the planted ideas of trend).
 - **Tried while writing:** `python -m checks.pass_mark_trend`, with the app's tester and verdict
   as they are on `main` at `9c04cc3` and a MACD and trending prices of its own, on 100 sets
@@ -193,20 +247,42 @@ python -m app planted trend
   `app/ideas.py` and Day 11's judging by kind leave `trend` on the `dip` path with no change but
   the name; and whether a Day 5 or Day 11 test uses `trend` as its kind that is not built
   (C11.14 does, and C12.11 replaces it; C11.15 refuses a `trend` card in `test_propose_refuses`,
-  and Day 12 replaces it too).
+  and Day 12 replaces it too). Settled by the spec-auditor on 1 Jan 2027, by trying: in a scratch
+  copy with `trend` in `KINDS` and a MACD copied from the reference, a trend idea went through
+  propose, approve, try, lock and final with the fields of a dip idea, and its page rendered. No
+  criterion replaced C11.15 then; C12.12 does (D12.3).
 - **Hand-off** H12.2 → the maintainer: propose the real trend idea, MACD on the twenty shares.
   It opens the newer prices after BBRSI and the pairs idea, so its limit is 1.25%.
 - **Hand-off** H12.3 → the maintainer: `plan.md`'s "The MACD lesson gives the first real trend
   idea" rests on a notebook that draws MACD and makes no trade (the note, "Day 12").
 - **Hand-off** H12.4 → Day 12's spec-auditor and its tracks: which CI job runs the slow tests, as
-  H11.5 decides it. The tests of C12.8 and C12.9 are named under 3 in `SLOW` in `tests/shards.py`,
+  H11.5 decides it. The tests of C12.8 and C12.9, but the two tuned ones (below), are named under 3 in `SLOW` in `tests/shards.py`,
   which has room (79 seconds on 31 Dec 2026), those that share one set of runs together; 4 is Day 11's. If
   shard 3 passes 6 minutes on a pull request, move a group to the shortest other shard; the 8-minute
   limit does not move. The tuned idea's 27 tries are the longest: Day 6's take most of shard 2.
+  Measured on 1 Jan 2027 (the spec-auditor, and `main`'s run 53132270075): shards 1 to 4 took
+  107, 206, 96 and 163 s; locally one tuned trend set takes 7.0 s against 6.4 s for one of Day
+  6's tuned dip sets, whose 100 take most of shard 2's 206 s, so on CI the tuned trend group adds
+  about 225 s, the worthless and good groups about 60 s and `try-pass-mark trend` about 20 s. All in
+  shard 3 is about 400 s, past the 6 minutes; in shard 4 the tuned group alone is about 390 s.
+  So the two tuned trend tests, `test_tuned_does_not_pass` and
+  `test_tuning_reaches_the_newer_prices`, which share the 100 tuned sets, are named in no shard
+  and run in shard 1 (about 330 s), the others
+  under 3 (about 180 s), and the PR of each of Tracks C and D gives the shard times of its CI
+  run. A fifth shard is the maintainer's to decide, as the fourth was under H11.5 (D12.6).
   Record a break of these tests on a command that works out few price sets.
 - The new tests' files: `tests/test_trend_prices.py`, `tests/test_macd.py`,
   `tests/test_trend_idea.py`, and `tests/test_planted_trend.py` for `TryPassMarkTrendTest`,
-  `PlantedTrendTest` and `PlantedTrendCommandTest`.
+  `PlantedTrendTest` and `PlantedTrendCommandTest`. Edited: `tests/test_ideas.py` (C12.12) and
+  `tests/test_planted_pairs.py` (the removal of `test_trend_is_not_built`, C12.11).
+- For the close: H10.2 asks the maintainer, after Day 12, whether the cut-off check is still
+  needed once the pairs and trend cheats have run.
 - **Defect** D12.1 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · `checks/pass_mark_trend.py` said Day 12 builds `invent(seed, "trend")`;
   this spec builds `invent_trend(seed)`, and `invent` refuses that kind.
 - **Defect** D12.2 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 12 · catchable: spec-change PR · Verify ran no test file for C12.8 to C12.11.
+- **Defect** D12.3 — found: auditor · at: audit · cause: spec · made: Day 12 · catchable: auditor · with `trend` in `KINDS`, C11.15's `test_propose_refuses` goes red (case 2, `ValueError not raised`) and no criterion replaced it; H12.1 said Day 12 would. C12.12 replaces it with an invented unbuilt kind, `news`.
+- **Defect** D12.4 — found: auditor · at: audit · cause: spec · made: Day 12 · catchable: auditor · with `trend` built, Day 5's recorded break of the home's check replayed wrote `no-such-home/` into the repository (D11.6 again). C12.12's home case proposes `news`, and Track C re-takes the break's report.
+- **Defect** D12.5 — found: auditor · at: audit · cause: spec · made: Day 12 · catchable: auditor · the Tracks named none of the four recorded breaks whose find or report the Day changes (as D11.7 on Day 11); `test_trend_is_not_built`'s removal, `RULES` in `app/planted.py` and the 382 lines of `app/__main__.py` were unsaid.
+- **Defect** D12.6 — found: auditor · at: audit · cause: spec · made: Day 12 · catchable: auditor · C12.11's "with one answer made wrong it exits 1" was already true on `main` (the command exits 1 for `trend`), and its tests would have run the 300 sets; H12.4 put in shard 3 tests that take it to about 400 s, past its own 6 minutes.
+- **Defect** D12.7 — found: auditor · at: audit · cause: spec · made: Day 12 · catchable: auditor · C12.7's "two ideas" let two dip ideas pass for P38's "whatever its kind"; P25 had no check; the tuned row described the reference's lock, not `_best`'s.
+- **Defect** D12.8 — found: auditor · at: recheck · cause: spec · made: Day 12 · catchable: auditor · the fix's Verify line ended `# prints nothing`, which the close's replay reads as a wanted line and fails on the empty diff; H12.4 named one tuned test where C12.9 has two sharing the sets, and gave 225 s with no word that 7.0 s a set was local; `tests/shards.py` was missing from the files edited; the breaks paragraph counted Day 5's replaced C05.2 as in force.

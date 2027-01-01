@@ -39,21 +39,27 @@ def _charts(name, card, tests):
 
 
 def _drawing_text(home, folder, card, share, file, settings, last, test):
-    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none."""
+    """The SVG of one share of one test, drawn from the prices its run saw; None if the folder has none.
+
+    A strategy with a PANEL is drawn on all the card's shares, in the card's order, so a share of a
+    pair is drawn with its partner; None if the folder lacks any of them.
+    """
     loaded = prices.load(folder)
     if share not in loaded:
         return None
-    days, closes = loaded[share]
+    drawn = strategy.load(card["strategy"])
+    shares = list(card["shares"]) if drawn.panel else [share]
+    if any(s not in loaded for s in shares):
+        return None
+    days = loaded[share][0]
     whole = prices.Prices(
         seed=None,
         kind="folder",
         days=days,
-        shares=[share],
-        closes=np.column_stack([closes]),
-        falls={share: []},
+        shares=shares,
+        closes=np.column_stack([loaded[s][1] for s in shares]),
+        falls={s: [] for s in shares},
     )
-    cut = ideas._cut(whole, [share], last)
+    cut = ideas._cut(whole, shares, last)
     result = files.result(home, file, test, ("days", "trades"))
-    return figure.framed(
-        cut, strategy.load(card["strategy"]), settings, result, share, test
-    )
+    return figure.framed(cut, drawn, settings, result, share, test)

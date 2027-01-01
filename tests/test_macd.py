@@ -35,8 +35,12 @@ def closes(values):
 
 
 def days_of(mask):
-    # the 1-based days where a decision is true
-    return [int(i) + 1 for i in np.flatnonzero(mask)]
+    # the 1-based days where a decision is true; more than five are told by their count and
+    # ends, so a failure's report stays short and unittest does not shorten it
+    days = [int(i) + 1 for i in np.flatnonzero(mask)]
+    if len(days) > 5:
+        return f"{len(days)} days, {days[0]} to {days[-1]}"
+    return days
 
 
 class MacdTest(unittest.TestCase):

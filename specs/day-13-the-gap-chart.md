@@ -113,7 +113,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       have no value on days 1 and 2. Red today: `indicators` gives no `upper`.
       Test: `GapIndicatorsTest.test_the_hand_pair` in `tests/test_panel.py`
       Plan: P53 "more than 2 standard deviations from the average of the last 60 days"
-      Evidence: `GapIndicatorsTest.test_the_hand_pair` (#193), seen red first on `main`'s code (`AssertionError: False is not true : indicators gives no upper`). Its numbers are C13.8's rule: the break of C13.8 below moves `upper`.
+      Evidence: `GapIndicatorsTest.test_the_hand_pair` (#193), seen red first on `main`'s code (`AssertionError: False is not true : indicators gives no upper`).
+      broken: C13.2 the lower band half a deviation wider → AssertionError: '-0.0508' != '-0.0233'
 - [x] C13.3 **new** — For the hand trade of Day 10 (`ShortSaleTest.test_the_hand_trade`'s record)
       drawn for `AAA`, `chart.svg` puts the `entry` mark at `cx` 1.00 with `data-day` 2024-01-03,
       and the `exit` mark at `cx` 4.00 with 2024-01-08; with the trade's `bought_at` set to `55.00`
@@ -123,6 +124,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `ShortMarksTest.test_a_short_sale_opens_where_it_was_sold` in `tests/test_panel.py`
       Plan: P56 "The chart of the gap with entry and exit marks"
       Evidence: `ShortMarksTest.test_a_short_sale_opens_where_it_was_sold` (#193), seen red first on `main`'s code (`AssertionError: False is not true : the entry mark is at cx 4.00`). #193 also re-recorded Day 8's break on the swapped line (`an exit mark carrying the close bought`, in `specs/breaks/day-08.json`).
+      broken: C13.3 a short sale marked as a long one → AssertionError: False is not true : the entry mark is at cx 4.00
 - [x] C13.4 **new** — For the hand pair run with `strategies/pairs.py` at
       `{"days": 3, "wide": 1.0}` and drawn for `AAA`, the framed drawing's root has the
       `viewBox` `0 0 640 480` and its ground is 480 high; its panel has the attributes of "The
@@ -284,7 +286,7 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
 - **Defect** D13.23 — found: track-reviewer · at: Track C diff · cause: process · made: Day 13 · catchable: track-reviewer · the brief put the dip hold in `tests/test_chart.py`, which C13.9 says passes unedited; it moved to `tests/test_panel.py` as `DipDrawingTest`.
 - **Defect** D13.24 — found: track-reviewer · at: Track C diff · cause: implementation · made: Day 13 · catchable: track-reviewer · the break of the missing-partner check reported `FAILED (errors=1)`, which any error in the class matches: the server drops the connection on the `KeyError`; the test now fails on it with `the drawing S01 answers nothing: RemoteDisconnected`.
 - **Defect** D13.25 — found: self · at: Track C diff · cause: process · made: Day 13 · catchable: self · the breaks were first run before the track-reviewer's read of the diff, where CLAUDE.md puts that read first; its findings changed two tests and all three breaks were recorded again after them.
-- **Closed** on 1 Jan 2027: 11 of 11 ticked, 11 breaks in `specs/breaks/day-13.json` agree with
+- **Closed** on 1 Jan 2027: 11 of 11 ticked, 13 breaks in `specs/breaks/day-13.json` agree with
   the spec's `broken:` lines (`break-lines.py`). C13.8 and C13.9's test files are unedited since
   eab75f4, before the Day's tracks. The close also sets Day 9's row of the specs index to 13
   criteria, the count D13.7 left for it.
@@ -294,3 +296,4 @@ python -m unittest tests.test_panel tests.test_pairs_rule tests.test_chart tests
   idea's drawing answers 200 with another share's file missing; no criterion names it (the
   track-reviewer's advice on #198). Its break is recorded with C13.7's; whether a criterion binds
   it, and whether `docs/pictures/` keeps the picture, are yours.
+- **Defect** D13.26 — found: close · at: close · cause: process · made: Day 13 · catchable: self · Track A recorded no break for the `new` criteria C13.2 and C13.3, so the replay would have left them "holds, never broken"; `pre-push.py`'s "Break lines read as text" failed on the close, and the close recorded both (`C13.2 the lower band half a deviation wider`, `C13.3 a short sale marked as a long one`).

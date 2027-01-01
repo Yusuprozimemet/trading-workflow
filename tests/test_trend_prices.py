@@ -47,6 +47,11 @@ def rising(seed, n):
     return ((np.arange(n)[:, None] + place) // 40) % 2 == 0
 
 
+def mean(changes):
+    """The average change, to four decimals: a break's report stays the same on any machine."""
+    return round(float(changes.mean()), 4)
+
+
 class TrendPricesTest(unittest.TestCase):
     def test_same_as_the_reference(self):
         from app.prices import SHARES
@@ -66,8 +71,8 @@ class TrendPricesTest(unittest.TestCase):
 
     def test_seed_1(self):
         got = invent_trend(1)
-        self.assertEqual(got.closes[0, got.shares.index("S01")], 98.53)
-        self.assertGreaterEqual(got.closes.min(), 14.03)
+        self.assertEqual(float(got.closes[0, got.shares.index("S01")]), 98.53)
+        self.assertGreaterEqual(float(got.closes.min()), 14.03)
 
     def test_the_direction_turns(self):
         seed = 1
@@ -83,9 +88,9 @@ class TrendPricesTest(unittest.TestCase):
             with self.subTest(share=share):
                 rising_days = up[1:, i]
                 falling_days = ~up[1:, i]
-                self.assertGreater(change["trend"][rising_days, i].mean(), 0.002)
-                self.assertLess(change["trend"][falling_days, i].mean(), -0.002)
-                self.assertGreater(change["random"][rising_days, i].mean(), -0.002)
-                self.assertLess(change["random"][rising_days, i].mean(), 0.002)
-                self.assertGreater(change["random"][falling_days, i].mean(), -0.002)
-                self.assertLess(change["random"][falling_days, i].mean(), 0.002)
+                self.assertGreater(mean(change["trend"][rising_days, i]), 0.002)
+                self.assertLess(mean(change["trend"][falling_days, i]), -0.002)
+                self.assertGreater(mean(change["random"][rising_days, i]), -0.002)
+                self.assertLess(mean(change["random"][rising_days, i]), 0.002)
+                self.assertGreater(mean(change["random"][falling_days, i]), -0.002)
+                self.assertLess(mean(change["random"][falling_days, i]), 0.002)

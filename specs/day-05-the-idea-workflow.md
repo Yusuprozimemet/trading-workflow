@@ -146,7 +146,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       broken: C05.2 the kind pairs built → AssertionError: ValueError not raised
       broken: C05.2 settings left out allowed → AssertionError: ValueError not raised
       broken: C05.2 the strategy file not loaded → AssertionError: ValueError not raised
-      broken: C05.2 a home inside the repository → AssertionError: 'kind "pairs" is not built yet' != '<home> is inside the repository: the record of ideas stays outside it'
+      broken: C05.2 a home inside the repository → AssertionError: 'kind "trend" is not built yet' != '<home> is inside the repository: the record of ideas stays outside it'
 - [x] C05.3 **new** — `approve` adds the `approved` event; a second `approve` and an `approve` of a
       name not proposed are refused and add nothing; after one letter of the stored card is
       changed, `approve` is refused with `the card of <name> was changed after it was proposed`.

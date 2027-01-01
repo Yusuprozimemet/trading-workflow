@@ -104,6 +104,33 @@ class PairsIdeaTest(WorkTest):
         # pinned: the outcome these invented prices give
         self.assertTrue(line["outcome"] == "good enough", "the pinned outcome changed")
 
+    def test_a_try_that_fails(self):
+        # each half of the rule on its own: 8 pairs with a profit, then 337 pairs with a loss
+        from app.pair_prices import invent_pairs
+
+        ideas = self._ideas()
+        self._pairs_approved("pairs-one")
+        line = ideas.try_older(
+            "home", "pairs-one", self._prices(), TODAY, settings={"wide": 3.5}
+        )
+        self.assertTrue(line["trades"] < 30, "the try has 30 pairs or more")
+        self.assertTrue(float(line["profit"]) > 0, "the try has no profit")
+        self.assertEqual(line["outcome"], "failed")
+        self._pairs_approved("pairs-two")
+        line = ideas.try_older("home", "pairs-two", invent_pairs(1000, "random"), TODAY)
+        self.assertTrue(line["trades"] >= 30, "the try has fewer than 30 pairs")
+        self.assertTrue(float(line["profit"]) < 0, "the try has a profit")
+        self.assertEqual(line["outcome"], "failed")
+
+    def test_a_kind_the_page_does_not_know(self):
+        # a kind that is not text, or not one of the page's, is shown as a dip idea's
+        from app import by_kind
+
+        for kind in (["pairs"], "trend", None):
+            with self.subTest(kind=kind):
+                self.assertEqual(by_kind.kind({"kind": kind}), "dip")
+        self.assertEqual(by_kind.kind({"kind": "pairs"}), "pairs")
+
     def test_the_final_test(self):
         from app import strategy, tester, verdict
 

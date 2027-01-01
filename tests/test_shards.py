@@ -23,7 +23,7 @@ class ShardsTest(unittest.TestCase):
         )
         wrong = [t.id().split(".")[-1] for t in tests if runs[t.id()] != 1]
         # a count and the first name: a list of names is shortened by unittest, which a break cannot record
-        first = sorted(wrong)[0] if wrong else "none"
+        first = min(wrong) if wrong else "none"
         self.assertTrue(
             not wrong, f"{len(wrong)} tests not run exactly once, the first {first}"
         )

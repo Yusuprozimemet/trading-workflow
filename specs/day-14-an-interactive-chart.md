@@ -1,11 +1,13 @@
 # Day 14 — An interactive chart
 
-**Phase:** 5 · **Depends on:** Day 13 · **Expected PRs:** 6
+**Phase:** 5 · **Depends on:** Day 13 · **Expected PRs:** 7
 
 ## Goal
-From an idea's page a reader opens a chart that zooms, drags and shows the day and price under
-the pointer, with the bands, the trades' marks and a pair's gap below; it draws the numbers the
-app gives it, works with the network off and sends nothing out.
+From an idea's page a reader clicks a chart and it opens over the whole window, where it zooms and
+drags, shows the day and price under the pointer, and gives each mark a number that leads to its
+trade's days and prices, so that they can check the record by eye. The bands are on it, and a
+pair's gap below. It draws the numbers the app gives it, works with the network off and sends
+nothing out.
 
 ## In scope
 - A fixed copy of TradingView's Lightweight Charts 5.4.0 in `vendor/lightweight-charts/`.
@@ -13,7 +15,8 @@ app gives it, works with the network off and sends nothing out.
 - `app/chart_page.py`: a page of its own for one share of one test, `/chart/<idea>/<test>/<share>`,
   its data and the two scripts it loads.
 - `app/draw.js`: hands the data to the library; it works out no number.
-- Links to these pages from an idea's page, for the idea's last test.
+- On that page, the list of the share's trades, each leading to its place on the chart.
+- On an idea's page, each small chart and each line of the list of all charts opens its chart.
 
 ## Out of scope
 - Candles and volume: a price file holds the close only, and the tester trades on closes, so a
@@ -32,8 +35,19 @@ app gives it, works with the network off and sends nothing out.
 |---|---|---|
 | A | | the library's fixed copy: C14.1 |
 | B | | the numbers as data: C14.3–C14.5 |
-| C | | the addresses, the page and the links, with `app/draw.js` a file of one comment: C14.2, C14.6–C14.11 |
-| D | | `app/draw.js` draws, seen in a real browser: C14.12 |
+| C | | the scripts and the data through the server, with `app/draw.js` a file of one comment: C14.2, C14.6, C14.9, C14.10 |
+| D | | the chart's page, its list of trades, and the links to it: C14.7, C14.8, C14.11, C14.13, C14.14 |
+| E | | `app/draw.js` draws, seen in a real browser: C14.12 |
+
+**Recorded breaks the tracks may move.** A track that rewrites one of these texts records its break
+again; left word for word, they still apply.
+
+- Track B, `app/chart.py`: `trade["sold"], trade["sold_at"])` (Day 8), `trade.get("side")` and
+  `opened, closed = closed, opened` (Day 13).
+- Track C, `app/drawings.py`: `("days", "trades")` (Day 9), `list(card["shares"]) if drawn.panel else [share]`
+  (Day 13, two breaks), `if any(s not in loaded for s in shares):` (Day 13); `app/page.py`:
+  `if share not in card["shares"]:` (Day 8).
+- Track D, `app/drawings.py`: `a link in the grid` (Day 9), whose report changes with C14.8.
 
 ## The chart, exactly
 
@@ -57,36 +71,58 @@ The two scripts are looked up by these two names, never by a path made from the 
 idea, test or share for which Day 8 gives no drawing has no page and no data either: 404, a
 share of the card with no file in the folder of prices included. A card, a record file or a
 strategy file that cannot be read answers 500 with the text the drawing's address gives. The page
-works out its data before it is sent, so it answers 200 only when its data does.
+works out its data before it is sent, so it answers 200 only when its data does. A script's address
+reads no record, but it stands behind the same first steps as every address: with a record of ideas
+that cannot be read it answers 500, as `/` does.
 
-**Room in `app/page.py`.** It has 393 of the 400 lines a file may hold, and Days 9 to 13 add
-calls to it. Track C first moves `_charts` and `_drawing_text` to a new `app/drawings.py`,
-unchanged; the routes, the header and the list of links are `app/chart_page.py`'s, and `page.py`
-only calls them. `_send` gains one optional argument, the header's text.
+**Room in `app/page.py`.** It has 387 of the 400 lines a file may hold, so it only calls: the
+addresses, the page, its header and its list are `app/chart_page.py`'s, which does not import
+`app/page.py` (the two would import each other); what it needs of `_tests` and `_names` is given to
+it. `_send` gains one optional argument, the header's text, and sends `bytes` as they are: a script
+is read with `read_bytes`, since `app/draw.js` has other line endings in a Windows checkout and
+reading it as text would change them.
+
+**Where the numbers come from.** `_drawing_text` in `app/drawings.py` loads the folder, takes all
+the card's shares for a strategy with a `PANEL`, cuts the prices to the test's last day and reads
+the result. Track C takes that part out into a function that returns the cut prices, the strategy and
+the result, or `None`; the drawing and the data both use it, so each rule stands once and the drawing
+is unchanged. The 404 and 500 rules of `page.py`'s `_drawing` are shared in the same way.
 
 **The data.** `points.points(prices, strategy, settings, result, share)` takes what `chart.svg`
 takes and gives a dictionary with three keys:
 
 - `lines`: first `price`, then each name of the strategy's `CHART`, in its order. Each is
-  `{"name", "precision": 2, "points"}`, with one point for each day of the test:
+  `{"name", "precision": 2, "color", "points"}`, with one point for each day of the test:
   `{"time": "2024-01-02", "value": 20.0}`, or `{"time": "2024-01-02"}` alone on a day with no
-  value. A value is the number `chart.svg` places, not rounded.
+  value. A value is the number `chart.svg` places, not rounded. `color` is the name's in
+  `chart.colours(strategy)`, as in the drawing.
 - `panel`: the same for each name of `PANEL`, with `"precision": 4`; `[]` without one.
 - `marks`: two for each trade of the share, in the order of their days (the tester never sells
-  and buys a share on one day): `{"time", "kind", "close", "position", "shape", "color"}`. `kind` is `entry`
-  or `exit`, and `close` the close as the record's file writes it. An order that buys is an
-  `arrowUp`, `belowBar`, green (`#2bc4b0`); one that sells is an `arrowDown`, `aboveBar`, red
-  (`#ff6b66`). A short sale's entry sells.
+  and buys a share on one day): `{"time", "trade", "kind", "close", "position", "shape", "color"}`.
+  `trade` is the trade's number, from 1 in the order of their entry days. `kind` is `entry` or `exit`,
+  and `close` the close as the record's file writes it. `color` is the kind's in `chart.MARK_COLOURS`,
+  as in the drawing: entry `#2bc4b0`, exit `orangered`. The arrow gives the order: one that buys is an
+  `arrowUp`, `belowBar`; one that sells an `arrowDown`, `aboveBar`. A short sale's entry sells.
+
+The days, closes and lines are `chart._lines`'s, and which order of a trade is its entry is worked out
+in one function of `app/chart.py` that `_marks` uses too, so the rule for a short sale stands once.
 
 A day of the test the prices do not have raises `ValueError`:
 `<share>: the folder has no price for <day>`.
 
 The JSON is written with `allow_nan=False`, so a missing value can never leave as `NaN`.
 
-**The page.** It holds, in this order: Day 9's style block; the title Day 9's frame gives; a link
-back to the idea and one to the same drawing as SVG; `<div id="chart" data-source="<the data's
-address>">`; an empty `<p data-part="reading">`; an empty `<pre data-part="drawn" hidden>`; the
-credit; and the two scripts, by `src`. No script is written in the page itself.
+**The page.** It holds, in this order: Day 9's style block; a `<title>` and an `<h1>`, both
+`<share> · <test> · <n> trades`, the words of the drawing's title; a link back to the idea and one to
+the same drawing as SVG; `<div id="chart" data-source="<the data's address>">`, as wide as the window
+but for the body's margin and `75vh` high; an empty `<p data-part="reading">`; the list of trades; an
+empty `<pre data-part="drawn" hidden>`; the credit; and the two scripts, by `src`. No script is
+written in the page itself.
+
+**The list of trades.** `<table data-part="trades">` has one row for each trade of the share, in the
+order of their numbers: the number, as a link to `#trade-<n>`; `long` or `short`; the entry's day and
+close; the exit's day and close, as the record's file writes them. No element has the id `trade-<n>`,
+so the page does not scroll away from the chart. With scripts off the list still reads.
 
 It is sent with the header `Content-Security-Policy: default-src 'none'; script-src 'self';
 connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:`, so the browser itself
@@ -100,24 +136,37 @@ address, the idea's name in it, to TradingView when pressed.
 
 **The script.** `app/draw.js` fetches the data and:
 
+- makes the chart with `autoSize: true`, so that it fills its element when the window changes;
 - draws each of `lines` in the first pane and each of `panel` in a second, on a dark ground, the
-  line's name as its series' `title`;
-- puts `marks` on `price` as arrows with no text: `kind` and `close` are not given to the library;
+  line's name as its series' `title` and its `color` as its colour;
+- puts `marks` on `price` as arrows whose only text is the trade's number: `kind` and `close` are not
+  given to the library;
 - shows every day of the test at first: `minBarSpacing` is `0.05` and `fitContent` is called;
 - writes in `reading`, as the pointer moves, the day, each line's value to its precision, and for
-  each mark of that day its `kind`, `bought at` or `sold at`, and its `close`; with no pointer on
-  the chart, the test's last day;
+  each mark of that day its trade's number, its `kind`, `bought at` or `sold at`, and its `close`;
+  with no pointer on the chart, the test's last day. That first text is written before the first
+  frame;
+- for an address that ends in `#trade-<n>`, at the start or after a click in the list, shows the days
+  from 20 before the trade's entry to 20 after its exit, and writes in `reading`
+  `trade <n>: entry <day> <bought or sold> at <close>, exit <day> <bought or sold> at <close>`, until
+  the pointer moves over the chart; a number no trade has changes nothing;
 - writes in `drawn`, once the lines are set, one JSON text built from what the library gives
-  back (`series.data()`, `series.options().title`, `markers()`, `panes()`), never from the data it fetched:
-  `{"panes", "marks", "lines": [{"name", "values", "first", "last"}]}`, `lines` holding the
-  panel's too, `values` the count of days with a value, `first` and `last` the first and last
-  of them;
+  back (`series.data()`, `series.options()`, `markers()`, `panes()`), never from the data it fetched:
+  `{"panes", "marks", "size", "lines": [{"name", "color", "values", "first", "last"}]}`, `lines`
+  holding the panel's too, `values` the count of days with a value, `first` and `last` the first and
+  last of them, `marks` the arrows' texts in their order, and `size` the width and height of the
+  chart's element;
 - when the data does not come, writes `the chart could not be drawn` in `reading`.
 
-**The links.** With `--prices`, an idea's page holds, after the small charts,
-`<ul data-part="open-charts">` with one link to `/chart/<idea>/<test>/<share>` for each share of
-the idea's last test, the test Day 9's small charts show. Without `--prices`, or with no test
-yet, there is no such list.
+**The links.** With `--prices`, on an idea's page:
+
+- each `<img>` of `chart-grid` stands in a link to `/chart/<idea>/<test>/<share>`, the chart of the
+  same test and share, so a click on a small chart opens it;
+- each line of the list in `all-charts` is `<test> <share>`, a link to that chart, followed by a
+  second link, `picture`, to the drawing as SVG, as today.
+
+Nothing on the idea's page is a script: these are plain links. Day 9's words "The grid adds no
+`href`" end with this Day (C14.8).
 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
@@ -129,19 +178,19 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `LibraryTest.test_the_fixed_copy`
       Plan: none — `plan.md` names no library for the charts
 - [ ] C14.2 **new** — `/script/lightweight-charts.js` and `/script/draw.js` answer 200 with the
-      type `text/javascript` and the bytes of their files. Red today: both get 404.
+      type `text/javascript` and the bytes of their files, read with `read_bytes`. Red today: both get 404.
       Test: `ScriptsTest.test_the_two_scripts`
       Plan: P12 "stay on this computer"
 - [ ] C14.3 **new** — For the eight days of Day 2 drawn for `AAA`, `points` gives one line,
       `price`, whose eight points run from `2024-01-02` with 20.0 to `2024-01-11` with 20.5 and
       equal the eight closes; `panel` is `[]`; and, with `tests/strategies/listed.py`, there are four marks, `entry`, `exit`,
-      `entry`, `exit`, the entries `arrowUp` and green and the exits `arrowDown` and red, each with the day
-      and the close of the record's trade. Red today: there is no `app/points.py`.
+      `entry`, `exit`, of the trades 1, 1, 2, 2, the entries `arrowUp` and `#2bc4b0` and the exits `arrowDown` and
+      `orangered`, each with the day and the close of the record's trade. Red today: there is no `app/points.py`.
       Test: `PointsTest.test_the_eight_days`
       Plan: P09 "Every number comes from tested code"
 - [ ] C14.4 **new** — For BBRSI's try and its final test on `invent(5000, "dip")` drawn for
-      `S01`, the names of `lines` are `price`, `lower`, `upper`; each has one point a day of the
-      test, and as many values as the polyline of that class in `chart.svg` has points; each
+      `S01`, the names of `lines` are `price`, `lower`, `upper`, each with its `stroke` in `chart.svg` as
+      `color`; each has one point a day of the test, and as many values as the polyline of that class in `chart.svg` has points; each
       value, placed as `chart.svg` places it, is within 0.01 of that point; and the marks' days
       and closes are the `data-day` and `data-close` of its circles. The first 19 days of the try
       have no band: those points of `lower` and `upper` have no `value`, 2,285 of the 2,304 have
@@ -149,10 +198,11 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PointsTest.test_the_same_numbers_as_the_drawing` and
       `PointsTest.test_a_day_with_no_value`
       Plan: P21 "Every number on it matches the record"
-- [ ] C14.5 **new** — For the hand pair of Day 11 run with `strategies/pairs.py`, `panel` holds
-      `gap`, `average`, `upper` and `lower` with the precision 4, `gap` with 8 values and the
-      others with 6. For Day 10's hand trade, a short sale, the `entry` is a red `arrowDown` on
-      2024-01-03 and the `exit` a green `arrowUp` on 2024-01-08. Red today: there is no
+- [ ] C14.5 **new** — For the hand pair of Day 11 run with `strategies/pairs.py` at
+      `{"days": 3, "wide": 1.0}`, `panel` holds `gap`, `average`, `upper` and `lower` with the precision 4
+      and four different colours, those of `chart.colours`, `gap` with 8 values and the
+      others with 6. For Day 10's hand trade, a short sale, the `entry` is an `arrowDown` of `#2bc4b0` on
+      2024-01-03 and the `exit` an `arrowUp` of `orangered` on 2024-01-08. Red today: there is no
       `app/points.py`.
       Test: `PointsTest.test_the_panel_of_a_pair` and `PointsTest.test_a_short_sale`
       Plan: P56 "The chart of the gap with entry and exit marks"
@@ -160,52 +210,79 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       idea answers 200 with the type `application/json`; its `price` values equal the closes in
       that share's CSV file on the test's days, and its last day for a try is on or before the
       last older day. Red today: the address gets 404.
-      Test: `InteractiveChartTest.test_the_data_is_the_files`
+      Test: `ChartDataTest.test_the_data_is_the_files`
       Plan: P21 "Every number on it matches the record"
 - [ ] C14.7 **new** — The chart's page answers 200 with the header of "The page", word for word.
-      It holds two `<script` tags, both empty and with the `src` of "The addresses"; its
+      Its `<title>` and its `<h1>` read `S01 · final · <n> trades`, `<n>` the count of the record's trades of
+      `S01`. It holds two `<script` tags, both empty and with the `src` of "The addresses"; its
       `data-source` and its link to the SVG each answer 200; and the only address outside this
       computer in it is TradingView's, in the credit, as text and as one link with
       `rel="noreferrer"`. Red today: the
       address gets 404.
       Test: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit`
       Plan: P12 "stay on this computer"
-- [ ] C14.8 **new** — With `--prices`, the page of an idea with a verdict has an `open-charts`
-      list with one link a share of its card, each to the `final` test and each answering 200;
-      an idea with two tries and no verdict has links to `try-2`. Red today: no page has the
-      list.
-      Test: `InteractiveChartTest.test_the_links_of_the_last_test`
+- [ ] C14.8 **new** — With `--prices`, the page of an idea with two tries and no verdict holds a
+      `chart-grid` with one `<img>` for each share of its card, each `src` an address of `try-2` that
+      answers 200 with the type `image/svg+xml`, and each standing in a link to `/chart/` with the same
+      idea, test and share, which answers 200; with a verdict, the grid's are the final test's. In
+      `<details data-part="all-charts">`, closed at first, each test and share has one link to its
+      chart and one, `picture`, to its SVG, and each answers 200. No `src` or `href` leaves
+      `127.0.0.1`. Served again without `--prices` the page has no grid and no link to `/chart/`. Red
+      today: no image stands in a link.
+      Replaces: C09.12 — was: the grid of small charts holds no link, and the closed list links to the SVG drawings only
+      Test: `GridTest.test_the_last_test_is_shown` and
+      `InteractiveChartTest.test_a_click_opens_the_chart`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C14.9 **new** — For an idea whose card is the text `not json`, and for one whose record
-      file is gone, the page's address and the data's each answer 500 with the text the
-      drawing's address gives; with a folder of prices that lacks the test's last day, each
+- [ ] C14.9 **new** — For an idea whose card is the text `not json`, for one whose record file is
+      gone and for one whose strategy file cannot be read, the data's address answers 500 with the
+      text the drawing's address gives; the test compares the two and prints neither, since a text
+      can hold a path of this computer. With a folder of prices that lacks the test's last day, it
       answers 500 with `S01: the folder has no price for 2026-12-31`. Red today: all get 404.
-      Test: `InteractiveChartTest.test_a_file_that_cannot_be_read`
-      Plan: P11 "Every idea is counted"
+      Test: `ChartDataTest.test_a_file_that_cannot_be_read`
+      Plan: P20 "charts (the price with its bands and the entry and exit marks)"
 - [ ] C14.10 **hold** — What is not there stays not there: `/script/page.py`,
       `/script/../app/page.py`, `/script/other.js`, an unknown idea, test or share under
       `/chart/`, a share of the card with no file in the folder, and any chart's address without
       `--prices` get 404; a `POST` to a script or a chart gets 405; another `Host` gets 403; an
-      idea's page has no `open-charts` without `--prices`, and no `<script` with it. To break: in
+      idea's page has no `<script` with `--prices`. Added green by Track C before its code, and passing
+      unedited after Track D's. To break: in
       `app/chart_page.py`, answer `/script/<name>` with the file of that name in `app/`;
       `ChartAbsentTest.test_nothing_else_is_served`, which asks for `/script/page.py` first,
       gets 200.
       Test: `ChartAbsentTest.test_nothing_else_is_served`
       Plan: P21 "it cannot be opened from another computer"
 - [ ] C14.11 **hold** — The older pages and drawings are as they were: `tests/test_page.py`,
-      `tests/test_chart.py`, `tests/test_buttons.py`, `tests/test_figure.py`,
-      `tests/test_panel.py` and `tests/test_no_orders.py` pass, unedited by this Day. To break:
+      `tests/test_chart.py`, `tests/test_buttons.py`, `tests/test_panel.py`, `tests/test_trades.py`,
+      `tests/test_summary.py`, `tests/test_reading.py` and `tests/test_no_orders.py` pass, unedited by
+      this Day, and `tests/test_figure.py` with one assertion changed, the one that the grid holds no
+      link (C14.8). To break:
       in `app/page.py`, put the script's tag on an idea's page;
       `IdeaPageTest.test_nothing_from_another_address` fails.
       Plan: P12 "stay on this computer"
-- [ ] C14.12 **new** — A headless browser opens the final test's page of the BBRSI idea of
-      C14.4, and of a pairs idea; the text it finds in `drawn` has one pane for the first and
-      two for the second, and the same count of marks, and for every line the same name, count
-      of values, first and last value, as the data's address gives; and it finds no link to TradingView but the credit's. With no browser the test is
-      skipped, except where `CI` is set: there it fails. Red at Track D's start: `drawn` is
-      empty. Red today: the address gets 404.
+- [ ] C14.12 **new** — A headless browser, started with every address but `127.0.0.1` cut off and a
+      window of 1600 by 900, opens the final test's page of the BBRSI idea of C14.4, and of a pairs
+      idea. The text it finds in `drawn` has one pane for the first and two for the second; its
+      `marks` are the numbers of the trades of the data's `marks`, in their order; for every line it
+      has the same name, colour, count of values, first and last value as the data's address gives;
+      and its `size` is at least 1440 wide and 600 high. `reading` holds the test's last day and each
+      line's last value to its precision; opened again at `#trade-2`, it holds the days and closes of
+      the second row of the list of trades. The page has no link to TradingView but the credit's. With
+      no browser the test is skipped, except where `CI` is set: there it fails. Red at Track E's start:
+      `drawn` is empty. Red today: the address gets 404.
       Test: `BrowserTest.test_the_library_draws_the_data`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
+- [ ] C14.13 **new** — In each case of C14.9 the page's address answers 500 with the text the data's
+      address gives; the test prints neither. Red today: all get 404.
+      Test: `InteractiveChartTest.test_a_page_that_cannot_be_made`
+      Plan: P20 "charts (the price with its bands and the entry and exit marks)"
+- [ ] C14.14 **new** — The chart's page lists the trades of its share: for the final test of C14.4's
+      idea and `S01`, the rows hold the numbers from 1, `long`, and the days and closes of the
+      record's trades, in the order of their entry days, and each number's two marks in the data have
+      the row's days and closes; each number links to `#trade-<n>`, and no element has that id. For a
+      share sold short the row reads `short`, its entry the day it was sold. Red today: the address
+      gets 404.
+      Test: `InteractiveChartTest.test_the_list_of_trades`
+      Plan: P21 "Every number on it matches the record"
 
 ## Verify
 ```bash
@@ -214,8 +291,12 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 ```
 
 ## Notes
-- **Provisional.** Written on 31 Dec 2026, before Days 9 to 13 are built. Not read by the
-  spec-auditor: it reads this spec at the start of the Day.
+- **Read by the spec-auditor on 1 Jan 2027,** started by hand on `de2a3c2` (H09.4): 14 findings, all
+  settled in this pull request.
+- **The maintainer's word, 1 Jan 2027,** on the page as Day 13 left it: a click on a chart does
+  nothing, the picture opens small in a corner, and nobody can tell where a mark stands, so the
+  reader cannot check anything. The links (C14.8), the size (C14.12) and the list of trades (C14.14)
+  come from it, and so do entry and exit keeping one colour each in both pictures.
 - **Why Day 14, in Phase 5.** The maintainer asked on 31 Dec 2026 for a chart like
   TradingView's. Days run in number order and Days 10 to 13 were already written, so it comes
   after them; by then a pair's gap and a short sale's marks exist, and the chart takes both.
@@ -226,18 +307,29 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 - **What the tests do not show.** C14.12 checks what the library was given and holds, not the
   picture, nor the text `the chart could not be drawn`. Zoom, drag, the reading under the pointer, the colours and that every day is in view
   at first are the maintainer's look before the close (H14.2).
-- **Arrows with no text.** A mockup drawn with the library on invented prices (31 Dec 2026) had
+- **Arrows with a number only.** A mockup drawn with the library on invented prices (31 Dec 2026) had
   `entry 172.18` and the like on every arrow: with 12 trades in 565 days the texts covered one
-  another. The reading line gives them instead. The arrow's direction says the same as its
-  colour, for a reader who cannot tell red from green.
-- The library's file has 7 lines, `LICENSE` about 200: with `NOTICE` that is 210
+  another. A number of one or two digits leads to the row that gives the rest. The arrow's direction
+  says buy or sell, and its colour entry or exit.
+- The library's file has 7 lines, `LICENSE` 201 and `NOTICE` 2: that is 210
   of the 400 lines a pull request may change, so Track A holds the copy and its test only.
 - A search of the library's file found no `fetch(`, `XMLHttpRequest`, `WebSocket`, `eval(` or
   `new Function`. The page's header is what enforces it.
 - Moving to a newer version is a change of its own: new files, a new SHA-256 in C14.1's test.
 - The new tests' files: `LibraryTest` and `ScriptsTest` in `tests/test_vendor.py`, `PointsTest`
-  in `tests/test_points.py`, `InteractiveChartTest` and `ChartAbsentTest` in `tests/test_chart_page.py`,
-  `BrowserTest` in `tests/test_browser.py`.
+  in `tests/test_points.py`, `ChartDataTest` and `ChartAbsentTest` in `tests/test_chart_data.py`,
+  `InteractiveChartTest` in `tests/test_chart_page.py`, `BrowserTest` in `tests/test_browser.py`.
+  All run in CI's test shard 1, where a test nobody named slow goes. `tests/test_points.py` imports
+  `app.points` inside each test: a file that does not load is no red to `track-red.py`.
+- **How the browser is found and started (Track E).** `google-chrome`, `chromium` and `msedge` on the
+  path, in that order, then Edge's and Chrome's folders under `C:/Program Files (x86)` and
+  `C:/Program Files`. Started with `--headless --disable-gpu --no-first-run --window-size=1600,900
+  --virtual-time-budget=8000 --dump-dom`, a `--user-data-dir` of the test's own, so that one already
+  open does not take the address, and `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"`.
+  A start has 60 seconds; past them the test fails with a fixed text. The auditor's 13 starts beside an
+  open Edge all filled `drawn`; those it timed took 2.3 to 5.0 seconds.
+- Track A checks `git ls-files --eol vendor` after its commit: the audit could not try the
+  `.gitattributes` line.
 - **Assumed** — the library draws under the page's header, takes a day with no value as a point
   with a `time` alone, and gives its data back: a trial page with 2,304 invented days, two lines,
   a panel and two marks, opened with `msedge --headless --virtual-time-budget=8000 --dump-dom` →
@@ -250,26 +342,23 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
   `drawn` holds is set before that frame, and the trial's counts came in every run made with
   `--virtual-time-budget`; the one run with `--timeout=5000` instead printed nothing.
 - **Assumed** — CI's `ubuntu-latest` has a Chrome that starts headless | not run: the main
-  session, in a pull request's CI, before Track D's brief.
-- **Hand-off** H14.1 → Day 14's spec-auditor: what reading did not settle. Whether a test of Days
-  7 to 9 counts the links of an idea's page in a way `open-charts` changes; whether the 404s of
-  C14.10 are all true before Track C; `figure.framed`, `PANEL` and the text for a broken card as
-  Days 9 and 13 built them, which this spec knows only from their specs; and whether
-  `points` and `chart.svg` can share the reading of the test's days, lines and trades, so that
-  the rule for a short sale stands once.
-  Also: how the browser is started beside one already open (a `--user-data-dir` of its own) and
-  its time limit, both before Track D's brief; and that C14.2 compares bytes, where `_send`
-  takes text and a checkout may be CRLF.
+  session, in a pull request's CI, before Track E's brief.
+- **Hand-off** H14.1 → Day 14's spec-auditor: answered on 1 Jan 2027. No test of Days 7 to 9 counts a
+  link to `/chart/`; the 404s of C14.10 are true on `de2a3c2` for the ten requests tried, the cases of a
+  share with no file and of a chart without `--prices` not among them; what the two pictures share is
+  in "The data" and "Where the numbers come from"; the browser and the bytes are above.
 - **Hand-off** H14.2 → the maintainer, before the close: open one dip idea's chart and one pairs
-  idea's on invented prices; zoom, drag, move the pointer, and check two marks against the
-  trades listed on the idea's page. Then block the data's address in the browser's developer
+  idea's on invented prices, each by a click on its small chart; see that it fills the window; zoom,
+  drag, move the pointer, press two trades in the list and check that the chart goes to them. Then block the data's address in the browser's developer
   tools, reload, and see `the chart could not be drawn`.
 - **Hand-off** H14.3 → the maintainer: this is Phase 5's last Day now, so the plan-auditor on
-  Phase 5 and the outside review come after its close (H13.2). The real pairs and trend ideas
+  Phase 5 and the outside review come after its close (H13.2). Its close also relabels the defects of
+  Days 10 to 14 blind (`docs/procedure.md`, the close): Days 10 to 12 left that to Day 13, whose spec
+  does not name it. The real pairs and trend ideas
   need not wait for it: it changes no strategy file and nothing the tester does.
 - **Hand-off** H14.4 → Day 9's spec-auditor: a drawing's address gives no answer at all when the
   folder of prices lacks a day of the record (`chart.svg` raises `KeyError`, which `_drawing` does
-  not catch). C14.9 settles it for the chart's page only.
+  not catch). Taken by Day 9 (C09.13): the drawing answers 500 itself now.
 - **Defect** D14.1 — found: self · at: spec-change PR · cause: spec · made: Day 14 · catchable:
   spec-change PR · a text on every arrow, as first drafted, covered its neighbours in a mockup
   drawn with the library; the reading line gives the trade now, and the colours are named.
@@ -306,3 +395,17 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 - **Defect** D14.12 — found: track-reviewer · at: spec-change PR · cause: spec · made: Day 14 ·
   catchable: spec-change PR · C14.4 spoke of special settings for days with no band; the default
   ones have 19.
+- **Defect** D14.7 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `app/page.py` was said to have 393 lines and Track C to make `app/drawings.py`, which Day 9 made.
+- **Defect** D14.8 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing said where the chart's data gets its prices; the one function that reads them returns SVG, so two rules would have stood twice.
+- **Defect** D14.9 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.5 gave no settings: at the file's own, a pair's three bands have no value on eight days.
+- **Defect** D14.10 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · `_send` takes text, and `app/draw.js` read as text differs from its file in a Windows checkout.
+- **Defect** D14.11 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no line had a colour, so the library would draw every one in the same blue, and no criterion saw it.
+- **Defect** D14.12 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the rule for a short sale would have stood in two files.
+- **Defect** D14.13 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · a test file that imports `app.points` at its top does not load on main, which `track-red.py` refuses.
+- **Defect** D14.14 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · how the browser is found, started and stopped was not said.
+- **Defect** D14.15 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · nothing checked that the chart works with the network off, or what `reading` holds.
+- **Defect** D14.16 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the page's title was named after a function that returns SVG.
+- **Defect** D14.17 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · C14.9 left out a strategy file that cannot be read, and its text can hold a path of this computer.
+- **Defect** D14.18 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · one track held seven criteria, likely over 400 lines; now Tracks C and D.
+- **Defect** D14.19 — found: auditor · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · no Day named the blind relabel of Phase 5, left by Days 10 to 12 to Day 13 (H14.3).
+- **Defect** D14.20 — found: maintainer · at: spec-change PR · cause: spec · made: Day 14 · catchable: spec-change PR · the new chart hung on a list of links of its own, and a click on a chart, what a reader does first, still did nothing; no mark said which trade it was.

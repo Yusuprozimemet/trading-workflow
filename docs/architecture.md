@@ -330,7 +330,7 @@ flowchart LR
     PR --> J12["Code size stays within limits<br/>code-size.py"]
     PR --> J13["Style check<br/>STYLE_CHECK_COMMAND"]
     PR --> J14["Tests<br/>tests.yml"]
-    PR --> J15["A track's breaks replay<br/>track-breaks.py"]
+    PR --> J15["A track's breaks replay<br/>track-breaks.py, in parts"]
     PR --> J16["A closed day's evidence replays<br/>close-evidence.py --rehearse"]
     PR --> J17["Dashboard metric tests gate<br/>spec-drift-tests.yml"]
     J1 & J2 & J3 & J4 & J5 & J6 & J7 & J8 & J9 & J10 & J11 & J12 & J13 & J14 & J15 & J16 & J17 --> RESULTS["CI results"]

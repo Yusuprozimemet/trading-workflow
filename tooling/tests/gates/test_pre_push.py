@@ -25,6 +25,8 @@ NOT_A_CHECK = {"Dashboard metric tests gate"}
 # The jobs the required "Tests" check sums up: the "Tests" line of tooling/gates/pre-push.py runs what
 # they run.
 PARTS_OF_TESTS = {"Project tests, shard ${{ matrix.shard }}", "Dashboard tests"}
+# The jobs "A track's breaks replay" waits for, which has a line.
+PARTS_OF_BREAKS = {"Breaks replay, part ${{ matrix.part }}"}
 
 
 def workflows():
@@ -214,7 +216,7 @@ class PrePushTest(unittest.TestCase):
         # A check added to CI and not to pre-push.py is the one a first push meets (#212 S23, #213 B12).
         local = {name.strip('"') for name in self.names()}
         missing = [f"{flow}: {job['name']}" for flow, on, jobs in workflows() if "pull_request" in on
-                   for job in jobs.values() if job.get("name") and job["name"] not in NOT_A_CHECK | PARTS_OF_TESTS | local]
+                   for job in jobs.values() if job.get("name") and job["name"] not in NOT_A_CHECK | PARTS_OF_TESTS | PARTS_OF_BREAKS | local]
         self.assertFalse(missing, "CI checks with no line in pre-push.py")
 
     # A check only pre-push.py runs binds only those who run it (#374 G12).

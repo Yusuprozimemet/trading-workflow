@@ -29,7 +29,7 @@ SLOW = {
         PLANTED + "test_good_passes",
         # C12.8's one run of 200 trend sets (H12.4)
         PASS_MARK_TREND + "test_the_pass_mark_holds_for_trend",
-        # C12.9's worthless and good trend sets; the tuned two run in shard 1 (H12.4)
+        # C12.9's worthless and good trend sets; the tuned two run in shard 5 (H12.5)
         PLANTED_TREND + "test_worthless_does_not_pass",
         PLANTED_TREND + "test_good_passes",
     ),
@@ -46,6 +46,11 @@ SLOW = {
         PLANTED_PAIRS + "test_tuned_does_not_pass",
         PLANTED_PAIRS + "test_tuned_counts_9_tries",
         PLANTED_PAIRS + "test_good_passes",
+    ),
+    # the two share the tuned trend idea's 100 sets, worked out once per process (H12.5)
+    5: (
+        PLANTED_TREND + "test_tuned_does_not_pass",
+        PLANTED_TREND + "test_tuning_reaches_the_newer_prices",
     ),
 }
 

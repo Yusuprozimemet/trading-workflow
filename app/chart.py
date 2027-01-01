@@ -84,10 +84,12 @@ def _marks(trades, share, days, high, low):
     for trade in trades:
         if trade["share"] != share:
             continue
-        for kind, day, close in (
-            ("entry", trade["bought"], trade["bought_at"]),
-            ("exit", trade["sold"], trade["sold_at"]),
-        ):
+        opened = (trade["bought"], trade["bought_at"])
+        closed = (trade["sold"], trade["sold_at"])
+        # a short sale opens where it was sold and closes where it was bought back
+        if trade.get("side") == "short":
+            opened, closed = closed, opened
+        for kind, (day, close) in (("entry", opened), ("exit", closed)):
             x = f"{days.index(day):.2f}"
             y = _place(float(close), high, low)
             marks.append(

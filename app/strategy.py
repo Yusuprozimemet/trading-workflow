@@ -18,6 +18,7 @@ class Strategy(NamedTuple):
     chart: list
     short: Callable | None = None
     cover: Callable | None = None
+    panel: list = []  # noqa: RUF012 (a NamedTuple field's default, never mutated; the spec's [])
 
 
 def load(path):
@@ -43,6 +44,9 @@ def load(path):
     namespace = {"__name__": "strategy"}
     exec(compile(tree, name, "exec"), namespace)  # noqa: S102 (the checks above are the guard)
     chart = list(namespace.get("CHART", []))
+    panel = namespace.get("PANEL", [])
+    if not isinstance(panel, list) or not all(isinstance(name, str) for name in panel):
+        raise ValueError(f"{name}: PANEL must be a list of names")
     return Strategy(
         name,
         namespace["SETTINGS"],
@@ -52,6 +56,7 @@ def load(path):
         chart,
         namespace["short"] if "short" in defined else None,
         namespace["cover"] if "cover" in defined else None,
+        panel,
     )
 
 

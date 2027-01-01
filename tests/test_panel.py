@@ -1,19 +1,25 @@
-"""Day 13, C13.1-C13.3 and C13.10 (Track A): a strategy's PANEL, the pairs gap as indicators, a short sale's marks."""
+"""Day 13: a strategy's PANEL, the pairs gap as indicators, a short sale's marks, and a pairs idea's drawings served (C13.7)."""
 
 import datetime
+import http.client
+import json
 import pathlib
 import re
+import shutil
 import tempfile
+import threading
 import unittest
 import xml.etree.ElementTree as ET
 
 import numpy as np
 
-from app import chart, figure, prices
+from app import chart, figure, ideas, page, prices
 from app.chart import svg
 from app.pair_prices import invent_pairs
+from app.prices import SHARES
 from app.strategy import load
 from app.tester import run
+from tests.test_chart import NAME, _get, _make_home
 from tests.test_pairs_rule import AAA_CLOSES, prices_of
 from tests.test_reading import _span
 from tests.test_tester import TesterHelpers
@@ -345,3 +351,130 @@ class PanelTest(unittest.TestCase):
             first, last = _span(text)
             self.assertGreaterEqual(first, 0, text.text)
             self.assertLessEqual(last, 640, text.text)
+
+
+class PairsDrawingTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = pathlib.Path(tmp.name)
+        cls.home = cls.tmp / "home"
+        cls.home.mkdir()
+        cls.folder = cls.tmp / "prices"
+        card = {
+            "name": "pairs-idea",
+            "kind": "pairs",
+            "rule": "trade the gap back",
+            "reason": "an invented reason",
+            "strategy": str(PAIRS),
+            "settings": load(PAIRS).settings,
+            "shares": list(SHARES),
+        }
+        card_file = cls.tmp / "pairs-idea.json"
+        card_file.write_bytes(json.dumps(card).encode("utf8"))
+        today = datetime.date(2026, 12, 30)
+        p = invent_pairs(5000, "good")
+        ideas.propose(cls.home, card_file, today)
+        ideas.approve(cls.home, "pairs-idea", today)
+        ideas.try_older(cls.home, "pairs-idea", p, today)
+        ideas.lock(cls.home, "pairs-idea", p, today)
+        ideas.final(cls.home, "pairs-idea", p, today)
+        prices.save(p, cls.folder)
+
+    def _serve(self, folder):
+        the_server = page.server(self.home, 0, prices=str(folder))
+        thread = threading.Thread(target=the_server.serve_forever, daemon=True)
+        thread.start()
+
+        def stop():
+            the_server.shutdown()
+            the_server.server_close()
+            thread.join(10)
+
+        self.addCleanup(stop)
+        return the_server.server_address[1]
+
+    def _get(self, port, path):
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        conn.request("GET", path, headers={"Host": f"127.0.0.1:{port}"})
+        response = conn.getresponse()
+        body = response.read().decode("utf-8")
+        kind = response.getheader("Content-Type", "").split(";")[0]
+        conn.close()
+        return response.status, kind, body
+
+    def test_every_share_of_a_pairs_idea(self):
+        port = self._serve(self.folder)
+        gaps = {}
+        for share in SHARES:
+            path = f"/idea/pairs-idea/final/{share}.svg"
+            status, kind, body = self._get(port, path)
+            self.assertTrue(
+                status == 200 and kind == "image/svg+xml",
+                f"the drawing {share} answers {status}: {body[:200]}",
+            )
+            root = ET.fromstring(body)
+            self.assertEqual(len(panels(root)), 1, f"{share} has no panel")
+            self.assertTrue("<script" not in body, f"{share} has a script")
+            self.assertEqual(body.count("http://"), 1, f"{share} has no one link")
+            gap = [e for e in root.iter(SVG + "polyline") if e.get("class") == "gap"]
+            self.assertEqual(len(gap), 1, f"{share} has no one gap line")
+            gaps[share] = points(gap[0])
+        for first, second in zip(SHARES[::2], SHARES[1::2]):
+            self.assertTrue(
+                gaps[first] == gaps[second],
+                f"{first} and {second} are not drawn with the same gap",
+            )
+        self.assertTrue(
+            gaps[SHARES[0]] != gaps[SHARES[2]], "two pairs have the same gap"
+        )
+        self.assertTrue(
+            gaps[SHARES[1]] != gaps[SHARES[3]], "two pairs have the same gap"
+        )
+
+    def test_a_missing_partner(self):
+        copy = self.tmp / "copy-without-s02"
+        shutil.copytree(self.folder, copy)
+        (copy / "S02.csv").unlink()
+        port = self._serve(copy)
+        for share in ("S01", "S02"):
+            path = f"/idea/pairs-idea/final/{share}.svg"
+            try:
+                status, _, body = self._get(port, path)
+            except (ConnectionError, http.client.HTTPException) as error:
+                self.fail(
+                    f"the drawing {share} answers nothing: {type(error).__name__}"
+                )
+            self.assertTrue(
+                status == 404, f"the drawing {share} answers {status}: {body[:200]}"
+            )
+        port = self._serve(self.folder)
+        path = "/idea/pairs-idea/final/S01.svg"
+        status, _, body = self._get(port, path)
+        self.assertTrue(
+            status == 200, f"the drawing S01 answers {status}: {body[:200]}"
+        )
+
+
+class DipDrawingTest(unittest.TestCase):
+    """In scope: a strategy with no PANEL loads the one share drawn, so another share's file is not needed."""
+
+    def test_a_dip_drawing_without_another_share(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = pathlib.Path(tmp.name)
+        folder = base / "prices"
+        _make_home(base / "home", base / "new-idea.json", folder)
+        (folder / "S02.csv").unlink()
+        the_server = page.server(base / "home", 0, prices=str(folder))
+        thread = threading.Thread(target=the_server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 10)
+        self.addCleanup(the_server.server_close)
+        self.addCleanup(the_server.shutdown)
+        port = the_server.server_address[1]
+        status, _, body = _get(port, f"/idea/{NAME}/final/S01.svg")
+        self.assertTrue(
+            status == 200, f"a dip drawing answers {status} without S02: {body[:200]}"
+        )

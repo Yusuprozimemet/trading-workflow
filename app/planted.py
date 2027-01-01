@@ -39,6 +39,7 @@ TUNED = [
 RULES = {
     "dip": "buy below the lower band on a low RSI; sell on a high RSI or above the upper band",
     "pairs": "buy the cheap share of each pair and sell the dear one short; close both when the gap is back at its average",
+    "trend": "buy when the MACD line crosses above its signal line; sell when it crosses below",
 }
 TODAY = datetime.date(2026, 12, 30)
 NAME = "planted"

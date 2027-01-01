@@ -9,7 +9,6 @@ import contextlib
 import io
 import os
 import pathlib
-import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -267,14 +266,3 @@ class PlantedPairsCommandTest(unittest.TestCase):
                     sum(line.startswith(WRONG) for line in lines), 1, "WRONG lines"
                 )
                 self.assertTrue(lines[index].startswith(WRONG), lines[index][:60])
-
-    def test_trend_is_not_built(self):
-        proc = subprocess.run(
-            [sys.executable, "-m", "app", "planted", "trend"],
-            check=False,
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(proc.returncode, 1)
-        self.assertEqual(proc.stdout.strip(), 'kind "trend" is not built yet')

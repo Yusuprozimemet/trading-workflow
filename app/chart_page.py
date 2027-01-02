@@ -56,6 +56,8 @@ STYLE = """<style>
 body { width: calc(100% - 3rem); }
 h1 { font-size: 1.5rem; }
 #chart { height: 75vh; }
+#chart table { margin: 0; }
+#chart td { padding: 0; border: 0; }
 </style>
 """
 

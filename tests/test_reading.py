@@ -59,14 +59,22 @@ class DrawingTest(unittest.TestCase):
             self.assertGreaterEqual(first, 0, f"{text.text} is cut off on the left")
             self.assertLessEqual(last, width, f"{text.text} is cut off on the right")
         for cls in ("day", "legend"):
-            spans = [_span(text) for text in texts if text.get("class") == cls]
-            for before, after in itertools.pairwise(spans):
-                self.assertLess(before[1], after[0], f"two {cls} texts overlap")
+            # only the texts of one row are compared: the panel's texts sit in a row of their own
+            rows = {}
+            for text in texts:
+                if text.get("class") == cls:
+                    rows.setdefault(text.get("y"), []).append(_span(text))
+            for spans in rows.values():
+                for before, after in itertools.pairwise(spans):
+                    self.assertLess(before[1], after[0], f"two {cls} texts overlap")
 
     def test_the_two_bands_differ(self):
+        # the bands are the plot's lines: the panel's RSI is a line of the frame, not of the plot
+        plot = _drawing().find(f"{SVG}svg[@class='plot']")
+        self.assertIsNotNone(plot, "the drawing has no plot")
         lines = {
             line.get("class"): line.get("stroke")
-            for line in _drawing().iter(SVG + "polyline")
+            for line in plot.iter(SVG + "polyline")
         }
         self.assertEqual(len(lines), 3)
         self.assertEqual(len(set(lines.values())), 3, f"two lines look alike: {lines}")

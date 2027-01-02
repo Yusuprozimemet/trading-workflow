@@ -4,7 +4,14 @@ import json
 import unittest
 from unittest import mock
 
-from tests import test_browser, test_chart_data, test_chart_page, test_figure
+from tests import (
+    test_browser,
+    test_chart_data,
+    test_chart_page,
+    test_figure,
+    test_rsi_browser,
+)
+from tests.test_chart import NAME
 
 # written into the page by the test alone: how far each drawn part of the chart passes the chart's box
 PROBE = """<pre data-part="probe"></pre>
@@ -50,13 +57,25 @@ class ChartDatesTest(unittest.TestCase):
         _tmp, home, folder = test_chart_data._home(self)
         pairs_home, pairs_folder = test_browser._pairs_home(self)
         pairs_path = f"/chart/pairs-idea/final/{next(iter(app.prices.SHARES))}"
-        pages = (
-            # first: a border left on its cells passes the box at any window height
-            ("two panes", pairs_home, pairs_folder, pairs_path),
-            ("one pane", home, folder, test_chart_page.PAGE),
-        )
-        for label, its_home, its_folder, path in pages:
-            port = test_figure._serve(self, str(its_home), str(its_folder))
+        pages = [
+            # BBRSI's page is read first, as it has two parts: a border left on its cells passes the box at any window height
+            (
+                "BBRSI",
+                test_figure._serve(self, str(home), str(folder)),
+                test_chart_page.PAGE,
+            ),
+            (
+                "one pane",
+                test_rsi_browser._copy_port(self, panel=False),
+                f"/chart/{NAME}/final/S01",
+            ),
+            (
+                "two panes",
+                test_figure._serve(self, str(pairs_home), str(pairs_folder)),
+                pairs_path,
+            ),
+        ]
+        for label, port, path in pages:
             got = _measured(self, browser, port, path)
             self.assertGreater(got["parts"], 0, f"{label}: nothing is drawn")
             for side in ("above", "below", "right"):

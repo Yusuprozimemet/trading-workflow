@@ -184,6 +184,7 @@ def _check_drawing(test, browser, port, path, panes, label):
     test.assertTrue(size[1] >= 0.74 * window[1], f"{label}: the chart is too short")
     _check_reading(test, label, _part(dumped, READING), data)
     _check_credit(test, label, dumped)
+    return drawn
 
 
 def _check_reading(test, label, reading, data):
@@ -264,7 +265,7 @@ def _check_wrong_address(test, browser, port):
 
 class BrowserTest(unittest.TestCase):
     def test_the_library_draws_the_data(self):
-        """C14.12: a browser draws each page's data, its trades' marks and links, and says so when it cannot."""
+        """C14.12 and C15.11: a browser draws each page's data, its trades' marks and links, and says so when it cannot; BBRSI's page has two parts, the RSI in the second."""
         browser = _browser(self)
         import app.prices
 
@@ -274,7 +275,11 @@ class BrowserTest(unittest.TestCase):
         pairs_port = test_figure._serve(self, str(pairs_home), str(pairs_folder))
         pairs_share = next(iter(app.prices.SHARES))
         pairs_path = f"/chart/pairs-idea/final/{pairs_share}"
-        _check_drawing(self, browser, port, test_chart_page.PAGE, 1, "BBRSI")
+        drawn = _check_drawing(self, browser, port, test_chart_page.PAGE, 2, "BBRSI")
+        self.assertTrue(
+            drawn.get("names", [])[1:] == [["rsi"]],
+            "BBRSI: the RSI is not in the second part",
+        )
         _check_drawing(self, browser, pairs_port, pairs_path, 2, "pairs")
         _check_trade_link(self, browser, port, test_chart_page.PAGE, 2, "long")
         # the pair's first trade is a short sale: its entry sells

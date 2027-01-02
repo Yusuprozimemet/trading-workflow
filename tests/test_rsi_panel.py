@@ -1,7 +1,8 @@
-"""Day 15: LEVELS, the levels in the data, a dip idea drawn from one file, and the levels drawn (C15.1-C15.4)."""
+"""Day 15: LEVELS, the levels in the data, a dip idea drawn from one file, the levels drawn, and BBRSI's panel and small drawing (C15.1-C15.6)."""
 
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -11,10 +12,12 @@ from app.figure import PANEL_TOP
 from app.points import points
 from app.strategy import load
 from app.tester import run
+from tests import test_chart
 from tests.test_chart import NAME, TODAY, _get
-from tests.test_figure import _serve
+from tests.test_figure import _serve, _texts
 from tests.test_pairs_rule import AAA_CLOSES, prices_of
 from tests.test_panel import PAIRS, SVG, panels
+from tests.test_reading import _span
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BBRSI = ROOT / "strategies" / "bbrsi.py"
@@ -215,6 +218,42 @@ class LevelsTest(unittest.TestCase):
             [e for e in root.iter() if e.get("class") == "limit"],
             "a drawing with no level has a limit",
         )
+
+
+class BbrsiPanelTest(unittest.TestCase):
+    def test_bbrsi_names_its_panel(self):
+        bbrsi = load(BBRSI)
+        self.assertEqual(bbrsi.panel, ["rsi"])
+        self.assertEqual(bbrsi.levels, ["rsi_buy", "rsi_sell"])
+
+    def test_the_small_drawing_of_bbrsi(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        tmp_path = pathlib.Path(tmp.name)
+        home = tmp_path / "home"
+        folder = tmp_path / "prices"
+        test_chart._make_home(home, tmp_path / "new-idea.json", folder)
+        port = _serve(self, str(home), str(folder))
+        _, _, page = _get(port, f"/idea/{NAME}")
+        links = re.findall(r'href="([^"]+\.svg)"', page)
+        self.assertTrue(len(links) > 0, "the idea's page links no drawing")
+        status, _, body = _get(port, links[0])
+        self.assertEqual(status, 200, "the drawing's link did not answer 200")
+        root = ET.fromstring(body)
+        self.assertEqual(root.get("viewBox"), "0 0 640 480")
+        self.assertEqual(
+            len(_texts(root, "title")), 1, "the drawing does not have one title"
+        )
+        self.assertTrue("<script" not in body, "the drawing holds a script")
+        self.assertEqual(
+            body.count("http://"), 1, "the drawing does not hold one address"
+        )
+        legend = [t.text for t in _texts(root, "legend")]
+        self.assertEqual(legend, ["price", "lower", "upper", "entry", "exit", "rsi"])
+        for text in root.iter(SVG + "text"):
+            first, last = _span(text)
+            self.assertGreaterEqual(first, 0, f"{text.text} is cut off on the left")
+            self.assertLessEqual(last, 640, f"{text.text} is cut off on the right")
 
 
 def _small_drawing(prices_, strategy, settings, share="S01"):

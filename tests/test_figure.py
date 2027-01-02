@@ -182,8 +182,14 @@ class FigureTest(unittest.TestCase):
         import app.strategy
         import app.tester
 
+        # BBRSI with no PANEL: its panel adds a key to the legend, which this test does not count;
+        # tests/test_rsi_panel.py imports this module, so its import is inside the test
+        from tests.test_rsi_panel import bbrsi_copy
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
         prices = app.prices.invent(5000, "dip")
-        strategy = app.strategy.load(ROOT / "strategies" / "bbrsi.py")
+        strategy = app.strategy.load(bbrsi_copy(directory.name, panel=False))
         result = app.tester.run(strategy, prices, strategy.settings).to_dict()
         framed = app.figure.framed(
             prices, strategy, strategy.settings, result, "S01", "final"
@@ -248,7 +254,7 @@ class FigureTest(unittest.TestCase):
         root = ET.fromstring(body)
         viewbox = root.get("viewBox")
         self.assertTrue(
-            viewbox == "0 0 640 320", f"the drawing's root viewBox is {viewbox}"
+            viewbox == "0 0 640 480", f"the drawing's root viewBox is {viewbox}"
         )
         self.assertEqual(
             len(_texts(root, "title")), 1, "the drawing does not have one title"

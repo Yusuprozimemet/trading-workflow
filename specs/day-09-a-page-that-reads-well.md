@@ -262,7 +262,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Evidence: `GridTest.test_the_last_test_is_shown` (#119), seen red first on `5eb068c`'s code (`the page holds no <img`).
       broken: the list of every chart starts open → AssertionError: False is not true : the all-charts details starts open
       broken: a page with no test yet fails → FAILED (errors=1)
-      broken: a link in the grid → AssertionError: Lists differ: ['/'] != []
+      broken: a link in the grid → AssertionError: False is not true : no image stands in a link to its try-2 chart
       broken: a grid on the page without prices → AssertionError: False is not true : the page without prices holds a grid
       broken: the grid shows the first test → AssertionError: False is not true : the grid's sources are not the try-2 drawings
 - [x] C09.13 **new** — Through `serve --prices`, with one day of the test taken out of every

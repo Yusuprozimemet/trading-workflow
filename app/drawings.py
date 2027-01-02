@@ -8,7 +8,7 @@ from app import figure, files, ideas, prices, strategy
 
 
 def _grid(name, card, tests):
-    """The images of the last test's drawing of each share; nothing before a test has run.
+    """The images of the last test's drawing of each share, each linked to its chart; nothing before a test has run.
 
     The last test is the last one of the page's tests: a try, or the final test once it has a verdict.
     """
@@ -16,18 +16,20 @@ def _grid(name, card, tests):
         return ""
     last = list(tests)[-1]
     items = [
+        f'<a href="/chart/{html.escape(name)}/{html.escape(last)}/{html.escape(share)}">'
         f'<img src="/idea/{html.escape(name)}/{html.escape(last)}/{html.escape(share)}.svg"'
-        f' alt="{html.escape(last)} {html.escape(share)}">\n'
+        f' alt="{html.escape(last)} {html.escape(share)}"></a>\n'
         for share in card["shares"]
     ]
     return '<div data-part="chart-grid">\n' + "".join(items) + "</div>\n"
 
 
 def _charts(name, card, tests):
-    """The list of links to each test's drawing of each share of the card, in a closed details."""
+    """The list of each test's chart and drawing of each share of the card, in a closed details."""
     items = [
-        f'<li><a href="/idea/{html.escape(name)}/{test}/{share}.svg">'
-        f"{html.escape(test)} {html.escape(share)}</a></li>\n"
+        f'<li><a href="/chart/{html.escape(name)}/{html.escape(test)}/{html.escape(share)}">'
+        f"{html.escape(test)} {html.escape(share)}</a>"
+        f' <a href="/idea/{html.escape(name)}/{html.escape(test)}/{html.escape(share)}.svg">picture</a></li>\n'
         for test in tests
         for share in card["shares"]
     ]

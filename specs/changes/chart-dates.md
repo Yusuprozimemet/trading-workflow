@@ -20,8 +20,8 @@ Tick each box in this PR once its evidence is in the PR body; under a box left u
       among them, lies inside the chart's box above, below and on the right, with one pane and with two.
       Test: `ChartDatesTest.test_the_days_are_not_cut_off`.
       Red today: with two panes the chart is cut off below.
-      broken: S-chart-dates.1 the page's table margin left on the chart → AssertionError: False is not true : two panes: the chart is cut off below
-      broken: S-chart-dates.1 the page's cell border left on the chart → AssertionError: False is not true : two panes: the chart is cut off below
+      broken: S-chart-dates.1 the page's table margin left on the chart → AssertionError: False is not true : BBRSI: the chart is cut off below
+      broken: S-chart-dates.1 the page's cell border left on the chart → AssertionError: False is not true : BBRSI: the chart is cut off below
 
 ## Verify
 

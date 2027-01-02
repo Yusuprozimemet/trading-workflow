@@ -82,7 +82,6 @@ def marks(text):
 class PanelFileTest(unittest.TestCase):
     def test_the_panel_of_a_file(self):
         for name in (
-            "strategies/bbrsi.py",
             "strategies/macd.py",
             "tests/strategies/listed.py",
         ):
@@ -179,9 +178,13 @@ class ShortMarksTest(TesterHelpers, unittest.TestCase):
 
 class PanelTest(unittest.TestCase):
     def test_no_panel_without_the_name(self):
-        # BBRSI's drawing as tests/test_reading.py builds it, but without the ten times
+        # BBRSI with no PANEL, drawn as tests/test_reading.py draws BBRSI, but without the ten times;
+        # tests/test_rsi_panel.py imports this module, so its import is inside the test
+        from tests.test_rsi_panel import bbrsi_copy
+
         invented = prices.invent(5000, "dip")
-        bbrsi = load(ROOT / "strategies" / "bbrsi.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            bbrsi = load(bbrsi_copy(tmp, panel=False))
         result = run(bbrsi, invented, bbrsi.settings).to_dict()
         root = ET.fromstring(
             figure.framed(invented, bbrsi, bbrsi.settings, result, "S01", "final")

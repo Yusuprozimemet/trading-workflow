@@ -10,6 +10,8 @@ SETTINGS = {
     "rsi_sell": 70,
 }
 CHART = ["lower", "upper"]
+PANEL = ["rsi"]
+LEVELS = ["rsi_buy", "rsi_sell"]
 
 
 def indicators(close, settings):

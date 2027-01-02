@@ -370,7 +370,10 @@ def _check_grid(test, parts, last, shares):
         alts == [f"{last} {share}" for share in shares],
         f"the grid's alt texts are not the {last} drawings",
     )
-    test.assertEqual(parts.grid_hrefs, [], "the grid holds a link")
+    test.assertTrue(
+        parts.grid_hrefs == [f"/chart/{NAME}/{last}/{share}" for share in shares],
+        f"no image stands in a link to its {last} chart",
+    )
     test.assertEqual(
         parts.grid_in_details, [False], "the grid is inside the all-charts details"
     )

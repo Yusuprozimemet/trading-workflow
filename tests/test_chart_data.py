@@ -55,7 +55,10 @@ def _without_the_last_day(test):
     port = test_figure._serve(test, str(home), str(cut))
     status, _, body = test_chart._get(port, f"/chart/{NAME}/final/S01.json")
     test.assertEqual(status, 500, f"the data answered {status} with a folder cut short")
-    test.assertEqual(body, "S01: the folder has no price for 2026-12-31")
+    test.assertTrue(
+        body == "S01: the folder has no price for 2026-12-31",
+        "the data's text with a folder cut short is not the spec's",
+    )
 
 
 def _refused(test, port, addresses, want, note="", host=None):
@@ -104,6 +107,10 @@ class ChartDataTest(unittest.TestCase):
                 for point in points:
                     self.assertIn(
                         "value", point, f"{test} {share}: a price point has no value"
+                    )
+                    self.assertTrue(
+                        point["time"] in closes,
+                        f"{test} {share}: a price's day is not in the file",
                     )
                     self.assertTrue(
                         point["value"] == float(closes[point["time"]]),
@@ -156,6 +163,7 @@ _ABSENT = (
     "/script/../app/page.py",
     "/script/other.js",
     "/script/",
+    "/script-draw.js",
     "/chart/unknown-idea/final/S01",
     "/chart/unknown-idea/final/S01.json",
     f"/chart/{NAME}/try-9/S01",

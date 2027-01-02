@@ -1,0 +1,4 @@
+[
+ {"what": "S-steady-chart.1 the text's room left open", "file": "app/chart_page.py", "find": "max-width: none; height: 3em;", "replace": "max-width: none;", "command": ["python", "-m", "unittest", "tests.test_steady_chart"], "report": "AssertionError: False is not true : the text above the chart moves it", "blob": "458dc58f7b262caa948dbcf48453ac7a051051db"},
+ {"what": "S-steady-chart.1 room for one line only", "file": "app/chart_page.py", "find": "max-width: none; height: 3em;", "replace": "max-width: none; height: 1.5em;", "command": ["python", "-m", "unittest", "tests.test_steady_chart"], "report": "AssertionError: False is not true : a part of the text is out of sight", "blob": "458dc58f7b262caa948dbcf48453ac7a051051db"}
+]

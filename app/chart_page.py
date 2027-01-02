@@ -55,6 +55,8 @@ HEADER = (
 STYLE = """<style>
 body { width: calc(100% - 3rem); }
 h1 { font-size: 1.5rem; }
+[data-part="reading"] { max-width: none; height: 3em; line-height: 1.5; overflow: auto; }
+@media (max-width: 50rem) { [data-part="reading"] { height: 6em; } }
 #chart { height: 75vh; }
 #chart table { margin: 0; }
 #chart td { padding: 0; border: 0; }

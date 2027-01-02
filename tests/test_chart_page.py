@@ -92,7 +92,8 @@ class InteractiveChartTest(TesterHelpers, unittest.TestCase):
         self.assertEqual(status, 200, f"the page answered {status}")
         kind = headers.get("Content-Type", "").split(";")[0]
         self.assertEqual(kind, "text/html", "the page is not sent as html")
-        self.assertEqual(headers.get("Content-Security-Policy"), CSP, "policy differs")
+        policy = headers.get("Content-Security-Policy")
+        self.assertTrue(policy == CSP, "the page's policy is not the spec's")
         n = len(_final_trades(self, home))
         self.assertTrue(n > 0, "the final test has no trade of S01")
         _, _, body = test_chart._get(port, PAGE)
@@ -218,16 +219,21 @@ class InteractiveChartTest(TesterHelpers, unittest.TestCase):
         self.assertEqual(status, 200, f"the data answered {status}")
         data = json.loads(text)
         self.assertIn("marks", data, "the data has no marks")
-        entries = [m for m in data["marks"] if m["kind"] == "entry"]
-        exits = [m for m in data["marks"] if m["kind"] == "exit"]
+        # each trade's two marks by its number: the marks are in the order of their days
+        entries = sorted(
+            (m for m in data["marks"] if m["kind"] == "entry"), key=lambda m: m["trade"]
+        )
+        exits = sorted(
+            (m for m in data["marks"] if m["kind"] == "exit"), key=lambda m: m["trade"]
+        )
         got = [len(entries), len(exits)]
         self.assertEqual(got, [len(trades)] * 2, "the marks differ from the trades")
         for number, (row, trade) in enumerate(zip(rows, trades), 1):
             link = f'<a href="#trade-{number}">{number}</a>'
             want = [link, "long", trade["bought"], str(trade["bought_at"])]
-            self.assertEqual(
-                row, want + [trade["sold"], str(trade["sold_at"])], f"row {number}"
-            )
+            want += [trade["sold"], str(trade["sold_at"])]
+            for cell, (got, wanted) in enumerate(zip(row, want), 1):
+                self.assertEqual(got, wanted, f"row {number}, cell {cell}")
             entry, exit_ = entries[number - 1], exits[number - 1]
             marks = [entry["time"], entry["close"], exit_["time"], exit_["close"]]
             self.assertEqual(marks, row[2:], f"row {number} differs from its marks")

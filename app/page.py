@@ -13,6 +13,7 @@ import urllib.parse
 from app import (
     buttons,
     by_kind,
+    chart_page,
     drawings,
     files,
     ideas,
@@ -99,8 +100,11 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             except ValueError as error:
                 return self._failed(error)
             return self._send(200, "text/html", page)
-        if path.startswith(prefix) and path.endswith(".svg"):
-            return self._drawing(events, path[len(prefix) : -len(".svg")])
+        if (script := chart_page.script(path)) is not None:
+            return self._send(200, "text/javascript", script)
+        for start, end, kind, make in chart_page.DRAWN:
+            if path.startswith(start) and path.endswith(end):
+                return self._drawing(events, path[len(start) : -len(end)], kind, make)
         self._send(404, "text/plain", "not found")
 
     def _press(self, name, action):
@@ -145,8 +149,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def _failed(self, error):
         return self._send(500, "text/plain", str(error))
 
-    def _drawing(self, events, rest):
-        """One test's drawing of one share, or the not-found answer when there is none."""
+    def _drawing(self, events, rest, kind, make):
+        """One test's drawing or data of one share, made by make, or the not-found answer when there is none."""
         parts = rest.split("/")
         if (
             len(parts) != 3
@@ -166,7 +170,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._not_found()
         file, settings, last = tests[test]
         try:
-            text = drawings._drawing_text(
+            text = make(
                 self.server.home,
                 self.server.prices,
                 card,
@@ -181,7 +185,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._failed(error)
         if text is None:
             return self._not_found()
-        self._send(200, "image/svg+xml", text)
+        self._send(200, kind, text)
 
     def _page(self, events):
         """The list of the record's ideas, or the note of a home with no ideas yet."""
@@ -201,7 +205,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         )
 
     def _send(self, status, kind, text, allow=None, location=None):
-        data = text.encode("utf-8")
+        data = text if isinstance(text, bytes) else text.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))

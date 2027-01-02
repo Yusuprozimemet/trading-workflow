@@ -539,6 +539,7 @@ specs/
 | none yet | 4 Agents and loop (optional) | | no spec |
 | 10-14 | 5 Pairs and trend checkers | Short sales and the check on cut-off prices, the pairs idea, the trend idea, the chart of a pair's gap; then an interactive chart | written |
 | none yet | 6 Portfolio and daily report | | no spec |
+| 15-17 | 7 Currencies | The RSI under the price, the check for a cheat; then the currencies: the bank's rates, their dates, cost and count, and their planted ideas | written |
 
 | Day | Spec | Criteria |
 |---:|---|---:|
@@ -557,17 +558,20 @@ specs/
 | 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 11 |
 | 14 | [An interactive chart](day-14-an-interactive-chart.md) | 14 |
 | 15 | [The RSI under the price](day-15-the-rsi-under-the-price.md) | 11 |
+| 16 | [The check for a cheat](day-16-the-check-for-a-cheat.md) | 12 |
+| 17 | [The currencies](day-17-the-currencies.md) | 22 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
 stays in use, and that they need not come in number order. Days run in number order, so their
 numbers wait for the maintainer's choice. At the stop after Day 8, on 31 Dec 2026, the maintainer
 chose a Day 9 for a page that reads well, still Phase 2, and then Phase 5, Days 10 to 13;
 the same day they asked for an interactive chart, which became Day 14. On 2 Jan 2027 they chose
-Phase 7: the RSI on BBRSI's chart, Day 15, then the currencies, Day 16, whose spec is not written yet.
+Phase 7: the RSI on BBRSI's chart, Day 15, then the check for a cheat,
+Day 16, and the currencies, Day 17: one Day could not hold both.
 
-[`plan/promises.json`](plan/promises.json) lists 59 commitments of `plan.md`: those of Phases 0 to
-2 and the rules (P01 to P46), those of Phase 5 (P47 to P58), added with its specs, and Day 15's of Phase 7 (N01). The
-commitments of Phases 3, 4 and 6 and of the currencies are added with theirs.
+[`plan/promises.json`](plan/promises.json) lists 69 commitments of `plan.md`: those of Phases 0 to
+2 and the rules (P01 to P46), those of Phase 5 (P47 to P58), added with its specs, and those of Phase 7 (N01 to N11). The
+commitments of Phases 3, 4 and 6 are added with theirs.
 
 ## Provisional specs
 
@@ -604,6 +608,8 @@ verdict: worthless passed in 0 of 100 sets, tuned in 0, good in 100).
   a good one too rarely, the maintainer decides before the planted pairs ideas are built.
 - **The real pairs idea and the real trend idea (H11.3, H12.2) wait for prices they may be tested
   on,** as `plan.md` says under "The real pairs and trend ideas wait". They were due after Day 13.
-- **Before BBRSI's final test (Phase 7): the maintainer settles H10.4 and H10.5,** the two gaps in the
-  check for a cheat. Day 16's spec puts both to them.
+- **Day 17 may stop the work.** Its Track 0 counts again the trades that the currencies' dates rest on. If
+  the counts do not come out, the maintainer decides before anything is built on the dates.
+- **After Day 17 (Phase 7): the maintainer downloads the rates and runs BBRSI on them** (H17.1), then decides on
+  the trend idea there (H17.2).
 - **After Day 14: Phase 5's last close** (H14.3).

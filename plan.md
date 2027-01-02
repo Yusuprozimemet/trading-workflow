@@ -98,7 +98,7 @@ The work can stop after any of them.
 | **2. Local dashboard** | One page on this computer: ideas, verdicts, charts (the price with its bands and the entry and exit marks), and buttons to approve or stop | Every number on it matches the record, and it cannot be opened from another computer |
 | **3. Daily run** | New prices after the market closes, and the fake-money account | It ran for ten market days, and a missed day was caught up without a double trade |
 | **4. Agents and loop** (optional) | One agent proposes ideas, one looks for mistakes; then a loop with a weekly limit | The checking agent has been counted on tests with planted mistakes. You still approve each final test |
-| **5. Pairs and trend checkers** | Parts 2 and 3: two more kinds of idea, each a strategy file in the same tester, and the chart of a pair's gap | Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right; for pairs, a short sale that is still open adds nothing to the account's value; then each real idea gets a verdict |
+| **5. Pairs and trend checkers** | Parts 2 and 3: two more kinds of idea, each a strategy file in the same tester, and the chart of a pair's gap | Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right; for pairs, a short sale that is still open adds nothing to the account's value. Each real idea gets its verdict later, once there are prices it may be tested on ("The real pairs and trend ideas wait" below) |
 | **6. Portfolio and daily report** | Parts 4 and 5, on the local dashboard | A small invented portfolio, with a purchase, a sale and a dividend, matches a sum by hand to the cent; the app refuses a portfolio file placed inside the repository |
 | **7. Currencies** | First, BBRSI's chart shows the RSI with its two limits under the price. Then the European Central Bank's rates as a second price source, with their own dates, cost and limit for luck | The planted ideas get the right answers on nine invented currencies; you ran the download and its report shows no gaps; then BBRSI gets a verdict on them |
 
@@ -127,8 +127,9 @@ agreement ends. It also limits use to what you declared to Alpaca, so look once 
 Prices and the key sit in a folder outside the repository. Invented prices need no
 account, so the account is only needed at the end of Phase 0.
 
-**Our own tester, in the shape of freqtrade.** A strategy is one small file with three parts: the
-indicators it needs, when to buy, and when to sell. The tester does the rest: prices, next-day
+**Our own tester, in the shape of freqtrade.** A strategy is one small file with its settings
+and three parts it must have: the indicators it needs, when to buy, and when to sell. It may also say
+when to sell short and when to buy back, and what its chart draws. The tester does the rest: prices, next-day
 trades, costs and the record. Every kind of idea is such a file, so adding one does not change the
 tester. Only the shape is taken from freqtrade; see "What freqtrade gives" below.
 
@@ -170,6 +171,9 @@ BBRSI gets its first real test on currencies, where nothing has to be picked:
   markets tried at 5% each, the chance that at least one worthless idea passes is nearly 10%.
 - **Before the real test:** the planted ideas are run on nine invented currencies with these dates and
   this cost, and must get the right answers. The pass mark was only tried on twenty shares.
+- **Also before the real test:** the maintainer settles the two gaps in the check for a cheat (H10.4
+  and H10.5, under "Refusing a cheat" below). Day 16's spec puts both to them before any criterion that
+  opens newer prices, and takes up what #222 lists for that Day.
 
 **Pairs idea, in Phase 5: the same shares as ten pairs.** When the gap between the two of a pair is
 unusually wide, buy the cheap one and sell the dear one for the same amount. Unusually wide means
@@ -179,9 +183,24 @@ is back at that average.
 **Trend idea, in Phase 5.** Buy when the MACD line (12 and 26 days) crosses above its signal line
 (9 days). Sell when it crosses below.
 
+**The real pairs and trend ideas wait.** Phase 5 built both kinds and tried them on planted ideas. Their
+real runs (H11.3, H12.2) need the twenty shares, which are not downloaded, so they wait until the written
+rule has drawn the shares. On currencies, a pairs idea waits until interest is counted; whether the trend
+idea is tried there after BBRSI is the maintainer's to decide. Each
+market has its own count, so their limit for luck follows from how many ideas have opened the same
+market's newer prices by then (the code still keeps one count for all; Day 16 changes that). The 2.5% and 1.25% in
+those two hand-offs counted BBRSI's test on the twenty shares as the first, and no longer hold: that
+test is on currencies now. BBRSI still has its final test before the real pairs idea is proposed, as
+decided below, though no longer for the 5% that H11.6 gives as the reason.
+
 **Refusing a cheat.** Run the test again with every price after a day changed. If a decision made on
 or before that day changes too, the idea used the future and is refused. A locked idea is stored
 with a fingerprint of its text and settings; if the fingerprint differs, it is refused.
+
+Two gaps are known, and both are the maintainer's to settle before BBRSI's final test. The check tries
+only a few days, so a cheat that acts rarely can pass it (H10.4). And it runs on the older prices
+only, so a cheat that shows only on the newer ones is not refused (H10.5). Once a final test has opened the newer
+prices, closing the second gap comes too late for that idea.
 
 **Older and newer prices.** Older: 2016 to 31 October 2024. Newer: 1 November 2024 to
 31 December 2026 (so the download comes after that day), opened once for each locked idea.
@@ -214,8 +233,8 @@ pairs and the costs above (`python checks/pass_mark.py`):
 So a weak but real idea is missed about four times in ten. How much a gap moves each day was
 assumed, not measured on real shares.
 
-All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each
-one, whatever its kind.
+All three kinds of idea open the same newer prices of a market, so the limit for luck gets stricter with each
+one on that market, whatever its kind.
 
 **Portfolio and daily report.** You type in what you bought and sold, and the dividends you
 received: date, share, number, price, fees and currency. The app works out what you own, its value

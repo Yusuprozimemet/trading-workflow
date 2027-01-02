@@ -177,24 +177,30 @@ Nothing on the idea's page is a script: these are plain links. Day 9's words "Th
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
-- [ ] C14.1 **new** — `vendor/lightweight-charts/` holds the three files of "The library" and no
+- [x] C14.1 **new** — `vendor/lightweight-charts/` holds the three files of "The library" and no
       other; the script's SHA-256 is
       `c46c8cf0ece6dbb2c827220ac3c4f530b839766b3f87ec604c6e4a4587f48cbd`, `NOTICE` names
       TradingView and `LICENSE` is the Apache License 2.0. Red today: there is no `vendor/`.
       Test: `LibraryTest.test_the_fixed_copy`
       Plan: none — `plan.md` names no library for the charts
-- [ ] C14.2 **new** — `/script/lightweight-charts.js` and `/script/draw.js` answer 200 with the
+      Evidence: `LibraryTest.test_the_fixed_copy` (#206), seen red first on `main`'s code (`AssertionError: False is not true : there is no vendor/lightweight-charts/`).
+      broken: the library's copy changed by one byte → AssertionError: '917072c717c70856f4bbc331dcd9221bb87023f456768131f8aeec373365e03d' != 'c46c8cf0ece6dbb2c827220ac3c4f530b839766b3f87ec604c6e4a4587f48cbd'
+- [x] C14.2 **new** — `/script/lightweight-charts.js` and `/script/draw.js` answer 200 with the
       type `text/javascript` and the bytes of their files, read with `read_bytes`. Red today: both get 404.
       Test: `ScriptsTest.test_the_two_scripts`
       Plan: P12 "stay on this computer"
-- [ ] C14.3 **new** — For the eight days of Day 2 drawn for `AAA`, `points` gives one line,
+      Evidence: `ScriptsTest.test_the_two_scripts` (#208), seen red first on `main`'s code with `ChartDataTest` (`AssertionError: 404 != 200 : try-1 S01 answered 404`, the line quoting `ChartDataTest`'s failure only).
+      broken: a script sent one byte short → AssertionError: False is not true : lightweight-charts.js is not its file's bytes
+- [x] C14.3 **new** — For the eight days of Day 2 drawn for `AAA`, `points` gives one line,
       `price`, whose eight points run from `2024-01-02` with 20.0 to `2024-01-11` with 20.5 and
       equal the eight closes; `panel` is `[]`; and, with `tests/strategies/listed.py`, there are four marks, `entry`, `exit`,
       `entry`, `exit`, of the trades 1, 1, 2, 2, the entries `arrowUp` and `#2bc4b0` and the exits `arrowDown` and
       `orangered`, each with the day and the close of the record's trade. Red today: there is no `app/points.py`.
       Test: `PointsTest.test_the_eight_days`
       Plan: P09 "Every number comes from tested code"
-- [ ] C14.4 **new** — For BBRSI's try and its final test on `invent(5000, "dip")` drawn for
+      Evidence: `PointsTest.test_the_eight_days` (#207), seen red first on `main`'s code (`FAILED (errors=5)`: there is no `app.points`, imported inside each test).
+      broken: an entry that buys drawn as a sale → AssertionError: 'arrowDown' != 'arrowUp'
+- [x] C14.4 **new** — For BBRSI's try and its final test on `invent(5000, "dip")` drawn for
       `S01`, the names of `lines` are `price`, `lower`, `upper`, each with its `stroke` in `chart.svg` as
       `color`; each has one point a day of the test, and as many values as the polyline of that class in `chart.svg` has points; each
       value, placed as `chart.svg` places it, is within 0.01 of that point; and the marks' days
@@ -204,7 +210,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `PointsTest.test_the_same_numbers_as_the_drawing` and
       `PointsTest.test_a_day_with_no_value`
       Plan: P21 "Every number on it matches the record"
-- [ ] C14.5 **new** — For the hand pair of Day 11 run with `strategies/pairs.py` at
+      Evidence: `PointsTest.test_the_same_numbers_as_the_drawing` and `PointsTest.test_a_day_with_no_value` (#207), seen red first with C14.3's.
+      broken: a value moved off the drawing's point → AssertionError: np.float64(0.4452341897623029) not less than or equal to 0.01 : price: a point is not at its value's height
+      broken: a day with no value written as NaN → AssertionError: {'time': '2016-01-04', 'value': nan} != {'time': '2016-01-04'}
+- [x] C14.5 **new** — For the hand pair of Day 11 run with `strategies/pairs.py` at
       `{"days": 3, "wide": 1.0}`, `panel` holds `gap`, `average`, `upper` and `lower` with the precision 4
       and four different colours, those of `chart.colours`, `gap` with 8 values and the
       others with 6. For Day 10's hand trade, a short sale, the `entry` is an `arrowDown` of `#2bc4b0` on
@@ -212,13 +221,18 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `app/points.py`.
       Test: `PointsTest.test_the_panel_of_a_pair` and `PointsTest.test_a_short_sale`
       Plan: P56 "The chart of the gap with entry and exit marks"
-- [ ] C14.6 **new** — Through `serve --prices`, the data's address of each test and share of an
+      Evidence: `PointsTest.test_the_panel_of_a_pair` and `PointsTest.test_a_short_sale` (#207), seen red first with C14.3's.
+      broken: the panel at the price's precision → AssertionError: 2 != 4 : gap: the precision is not 4
+      broken: a short sale's entry drawn as a buy → AssertionError: 'belowBar' != 'aboveBar'
+- [x] C14.6 **new** — Through `serve --prices`, the data's address of each test and share of an
       idea answers 200 with the type `application/json`; its `price` values equal the closes in
       that share's CSV file on the test's days, and its last day for a try is on or before the
       last older day. Red today: the address gets 404.
       Test: `ChartDataTest.test_the_data_is_the_files`
       Plan: P21 "Every number on it matches the record"
-- [ ] C14.7 **new** — The chart's page answers 200 with the header of "The page", word for word.
+      Evidence: `ChartDataTest.test_the_data_is_the_files` (#208), seen red first on `main`'s code (`AssertionError: 404 != 200 : try-1 S01 answered 404`).
+      broken: the data's prices moved off the file's closes → AssertionError: False is not true : try-1 S01: a price differs from the file's close
+- [x] C14.7 **new** — The chart's page answers 200 with the header of "The page", word for word.
       Its `<title>` and its `<h1>` read `S01 · final · <n> trades`, `<n>` the count of the record's trades of
       `S01`. It holds two `<script` tags, both empty and with the `src` of "The addresses"; its
       `data-source` and its link to the SVG each answer 200; and the only address outside this
@@ -227,7 +241,10 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       address gets 404.
       Test: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit`
       Plan: P12 "stay on this computer"
-- [ ] C14.8 **new** — With `--prices`, the page of an idea with two tries and no verdict holds a
+      Evidence: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit` (#209), seen red first on `main`'s code with the other new tests of its file, in #209's one seen-red run.
+      broken: the page's header lets images come from anywhere → AssertionError: False is not true : the page's policy is not the spec's
+      broken: the credit's link sends the page's address → AssertionError: '<a href="https://www.tradingview.com/" rel="noreferrer">https://www.tradingview.com/</a>' not found in 'TradingView Lightweight Charts™<br>Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" rel="external">https://www.tradingview.com/</a>' : the credit does not link the address
+- [x] C14.8 **new** — With `--prices`, the page of an idea with two tries and no verdict holds a
       `chart-grid` with one `<img>` for each share of its card, each `src` an address of `try-2` that
       answers 200 with the type `image/svg+xml`, and each standing in a link to `/chart/` with the same
       idea, test and share, which answers 200; with a verdict, the grid's are the final test's. In
@@ -239,14 +256,20 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Test: `GridTest.test_the_last_test_is_shown` and
       `InteractiveChartTest.test_a_click_opens_the_chart`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C14.9 **new** — For an idea whose card is the text `not json`, for one whose record file is
+      Evidence: `GridTest.test_the_last_test_is_shown` and `InteractiveChartTest.test_a_click_opens_the_chart` (#209), seen red first on `main`'s code (`AssertionError: False is not true : no image stands in a link to its try-2 chart`). #209 also re-recorded Day 9's grid break (`a link in the grid`, D14.57), listed here because its report is now C14.8's; C09.12's tick is unchanged.
+      broken: the list's line links the picture, not the chart → AssertionError: 0 != 1 : no link to try-1 S01
+      broken: a grid's image linked to its picture, not its chart → AssertionError: False is not true : no image stands in a link to its try-2 chart
+      broken: a link in the grid → AssertionError: False is not true : no image stands in a link to its try-2 chart
+- [x] C14.9 **new** — For an idea whose card is the text `not json`, for one whose record file is
       gone and for one whose strategy file cannot be read, the data's address answers 500 with the
       text the drawing's address gives; the test compares the two and prints neither, since a text
       can hold a path of this computer. With a folder of prices that lacks the test's last day, it
       answers 500 with `S01: the folder has no price for 2026-12-31`. Red today: all get 404.
       Test: `ChartDataTest.test_a_file_that_cannot_be_read`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C14.10 **hold** — What is not there stays not there: `/script/page.py`,
+      Evidence: `ChartDataTest.test_a_file_that_cannot_be_read` (#208), seen red first with C14.6's.
+      broken: the data read with another strategy file than the drawing → AssertionError: False is not true : the strategy file cannot be read: the data's text differs from the drawing's
+- [x] C14.10 **hold** — What is not there stays not there: `/script/page.py`,
       `/script/../app/page.py`, `/script/other.js`, an unknown idea, test or share under
       `/chart/`, a share of the card with no file in the folder, and any chart's address without
       `--prices` get 404; a `POST` to a script or a chart gets 405; another `Host` gets 403; an
@@ -257,7 +280,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       gets 200.
       Test: `ChartAbsentTest.test_nothing_else_is_served`
       Plan: P21 "it cannot be opened from another computer"
-- [ ] C14.11 **hold** — The older pages and drawings are as they were: `tests/test_page.py`,
+      Evidence: `ChartAbsentTest.test_nothing_else_is_served` (#208), green on `main` before Track C's code; `b3532a7`, after the code, changed its failure messages only (no served text printed), and it passed unedited after Track D's (#209 does not touch `tests/test_chart_data.py`).
+      broken: a script looked up as a file of app/ by the request's name → AssertionError: 200 != 404 : request 1 answered 200
+- [x] C14.11 **hold** — The older pages and drawings are as they were: `tests/test_page.py`,
       `tests/test_chart.py`, `tests/test_buttons.py`, `tests/test_panel.py`, `tests/test_trades.py`,
       `tests/test_summary.py`, `tests/test_reading.py` and `tests/test_no_orders.py` pass, unedited by
       this Day, and `tests/test_figure.py` with one assertion changed, the one that the grid holds no
@@ -265,7 +290,9 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       in `app/page.py`, put the script's tag on an idea's page;
       `IdeaPageTest.test_nothing_from_another_address` fails.
       Plan: P12 "stay on this computer"
-- [ ] C14.12 **new** — A headless browser, started with every address but `127.0.0.1` cut off and a
+      Evidence: the eight files unedited since `674c2e6`, before the Day's tracks, and `tests/test_figure.py` with the one assertion of C14.8 (`git diff 674c2e6 HEAD --stat` over the nine files: `tests/test_figure.py | 5 ++++-` only); green in CI on #206 to #210.
+      broken: a script on an idea's page → AssertionError: False is not true : calm-dip holds <script
+- [x] C14.12 **new** — A headless browser, started with every address but `127.0.0.1` cut off and a
       window of 1600 by 900, opens the final test's page of the BBRSI idea of C14.4, and of a pairs
       idea. The text it finds in `drawn` has one pane for the first and two for the second; its
       `marks` are the numbers of the trades of the data's `marks`, in their order; for every line it
@@ -278,11 +305,22 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       `drawn` is empty. Red today: the address gets 404.
       Test: `BrowserTest.test_the_library_draws_the_data`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C14.13 **new** — In each case of C14.9 the page's address answers 500 with the text the data's
+      Evidence: `BrowserTest.test_the_library_draws_the_data` (#210), seen red at Track E's start (`AssertionError: drawn is empty`); run in CI's shard 1, where `CI` is set, green on #210. Skipped on a machine with no browser.
+      broken: an arrow numbered one past its trade → AssertionError: False is not true : BBRSI: the marks are not drawn
+      broken: the panel drawn in the price's pane → AssertionError: 1 != 2 : pairs: the panes are not as drawn
+      broken: every line drawn white → AssertionError: False is not true : BBRSI: a line is not drawn as its data
+      broken: the reading one digit too fine → AssertionError: False is not true : BBRSI: a line is missing from the reading
+      broken: a short sale's entry read as bought → AssertionError: False is not true : the trade's reading is not its sentence
+      broken: no word when the data does not come → AssertionError: False is not true : no notice for missing data
+      broken: the library's own logo left on → AssertionError: True is not false : BBRSI: a link to TradingView outside the credit
+      broken: a chart half the window high → AssertionError: False is not true : BBRSI: the chart is too short
+- [x] C14.13 **new** — In each case of C14.9 the page's address answers 500 with the text the data's
       address gives; the test prints neither. Red today: all get 404.
       Test: `InteractiveChartTest.test_a_page_that_cannot_be_made`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
-- [ ] C14.14 **new** — The chart's page lists the trades of its share: for the final test of C14.4's
+      Evidence: `InteractiveChartTest.test_a_page_that_cannot_be_made` (#209), seen red first with C14.7's.
+      broken: the page made without its data → AssertionError: 200 != 500 : the strategy file cannot be read: the page answered 200
+- [x] C14.14 **new** — The chart's page lists the trades of its share: for the final test of C14.4's
       idea and `S01`, the rows hold the numbers from 1, `long`, and the days and closes of the
       record's trades, in the order of their entry days, and each number's two marks in the data have
       the row's days and closes; each number links to `#trade-<n>`, and no element has that id. For a
@@ -290,6 +328,8 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       gets 404.
       Test: `InteractiveChartTest.test_the_list_of_trades`
       Plan: P21 "Every number on it matches the record"
+      Evidence: `InteractiveChartTest.test_the_list_of_trades` (#209), seen red first with C14.7's.
+      broken: a long trade listed as short → AssertionError: 'short' != 'long'
 
 ## Verify
 ```bash
@@ -466,3 +506,37 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 - **Defect** D14.63 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 14 · catchable: track-reviewer · the credit's check looked for the word TradingView, which its text holds without the link.
 - **Defect** D14.64 — found: track-reviewer · at: Track E diff · cause: implementation · made: Day 14 · catchable: track-reviewer · the script's `catch` wrote `the chart could not be drawn` for any error while drawing too, which the spec gives to data that does not come only.
 - **Defect** D14.65 — found: track-reviewer · at: Track E diff · cause: process · made: Day 14 · catchable: track-reviewer · the PR's draft lacked three sections of the template and an `Oversized:` line.
+- **Closed** on 2 Jan 2027: 14 of 14 ticked, 26 breaks in `specs/breaks/day-14.json` agree with
+  the spec's `broken:` lines (`break-lines.py`). C14.11's eight test files are unedited since
+  `674c2e6`, before the Day's tracks, and `tests/test_figure.py` changed by the one assertion C14.8
+  replaces. Verify's two commands on the closing branch: `Ran 81 tests ... OK (skipped=1)`, the
+  browser test skipped on a machine with none; CI ran it on #210.
+- **H14.2, the maintainer's look: looked at on 2 Jan 2027, "looks good".** They had a dip idea and
+  a pairs idea on invented prices, served on their computer with #219 in, and a list of what to try:
+  the click, the days, zoom, drag, the pointer, trades in the list, the last one too. They answered
+  for the whole and named no step, so no single one is recorded as tried. The days under the chart
+  were cut off until #219, found while this look was prepared; its Defect lines are in
+  `specs/changes/chart-dates.md`.
+- **Hand-off** H14.6 → a short spec after this close, before the real BBRSI is locked: the
+  maintainer asked at the look why BBRSI's chart has no RSI, and wants it under the price. It
+  changes `strategies/bbrsi.py`, so the fingerprint of any idea locked on it.
+- **Phase 5's blind relabel** (H14.3), Days 10 to 14, 219 Defect lines, by the defect-rater:
+  stage agreed on 186, cause on 165, made on 216. Five causes change to `implementation` in their
+  Day's Notes, a code or test fault found in a diff, as Day 9's close did: D10.29, D10.37, D11.32,
+  D11.33, D12.11. Every other tag is kept; the reasons are in the closing PR.
+- **Day 9's record.** #209 changed the recorded report of Day 9's `a link in the grid` (D14.57):
+  bookkeeping for a criterion already ticked; C09.12's tick and evidence are unchanged.
+- **Hand-off** H14.5 → the maintainer: the driver's reviewer's advice on the merged tracks, taken
+  by no criterion: `LICENSE` and `NOTICE` are checked for a few words, not byte for byte (#206); no
+  test covers `allow_nan=False` in the data's text or a script's 500 when the record cannot be read
+  (#208); none sees the page's 404 for a share with no price file, the policy sent on the page
+  only, the link back to the idea or the order of the page's parts (#209, D14.56); none covers
+  `scrollIntoView`, `setVisibleLogicalRange`, a `#trade-<n>` that matches no trade or the
+  `response.ok` branch (#210). Whether a later Day binds them is yours.
+- **Defect** D14.66 — found: track-reviewer · at: Track A brief · cause: process · made: Day 14 · catchable: track-reviewer · the brief's `seen-red.py --expect "vendor"` matched any failure of `tests.test_vendor`, an import error included, so it checked nothing; now `--expect "there is no vendor/"`. (#206 named it D14.33.)
+- **Defect** D14.67 — found: track-reviewer · at: Track A brief · cause: process · made: Day 14 · catchable: track-reviewer · the brief's test listed a missing folder, so the red today would be a `FileNotFoundError` and the `seen red:` line would say `FAILED (errors=1)`, not the spec's reason; now it asserts the folder first with a fixed message. (#206 named it D14.34.)
+- **Defect** D14.68 — found: self · at: Track A build · cause: environment · made: Day 14 · catchable: self · the implementer's environment had no ruff, so `tests/test_vendor.py` came back with one line `ruff format --check` refused; the main session installed ruff and formatted the file. (#206 named it D14.35.)
+- **Defect** D14.69 — found: close · at: close · cause: process · made: Day 14 · catchable: self · Track A's three Defect lines (#206, D14.33 to D14.35) never reached the Notes, and Track B gave its own three the same IDs; the close found them by comparing each track PR's Defect lines with the Notes and added them as D14.66 to D14.68.
+- **Defect** D14.70 — found: driver reviewer · at: Track E PR · cause: process · made: Day 14 · catchable: track-reviewer · #210's `Oversized:` line said 457 changed lines, with the self-check's "counted from the diff" ticked; the diff has 457 added and 2 removed, 459, as CI's "Diff stays reviewable" printed.
+- **Defect** D14.71 — found: CI · at: close · cause: process · made: Day 14 · catchable: self · the close's Evidence line of C14.7 named the module `tests.test_chart_page` in backticks; the replay reads each as a test and failed "not defined"; the text-only rehearsal does not look up names. Now the line names the tests only.
+- **Defect** D14.72 — found: driver reviewer · at: close · cause: process · made: Day 14 · catchable: self · the closing PR's relabel decisions kept `process` for "36" causes read in a brief, where the compare's output leaves 34 (54 cause disagreements, 5 changed, 15 named one by one), with "counted from a run" ticked.

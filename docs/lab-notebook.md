@@ -186,7 +186,8 @@
 - **Criteria:** 13 of 13 ticked: 10 `new`, each seen red on `main` before its code, and 3 `hold`
   (C10.7, C10.9, C10.10); each broken on purpose at least once (20 breaks, `specs/breaks/day-10.json`).
 - **Defects:** 47. auditor 16, track-reviewer 25, review 3, driver reviewer 2, CI 1.
-  Causes: process 26, spec 21. Escapes: 0.
+  Causes: process 24, spec 21, implementation 2 (D10.29 and D10.37 retagged by Phase 5's blind
+  relabel, at Day 14's close). Escapes: 0.
   Catchable earlier: 9 of 47 (D10.1 found by track-reviewer, catchable by spec-change PR; D10.2 found by track-reviewer, catchable by spec-change PR; D10.3 found by track-reviewer, catchable by spec-change PR; D10.20 found by driver reviewer, catchable by spec-change PR; D10.29 found by review, catchable by track-reviewer; D10.34 found by track-reviewer, catchable by auditor; D10.39 found by review, catchable by track-reviewer; D10.40 found by driver reviewer, catchable by auditor; D10.47 found by CI, catchable by review).
 - **Escapes per day:** 0: all 47 are `made: Day 10`
 - **Cost:** the `dashboard-data` branch has no rows for Day 10 at the close (`publish-counts.py`:
@@ -210,7 +211,8 @@
   tests of C11.11 excepted), and 2 `hold` (C11.14, C11.15); each broken on purpose at least once
   (30 breaks, `specs/breaks/day-11.json`, Track B's six recorded at the close, D11.48).
 - **Defects:** 48. auditor 12, track-reviewer 23, self 6, Track A 1, review 1, break on purpose 1, CI 2, close 1, rehearsal 1.
-  Causes: process 25, spec 18, implementation 5. Escapes: 0.
+  Causes: process 23, spec 18, implementation 7 (D11.32 and D11.33 retagged by Phase 5's blind
+  relabel, at Day 14's close). Escapes: 0.
   Catchable earlier: 10 of 48 (D11.1 found by track-reviewer, catchable by spec-change PR; D11.2 found by track-reviewer, catchable by spec-change PR; D11.3 found by track-reviewer, catchable by spec-change PR; D11.16 found by review, catchable by spec-change PR; D11.17 found by self, catchable by spec-change PR; D11.24 found by track-reviewer, catchable by spec-change PR; D11.41 found by CI, catchable by self; D11.46 found by CI, catchable by self; D11.47 found by close, catchable by spec-change PR; D11.48 found by rehearsal, catchable by self).
 - **Escapes per day:** 0 from a day; 4 `made: none` (D11.43, D11.44, D11.45, D11.46); 44 of the 48 are `made: Day 11`
 - **Cost:** the `dashboard-data` branch has no rows for Day 11 at the close (`publish-counts.py`:
@@ -235,7 +237,8 @@
   (C12.12); each broken on purpose at least once (21 breaks, `specs/breaks/day-12.json`), and
   four earlier breaks pinned (C11.14, C11.15 and two of Day 6's, D12.18, D12.20).
 - **Defects:** 28. auditor 6, track-reviewer 15, review 5, CI 1, close 1.
-  Causes: spec 14, process 14. Escapes: 0.
+  Causes: spec 14, process 13, implementation 1 (D12.11 retagged by Phase 5's blind relabel, at
+  Day 14's close). Escapes: 0.
   Catchable earlier: 13 of 28 (D12.1 found by track-reviewer, catchable by spec-change PR; D12.2 found by track-reviewer, catchable by spec-change PR; D12.9 found by review, catchable by track-reviewer; D12.10 found by review, catchable by self; D12.12 found by track-reviewer, catchable by auditor; D12.15 found by review, catchable by track-reviewer; D12.17 found by track-reviewer, catchable by auditor; D12.18 found by track-reviewer, catchable by auditor; D12.19 found by review, catchable by self; D12.20 found by track-reviewer, catchable by auditor; D12.21 found by CI, catchable by self; D12.25 found by review, catchable by self; D12.26 found by track-reviewer, catchable by auditor).
 - **Escapes per day:** 0 from a day; all 28 are `made: Day 12`
 - **Cost:** the `dashboard-data` branch has no rows for Day 12 at the close (`publish-counts.py`:
@@ -277,6 +280,31 @@
   the served picture is committed under `docs/pictures/` (both in the Day's Notes).
 - **Not looked at:** the picture of the gap chart (H13.4): nobody said in #198 that they looked.
 - **Not run:** the real pairs idea on real prices (H11.3, the maintainer's).
+
+### Day 14 — An interactive chart (closed 2 Jan 2027)
+
+- **PRs:** 8 against 7 expected: the spec change #202, the go-ahead after the stop #204, Tracks A
+  #206, B #207, C #208, D #209 and E #210, and the close.
+- **Criteria:** 14 of 14 ticked: 12 `new`, each seen red on `main` before its code, and 2 `hold`
+  (C14.10, C14.11); 26 breaks recorded (`specs/breaks/day-14.json`), one of them Day 9's grid break
+  re-recorded (D14.57).
+- **Defects:** 72. auditor 19, spec-change PR 1, track-reviewer 41, self 4, review 2, CI 2, driver reviewer 2, close 1.
+  Causes: spec 32, process 27, implementation 12, environment 1. Escapes: 0.
+  Catchable earlier: 21 of 72 (D14.1 to D14.12 found at the spec-change PR, catchable by it; D14.36, D14.53, D14.54, D14.57, D14.61 and D14.70 catchable by the track-reviewer; D14.69 found by close, D14.71 found by CI and D14.72 found by driver reviewer, catchable by self).
+- **Escapes per day:** 0 from a day; all 72 are `made: Day 14`
+- **Cost:** the `dashboard-data` branch has no rows for Day 14 at the close (`publish-counts.py`:
+  no session of this project on the closing machine); the dashboard holds the figure once counted.
+- **Finding:** a test can be opened as a chart the reader zooms and drags, drawn by a fixed copy of
+  a library kept in the repository, with every number from the same code as the SVG drawing and a
+  headless browser in CI checking what the library was given. 41 of the 72 defects were found by the
+  track-reviewer: 11 at the spec-change PR and 17 on a brief, all before any code. Phase 5's blind relabel agreed on the stage
+  of 186 of 219 defects and the cause of 165; five causes were retagged.
+- **Departures:** Track A's three Defect lines reached the Notes only at the close, renumbered
+  D14.66 to D14.68 (D14.69); CI's replay refused a module named as a test on the close's first
+  push (D14.71); the closing PR miscounted its kept relabel tags (D14.72).
+- **Looked at:** the interactive chart (H14.2), by the maintainer on 2 Jan 2027: "looks good", and
+  BBRSI's RSI is wanted under the price (H14.6). Its days were cut off until #219.
+- **Not run:** the real pairs and trend ideas on real prices (H11.3, H12.2, the maintainer's).
 
 ## What is being measured
 

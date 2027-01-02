@@ -1,6 +1,6 @@
 # Day 15 — The RSI under the price
 
-**Phase:** 7 · **Depends on:** Day 14 · **Expected PRs:** 4
+**Phase:** 7 · **Depends on:** Day 14 · **Expected PRs:** 5
 
 ## Goal
 BBRSI's two charts show everything its rule reads: the RSI stands under the price, with a line at each
@@ -27,22 +27,27 @@ that nobody takes the price for the RSI.
 |---|---|---|
 | A | | `LEVELS`, the levels in the data, and a dip drawing from one file: C15.1–C15.3 |
 | B | | the levels in the small drawing: C15.4 |
-| C | | BBRSI's two lines of text, and the big chart's levels and names: C15.5–C15.9 |
+| C | | the big chart's levels and names: C15.7 |
+| D | | BBRSI's two lines of text, and the earlier tests they touch: C15.5, C15.6, C15.8–C15.11 |
 
-Tracks A and B change nothing a reader sees: no strategy file names `LEVELS` until Track C. Their
-tests use a copy of `strategies/bbrsi.py`, in a temporary folder, with the two lines below added.
+Until Track D no strategy file names `LEVELS`; Tracks A and B change nothing a reader sees, and Track C only
+adds the names of the lines. Their tests use a copy of `strategies/bbrsi.py`, in a temporary folder, with the two lines below added.
 New tests live in `tests/test_rsi_panel.py`, the browser's in `tests/test_rsi_browser.py`.
 
-**Earlier tests Track C edits**, each only where it takes BBRSI for a strategy with no panel:
+**Earlier tests Track D edits**, each only where it takes BBRSI for a strategy with no panel:
 `FigureTest.test_the_legend` and `test_the_server_sends_the_frame`;
 `DrawingTest.test_no_text_is_cut_off` and `test_the_two_bands_differ`;
 `PanelFileTest.test_the_panel_of_a_file`; `PanelTest.test_no_panel_without_the_name`;
-`BrowserTest.test_the_library_draws_the_data`. What the third, fourth and sixth hold stays in
-force: the third compares legend texts of one row only, the fourth reads the lines of `plot` only,
-and the sixth draws a copy of BBRSI with no `PANEL`. `DipDrawingTest` passes unedited.
+`BrowserTest.test_the_library_draws_the_data`; `ChartDatesTest.test_the_days_are_not_cut_off`.
+What `S-readable-page.1`, `S-readable-page.2` and `S-chart-dates.1` hold stays in force: the legend's texts are compared
+within one row, the bands are read from `plot` only, and the page with one pane is drawn from a copy of BBRSI
+with no `PANEL`, beside BBRSI's own. `DipDrawingTest` passes unedited.
 
-**Earlier breaks.** A track that rewrites the find of a recorded break in `specs/breaks/`
-re-records it, or retires it with `break.py --retire`, in its own PR.
+**Earlier breaks.** These recorded breaks change, and the track named settles each in its own PR:
+- Track A re-records `day-13.json`'s "a PANEL strategy's drawing loads only the share drawn" and "a
+  strategy with no PANEL loads all the card's shares", whose finds in `app/drawings.py` it rewrites;
+- Track C re-records or retires `day-14.json`'s "the panel drawn in the price's pane", whose report changes;
+- Track D retires `day-09.json`'s "a legend without the strategy's lines", whose report gains `rsi`.
 
 ## The drawing, exactly
 
@@ -56,7 +61,9 @@ LEVELS = ["rsi_buy", "rsi_sell"]
 `LEVELS` is a list of names of settings. `load` gives it as `levels`, the last field of a `Strategy`,
 `[]` by default. It refuses one that is not a list of texts with
 `<file>: LEVELS must be a list of names`, and a name that is not in `SETTINGS` with
-`<file>: LEVELS names <name>, which is no setting`.
+`<file>: LEVELS names <name>, which is no setting`. A file with `LEVELS` and no `PANEL` is refused with
+`<file>: LEVELS needs a PANEL`, and a name whose setting is not a finite number (`True` is none) with
+`<file>: LEVELS names <name>, which is no number`.
 
 **The data.** For a strategy with `LEVELS`, `points` gives a fourth key, `levels`: for each name in the
 file's order, `{"name": <name>, "value": <the test's setting, a number>}`. The settings are the
@@ -64,7 +71,9 @@ test's, not the file's: a try with `rsi_buy` 35 has a line at 35. With no `LEVEL
 key, so C14.3 stands as written.
 
 **One file for a dip idea.** `drawings._read` loads all the card's shares when the card's `kind` is
-`pairs`, and the one share otherwise. Until now it asked whether the strategy has a `PANEL`.
+`pairs`, and the one share otherwise. Until now it asked whether the strategy has a `PANEL`, as its
+docstring says: both change. A card of kind `dip` or `trend` on `strategies/pairs.py`, which `propose` accepts, is no
+longer drawn: it answers 500 with that file's own `pairs needs an even number of shares, not 1`.
 
 **The small drawing.** In the panel each level is a line of class `limit` from the first day to
 the last, `darkgray`, dashed, at its value's place. The values the panel is placed between include
@@ -73,16 +82,17 @@ the levels, so a line is never outside it. It has no text of its own and no key 
 **The big chart.** Each level is a price line of the library on the panel's first line, with the
 setting's name as its title. At the top left of each part stand the names of that part's lines, each in its
 line's colour, by the library's text watermark. `drawn` gains two keys: `levels`, the
-`title` and `price` the library gives back for each price line, and `names`, for each part the texts handed over.
+`title` and `price` the library gives back for each price line, `[]` when the data has no `levels`, and
+`names`, for each part the list of texts handed over.
 
 ## Acceptance criteria
 Tick each box in the closing PR once its evidence is in it; under a box left unticked, write
 `Not proven: <why>` (`specs/README.md`, "Evidence at the close").
 - [ ] C15.1 **new** — `load` gives `levels` as `[]` for `strategies/pairs.py`, `strategies/macd.py` and
-      `tests/strategies/listed.py`, and as `["rsi_buy", "rsi_sell"]` for the copy of BBRSI. A file
-      whose `LEVELS` is a text, and one whose `LEVELS` is `["rsi_low"]`, are refused with the two
-      sentences above. Red today: a `Strategy` has no `levels`.
-      Test: `LevelsTest.test_the_levels_of_a_file`
+      `tests/strategies/listed.py`, and as `["rsi_buy", "rsi_sell"]` for the copy of BBRSI. It refuses, each with its
+      sentence above: `LEVELS` a text; `LEVELS` `["rsi_low"]`; `LEVELS` with no `PANEL`; and a level whose setting is a
+      text, a list, `None`, `True` or an infinite number. Red today: a `Strategy` has no `levels`.
+      Test: `LevelsTest.test_the_levels_of_a_file` and `LevelsTest.test_levels_that_are_refused`
       Plan: P24 "A strategy is one small file"
 - [ ] C15.2 **new** — For the copy of BBRSI on `invent(5000, "dip")` and `S01`, `points` gives
       `levels` as 30.0 and 70.0 by their names, and 35.0 and 70.0 for a test run with `rsi_buy` 35;
@@ -96,40 +106,56 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       Plan: N01 "the RSI with its two limits"
 - [ ] C15.4 **new** — The small drawing of C15.2's test has in its `panel` two elements of class
       `limit`, each from the first day to the last, at the heights of 30 and 70 between the panel's two `level` texts; the
-      drawing of a pairs idea has none. For a test on which the RSI never passes 70, the upper `level`
-      text reads `70.0000`. Red today: no drawing has a `limit`.
+      drawing of a pairs idea has none. For a test run with `rsi_sell` 95, which the RSI of `S01` never reaches, the upper `level`
+      text reads `95.0000`. Red today: no drawing has a `limit`.
       Test: `LevelsTest.test_the_limits_in_the_small_drawing`
       Plan: N01 "the RSI with its two limits"
 - [ ] C15.5 **new** — `load` gives `strategies/bbrsi.py`'s `panel` as `["rsi"]` and its `levels` as
       `["rsi_buy", "rsi_sell"]`. Red today: its `panel` is `[]`.
       Test: `BbrsiPanelTest.test_bbrsi_names_its_panel`
-      Replaces: C13.1 — was: `load` gives `panel` as `[]` for `strategies/bbrsi.py`; the rest of it, the
-      two other files' `[]`, the four names of the pairs file and the refusal, is held here unchanged by its two tests
+      Replaces: C13.1 — was: `load` gives `panel` as `[]` for `strategies/bbrsi.py`; the rest of it is held by C15.10
       Plan: N01 "the RSI with its two limits"
 - [ ] C15.6 **new** — Through `serve --prices`, BBRSI's drawing has the `viewBox` `0 0 640 480`, a title,
       no `<script`, `http://` exactly once, and the six legend texts `price`, `lower`, `upper`, `entry`,
       `exit`, `rsi`, in that order; no text of it lies outside x 0 to 640. Red today: the `viewBox` is
       `0 0 640 320`.
       Test: `BbrsiPanelTest.test_the_small_drawing_of_bbrsi`
-      Replaces: C09.9 — was: BBRSI's drawing has five legend texts, with no `rsi`; a strategy with no `CHART` has three, which `FigureTest.test_the_legend` still holds
+      Replaces: C09.9 — was: BBRSI's drawing has five legend texts, with no `rsi`; the rest of it is held by C15.10
       Replaces: C09.11 — was: a drawing linked from an idea's page has the `viewBox` `0 0 640 320`, BBRSI's included
       Replaces: C13.9 — was: a dip idea's drawing is Day 9's
+      Replaces: C13.11 — was: BBRSI's drawing has no panel and the `viewBox` `0 0 640 320`; the rest of it is held by C15.10
       Plan: N01 "the RSI with its two limits"; P12 "stay on this computer"
-- [ ] C15.7 **new** — In a headless browser as C14.12 starts it, the final test's page of a BBRSI idea and
-      `S01` has two parts; `drawn` gives `names` as `price`, `lower`, `upper` for the first and `rsi` for the
-      second, and `levels` as `rsi_buy` 30 and `rsi_sell` 70; the pairs idea's page has its
-      panel's four names and no `levels`. Everything else C14.12 asks of both pages and of the page with a wrong address
-      holds. Red today: BBRSI's page has one part.
-      Test: `RsiBrowserTest.test_the_rsi_is_drawn` and `BrowserTest.test_the_library_draws_the_data`
-      Replaces: C14.12 — was: BBRSI's page has one pane
+- [ ] C15.7 **new** — In a headless browser as C14.12 starts it, the final test's page for `S01` of an idea on
+      the copy of BBRSI has two parts; `drawn` gives `names` as `price`, `lower`, `upper` for the first and
+      `rsi` for the second, and `levels` as `rsi_buy` 30 and `rsi_sell` 70. The page of an idea on a copy with no
+      `PANEL` has one part, one list in `names` and `levels` `[]`; the pairs idea's has its panel's four names in the second list
+      and `levels` `[]`. Red today: `drawn` has no `names`.
+      Test: `RsiBrowserTest.test_the_names_and_the_levels`
       Plan: N01 "the RSI with its two limits"
 - [ ] C15.8 **hold** — BBRSI decides what it decided on Day 2: `tests/test_strategy.py` and
       `tests/test_bbrsi.py` pass unedited by the Day. To break: in `strategies/bbrsi.py`, sell on `rsi` above `rsi_buy`;
       `BbrsiTest.test_decisions_same_as_the_reference` fails.
       Plan: P26 "the RSI (14 days) is under 30"
-- [ ] C15.9 **hold** — The days under the big chart stay inside its box with BBRSI's second part:
-      `tests/test_chart_dates.py` passes unedited. To break: in `app/chart_page.py`, give the chart's table the page's margin again.
+- [ ] C15.9 **hold** — The days under the big chart stay inside its box on BBRSI's own page, on a page with one
+      part and on a pairs idea's. To break: in `app/chart_page.py`, give the chart's table the page's margin again;
+      `ChartDatesTest.test_the_days_are_not_cut_off`, which reads BBRSI's page first, fails on it by name.
+      Test: `ChartDatesTest.test_the_days_are_not_cut_off`
       Plan: P20 "charts (the price with its bands and the entry and exit marks)"
+- [ ] C15.10 **hold** — A strategy with no `PANEL` is drawn as before: `load` gives `panel` as `[]` for
+      `strategies/macd.py` and `tests/strategies/listed.py`, and four names for `strategies/pairs.py`; a `PANEL` that is no
+      list of names is refused; the drawing of a copy of BBRSI with no `PANEL` has no element classed `panel`, the
+      `viewBox` `0 0 640 320` and the legend texts `price`, `lower`, `upper`, `entry`, `exit`; one with no `CHART`
+      has three legend texts. To break: in `app/figure.py`, draw the panel whatever the strategy's `panel`;
+      `PanelTest.test_no_panel_without_the_name` fails.
+      Test: `PanelFileTest.test_the_panel_of_a_file`, `PanelFileTest.test_a_panel_that_is_no_list`,
+      `PanelTest.test_no_panel_without_the_name` and `FigureTest.test_the_legend`
+      Plan: P20 "charts (the price with its bands and the entry and exit marks)"
+- [ ] C15.11 **new** — BBRSI's own page for `S01` has two parts in the browser, the RSI in the second. Everything else
+      C14.12 asks, of it, of the pairs idea's page, of `#trade-2` and of the page with a wrong address, holds. Red today:
+      BBRSI's page has one part.
+      Test: `BrowserTest.test_the_library_draws_the_data`
+      Replaces: C14.12 — was: BBRSI's page has one pane
+      Plan: N01 "the RSI with its two limits"
 
 ## Verify
 ```bash
@@ -145,9 +171,20 @@ python -m unittest tests.test_strategy tests.test_bbrsi tests.test_panel tests.t
   test ahead). Demo homes locked on it can still be looked at.
 - **Tried before it was written,** in a copy outside the repository, on 2 Jan 2027: the two lines of
   `strategies/bbrsi.py`, the price lines and the text watermark draw as said in Edge, under the page's policy.
-  With `PANEL` alone, 8 earlier tests fail: the seven named under "Tracks" and
+  With `PANEL` alone, 8 earlier tests fail: the first seven named under "Tracks" and
   `DipDrawingTest.test_a_dip_drawing_without_another_share`, which "One file for a dip idea" settles.
 - **The day to read.** A trade happens at the close of the day after its signal, so the RSI that
   decided it is the day before the arrow's.
 - **Hand-off** H15.1 → the maintainer, before the close: open a BBRSI chart and a pairs chart and say
   whether the two parts can be told apart.
+- **Hand-off** H15.2 → the maintainer: the driver stops before this Day, as it starts Phase 7 after Phase 5, and
+  again after it, as Day 16 has no spec yet.
+- **Defect** D15.1 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · C13.11 becomes false with BBRSI's panel and no criterion replaced it; fixed before the spec's PR.
+- **Defect** D15.2 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · the halves of C13.1 and C09.9 that stay true were retired with nothing in force holding them; fixed before the spec's PR.
+- **Defect** D15.3 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · no browser test drew a chart of one part any more, and C15.9's break bit on the pairs page only; fixed before the spec's PR.
+- **Defect** D15.4 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · C15.4 asked for a test on which the RSI never passes 70, and no share of the invented prices has one; fixed before the spec's PR.
+- **Defect** D15.5 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · `LEVELS` with no `PANEL`, or naming a setting that is no number, had no stated answer; fixed before the spec's PR.
+- **Defect** D15.6 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · four recorded breaks the Day changes were not named; fixed before the spec's PR.
+- **Defect** D15.7 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · `levels` of a page without them was said two ways; fixed before the spec's PR.
+- **Defect** D15.8 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · Track C held the browser, seven test edits and the breaks, likely over 400 lines; it is two tracks now; fixed before the spec's PR.
+- **Defect** D15.9 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · a dip card on the pairs file stops being drawn, which was not said; fixed before the spec's PR.

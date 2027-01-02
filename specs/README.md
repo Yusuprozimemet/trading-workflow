@@ -556,7 +556,7 @@ specs/
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 12 |
 | 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 11 |
 | 14 | [An interactive chart](day-14-an-interactive-chart.md) | 14 |
-| 15 | [The RSI under the price](day-15-the-rsi-under-the-price.md) | 9 |
+| 15 | [The RSI under the price](day-15-the-rsi-under-the-price.md) | 11 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
 stays in use, and that they need not come in number order. Days run in number order, so their

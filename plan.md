@@ -100,6 +100,7 @@ The work can stop after any of them.
 | **4. Agents and loop** (optional) | One agent proposes ideas, one looks for mistakes; then a loop with a weekly limit | The checking agent has been counted on tests with planted mistakes. You still approve each final test |
 | **5. Pairs and trend checkers** | Parts 2 and 3: two more kinds of idea, each a strategy file in the same tester, and the chart of a pair's gap | Each has its own planted ideas, worthless, tuned, good and cheating, and gets them right; for pairs, a short sale that is still open adds nothing to the account's value; then each real idea gets a verdict |
 | **6. Portfolio and daily report** | Parts 4 and 5, on the local dashboard | A small invented portfolio, with a purchase, a sale and a dividend, matches a sum by hand to the cent; the app refuses a portfolio file placed inside the repository |
+| **7. Currencies** | First, BBRSI's chart shows the RSI with its two limits under the price. Then the European Central Bank's rates as a second price source, with their own dates, cost and limit for luck | The planted ideas get the right answers on nine invented currencies; you ran the download and its report shows no gaps; then BBRSI gets a verdict on them |
 
 **The main stopping point is after Phase 2:** by then the question "does the workflow work?" has an
 answer. The later phases are worth building only if you want to keep using it. They need not come in
@@ -144,6 +145,31 @@ the newer prices gets the easiest limit for luck: 5%, against 2.5% for the secon
 of business: Coca-Cola and Pepsi, Visa and Mastercard, Home Depot and Lowe's, UPS and FedEx, Exxon
 and Chevron, GM and Ford, JPMorgan and Bank of America, Verizon and AT&T, Union Pacific and CSX,
 Lockheed and Northrop.
+
+**Currencies first, shares after (2 Jan 2027).** The twenty shares were chosen in December 2026, when
+everybody knew they had survived and stayed big. Companies that failed since 2016 are missing, which
+makes buying the dip look better than it was. So no real share prices are downloaded until a written
+rule draws the shares from a list as it stood at the start of the test, failed companies included.
+BBRSI gets its first real test on currencies, where nothing has to be picked:
+
+- **Which:** nine major currencies, all of them: the US dollar, Japanese yen, British pound, Swiss
+  franc, Australian, Canadian and New Zealand dollar, Swedish krona and Norwegian krone. Each is treated as
+  a share whose price is the euros paid for 10,000 units of it, so that two decimals are enough.
+- **Prices:** the daily reference rates of the European Central Bank: free, no account, the bank named
+  as the source. It gives them for information and advises against trading on them; nothing is traded
+  here. It publishes none on its closing days, so Good Friday to Easter Monday is not a gap.
+- **Older and newer:** older is 2016 to 2020, newer is 1 January 2021 to 31 December 2026. With the
+  shares' dates, nine currencies would give too few trades: on 25 invented random sets BBRSI made
+  about 25 trades from November 2024 and about 66 from January 2021, where 30 are needed.
+- **Costs:** 0.05% of each order, assumed, as currencies cost less to trade than shares.
+- **Interest is left out.** A currency held earns or costs interest. A dip or trend idea is counted
+  against holding the same currencies, which would earn about the same, so most of it cancels out. It
+  does not for an idea that sells short: no pairs idea on currencies until interest is counted.
+- **Limit for luck:** currencies are other prices than the shares', so they have their own count: 5%
+  for the first idea that opens their newer prices, half for the next. The price of that: with two
+  markets tried at 5% each, the chance that at least one worthless idea passes is nearly 10%.
+- **Before the real test:** the planted ideas are run on nine invented currencies with these dates and
+  this cost, and must get the right answers. The pass mark was only tried on twenty shares.
 
 **Pairs idea, in Phase 5: the same shares as ten pairs.** When the gap between the two of a pair is
 unusually wide, buy the cheap one and sell the dear one for the same amount. Unusually wide means
@@ -245,6 +271,8 @@ shape and not its code.
 | Alpaca stops or changes | Prices are saved once; another source can be put in its place |
 | Portfolio or amounts end up on GitHub | They sit outside the repository, and the app refuses to save or read a portfolio inside it |
 | Real shares behave differently from invented ones | Accepted: the planted ideas test the workflow, not the market |
+| Shares picked today are the ones that survived | Currencies go first; shares are then drawn by a written rule from a list as it stood at the start, failed companies included |
+| Nine currencies move together, so they are fewer than nine separate tests | Accepted, and said beside the verdict |
 
 ## For later
 
@@ -275,6 +303,11 @@ Checked since, on invented prices:
 
 Not checked:
 - No price has been downloaded from Alpaca yet.
+- No currency rate has been downloaded from the European Central Bank yet, nor its rules on automatic
+  downloads found: its page on reuse names none.
+- How many dips real currencies give. The counts above are on invented ones that move 0.5% a day.
+- Whether Alpaca has the prices of companies that failed or were bought, and where a list of the big
+  US companies as it stood in 2016 comes from. Both are settled before shares are drawn.
 - Which prices the free plan gives. Alpaca's [question page](https://docs.alpaca.markets/docs/market-data-faq)
   says prices from all exchanges are free once 15 minutes old; another of its pages says only the
   small IEX exchange is free. The first download settles it.
@@ -302,6 +335,12 @@ page: a click on a chart opens it large, and every mark leads to its trade. They
 themselves before Day 14's closing pull request merges (H14.2). BBRSI still has its final test before the real
 pairs idea is proposed. No commitment changes.
 
+Decided by the maintainer on 2 Jan 2027: after Day 14 comes Phase 7, before any real share. Day 15 puts the RSI
+under the price in BBRSI's charts, since it changes the strategy file and so has to come before BBRSI is
+locked; Day 16 is the currencies.
+BBRSI's first final test is on currencies ("Currencies first, shares after" above). The twenty shares
+stay in the code for the invented prices and the tests, and are not downloaded.
+
 ## Day-by-day specs
 
 The phases are broken into day specs in [`specs/`](specs/). Read
@@ -315,3 +354,4 @@ chart, Phase 5's last Day.
 3. Phase 2: Days 7-9. **Stop and evaluate.**
 4. Phase 5: Days 10-13. **Stop and evaluate.**
 5. Phase 5: Day 14.
+6. Phase 7: Day 15, and Day 16 once its spec is written. **Stop and evaluate.**

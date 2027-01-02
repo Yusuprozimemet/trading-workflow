@@ -520,5 +520,14 @@
   "rule_about_people": false,
   "quote": "Both shares are booked; small trades are checked by hand, one of them with a short sale still open",
   "text": "Both shares are booked; small trades are checked by hand, one of them with a short sale still open"
+ },
+ {
+  "id": "N01",
+  "short": "The RSI on BBRSI's chart",
+  "section": "Phases",
+  "owner_day": 15,
+  "rule_about_people": false,
+  "quote": "BBRSI's chart shows the RSI with its two limits under the price",
+  "text": "BBRSI's chart shows the RSI with its two limits under the price"
  }
 ]

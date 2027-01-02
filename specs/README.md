@@ -556,16 +556,18 @@ specs/
 | 12 | [Trend: the MACD rule, its invented prices and its planted ideas](day-12-trend.md) | 12 |
 | 13 | [The chart of a pair's gap](day-13-the-gap-chart.md) | 11 |
 | 14 | [An interactive chart](day-14-an-interactive-chart.md) | 14 |
+| 15 | [The RSI under the price](day-15-the-rsi-under-the-price.md) | 11 |
 
 **Why Phases 3, 4 and 6 have no spec.** `plan.md` says they are worth building only if the app
 stays in use, and that they need not come in number order. Days run in number order, so their
 numbers wait for the maintainer's choice. At the stop after Day 8, on 31 Dec 2026, the maintainer
 chose a Day 9 for a page that reads well, still Phase 2, and then Phase 5, Days 10 to 13;
-the same day they asked for an interactive chart, which became Day 14.
+the same day they asked for an interactive chart, which became Day 14. On 2 Jan 2027 they chose
+Phase 7: the RSI on BBRSI's chart, Day 15, then the currencies, Day 16, whose spec is not written yet.
 
-[`plan/promises.json`](plan/promises.json) lists 58 commitments of `plan.md`: those of Phases 0 to
-2 and the rules (P01 to P46), and those of Phase 5 (P47 to P58), added with its specs. The
-commitments of Phases 3, 4 and 6 are added with theirs.
+[`plan/promises.json`](plan/promises.json) lists 59 commitments of `plan.md`: those of Phases 0 to
+2 and the rules (P01 to P46), those of Phase 5 (P47 to P58), added with its specs, and Day 15's of Phase 7 (N01). The
+commitments of Phases 3, 4 and 6 and of the currencies are added with theirs.
 
 ## Provisional specs
 

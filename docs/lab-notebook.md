@@ -288,20 +288,20 @@
 - **Criteria:** 14 of 14 ticked: 12 `new`, each seen red on `main` before its code, and 2 `hold`
   (C14.10, C14.11); 26 breaks recorded (`specs/breaks/day-14.json`), one of them Day 9's grid break
   re-recorded (D14.57).
-- **Defects:** 71. auditor 19, spec-change PR 1, track-reviewer 41, self 4, review 2, CI 2, driver reviewer 1, close 1.
-  Causes: spec 32, process 26, implementation 12, environment 1. Escapes: 0.
-  Catchable earlier: 20 of 71 (D14.1 to D14.12 found at the spec-change PR, catchable by it; D14.36, D14.53, D14.54, D14.57, D14.61 and D14.70 catchable by the track-reviewer; D14.69 found by close and D14.71 found by CI, catchable by self).
-- **Escapes per day:** 0 from a day; all 71 are `made: Day 14`
+- **Defects:** 72. auditor 19, spec-change PR 1, track-reviewer 41, self 4, review 2, CI 2, driver reviewer 2, close 1.
+  Causes: spec 32, process 27, implementation 12, environment 1. Escapes: 0.
+  Catchable earlier: 21 of 72 (D14.1 to D14.12 found at the spec-change PR, catchable by it; D14.36, D14.53, D14.54, D14.57, D14.61 and D14.70 catchable by the track-reviewer; D14.69 found by close, D14.71 found by CI and D14.72 found by driver reviewer, catchable by self).
+- **Escapes per day:** 0 from a day; all 72 are `made: Day 14`
 - **Cost:** the `dashboard-data` branch has no rows for Day 14 at the close (`publish-counts.py`:
   no session of this project on the closing machine); the dashboard holds the figure once counted.
 - **Finding:** a test can be opened as a chart the reader zooms and drags, drawn by a fixed copy of
   a library kept in the repository, with every number from the same code as the SVG drawing and a
-  headless browser in CI checking what the library was given. 41 of the 71 defects were found by the
+  headless browser in CI checking what the library was given. 41 of the 72 defects were found by the
   track-reviewer: 11 at the spec-change PR and 17 on a brief, all before any code. Phase 5's blind relabel agreed on the stage
   of 186 of 219 defects and the cause of 165; five causes were retagged.
 - **Departures:** Track A's three Defect lines reached the Notes only at the close, renumbered
   D14.66 to D14.68 (D14.69); CI's replay refused a module named as a test on the close's first
-  push (D14.71).
+  push (D14.71); the closing PR miscounted its kept relabel tags (D14.72).
 - **Not looked at:** the interactive chart (H14.2): nobody said they zoomed, dragged or pressed a trade.
 - **Not run:** the real pairs and trend ideas on real prices (H11.3, H12.2, the maintainer's).
 

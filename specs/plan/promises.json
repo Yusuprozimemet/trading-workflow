@@ -339,8 +339,9 @@
   "section": "Choices",
   "owner_day": 5,
   "rule_about_people": false,
-  "quote": "All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each one, whatever its kind.",
-  "text": "All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each one, whatever its kind."
+  "quote": "All three kinds of idea open the same newer prices of a market, so the limit for luck gets stricter with each one on that market, whatever its kind.",
+  "text": "All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each one, whatever its kind.",
+  "change": "the limit for luck gets stricter with each one on that market"
  },
  {
   "id": "P39",

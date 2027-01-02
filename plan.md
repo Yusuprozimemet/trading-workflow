@@ -185,11 +185,13 @@ is back at that average.
 
 **The real pairs and trend ideas wait.** Phase 5 built both kinds and tried them on planted ideas. Their
 real runs (H11.3, H12.2) need the twenty shares, which are not downloaded, so they wait until the written
-rule has drawn the shares; a pairs idea on currencies also waits until interest is counted. Each
+rule has drawn the shares. On currencies, a pairs idea waits until interest is counted; whether the trend
+idea is tried there after BBRSI is the maintainer's to decide. Each
 market has its own count, so their limit for luck follows from how many ideas have opened the same
 market's newer prices by then (the code still keeps one count for all; Day 16 changes that). The 2.5% and 1.25% in
 those two hand-offs counted BBRSI's test on the twenty shares as the first, and no longer hold: that
-test is on currencies now. BBRSI still goes before the real pairs idea (H11.6).
+test is on currencies now. BBRSI still has its final test before the real pairs idea is proposed, as
+decided below, though no longer for the 5% that H11.6 gives as the reason.
 
 **Refusing a cheat.** Run the test again with every price after a day changed. If a decision made on
 or before that day changes too, the idea used the future and is refused. A locked idea is stored
@@ -231,8 +233,8 @@ pairs and the costs above (`python checks/pass_mark.py`):
 So a weak but real idea is missed about four times in ten. How much a gap moves each day was
 assumed, not measured on real shares.
 
-All three kinds of idea open the same newer prices, so the limit for luck gets stricter with each
-one, whatever its kind.
+All three kinds of idea open the same newer prices of a market, so the limit for luck gets stricter with each
+one on that market, whatever its kind.
 
 **Portfolio and daily report.** You type in what you bought and sold, and the dividends you
 received: date, share, number, price, fees and currency. The app works out what you own, its value

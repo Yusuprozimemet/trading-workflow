@@ -602,7 +602,8 @@ verdict: worthless passed in 0 of 100 sets, tuned in 0, good in 100).
 - **Day 11 may stop the work.** Its Track D tries `plan.md`'s pass mark for pairs with the app's
   own code, which cannot sell short before Day 10. If a worthless pairs idea passes too often, or
   a good one too rarely, the maintainer decides before the planted pairs ideas are built.
-- **After Day 13 (Phase 5): the maintainer runs the real pairs idea and the real trend idea**
-  (H11.3, H12.2), the second and third ideas to open the newer prices. Day 14 changes nothing they
-  need.
+- **The real pairs idea and the real trend idea (H11.3, H12.2) wait for prices they may be tested
+  on,** as `plan.md` says under "The real pairs and trend ideas wait". They were due after Day 13.
+- **Before BBRSI's final test (Phase 7): the maintainer settles H10.4 and H10.5,** the two gaps in the
+  check for a cheat. Day 16's spec puts both to them.
 - **After Day 14: Phase 5's last close** (H14.3).

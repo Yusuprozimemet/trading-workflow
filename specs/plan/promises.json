@@ -212,8 +212,9 @@
   "section": "Choices",
   "owner_day": 2,
   "rule_about_people": false,
-  "quote": "A strategy is one small file with three parts: the indicators it needs, when to buy, and when to sell.",
-  "text": "A strategy is one small file with three parts: the indicators it needs, when to buy, and when to sell."
+  "quote": "A strategy is one small file with its settings and three parts it must have: the indicators it needs, when to buy, and when to sell.",
+  "text": "A strategy is one small file with three parts: the indicators it needs, when to buy, and when to sell.",
+  "change": "It may also say when to sell short and when to buy back, and what its chart draws."
  },
  {
   "id": "P25",
@@ -455,8 +456,9 @@
   "section": "Phases",
   "owner_day": null,
   "rule_about_people": true,
-  "quote": "then each real idea gets a verdict",
-  "text": "then each real idea gets a verdict"
+  "quote": "Each real idea gets its verdict later, once there are prices it may be tested on",
+  "text": "then each real idea gets a verdict",
+  "change": "Each real idea gets its verdict later, once there are prices it may be tested on"
  },
  {
   "id": "P52",

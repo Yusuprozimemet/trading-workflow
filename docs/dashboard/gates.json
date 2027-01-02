@@ -111,5 +111,6 @@
 {"date":"2027-01-02","day":14,"gate":"track-reviewer","runs":7,"replies":198,"context":8794305,"output":120085,"cost":6.375},
 {"date":"2027-01-02","day":15,"gate":"break on purpose","runs":17,"replies":25,"context":2212212,"output":14511,"cost":0.9619},
 {"date":"2027-01-02","day":15,"gate":"seen red","runs":19,"replies":34,"context":2313902,"output":31232,"cost":0.8191},
-{"date":"2027-01-02","day":15,"gate":"track-reviewer","runs":8,"replies":225,"context":10454264,"output":131695,"cost":7.3152}
+{"date":"2027-01-02","day":15,"gate":"track-reviewer","runs":8,"replies":225,"context":10454264,"output":131695,"cost":7.3152},
+{"date":"2027-01-02","day":16,"gate":"auditors","runs":4,"replies":76,"context":8359118,"output":136489,"cost":7.1839}
 ]

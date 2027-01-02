@@ -10,7 +10,10 @@ from app import chart
 
 
 def points(prices, strategy, settings, result, share):
-    """The price, the strategy's CHART and PANEL lines and the trades' marks of one share, as plain numbers and texts."""
+    """The price, the strategy's CHART and PANEL lines and the trades' marks of one share, as plain numbers and texts.
+
+    A strategy with LEVELS adds them as a fourth key, each level's value read from the test's settings.
+    """
     names = [*strategy.chart, *strategy.panel]
     days, closes, found = chart._lines(prices, strategy, settings, result, share, names)
     colour = chart.colours(strategy)
@@ -18,7 +21,12 @@ def points(prices, strategy, settings, result, share):
     lines = [_line("price", 2, colour, days, closes)]
     lines += [_line(name, 2, colour, days, series[name]) for name in strategy.chart]
     panel = [_line(name, 4, colour, days, series[name]) for name in strategy.panel]
-    return {"lines": lines, "panel": panel, "marks": _marks(result["trades"], share)}
+    data = {"lines": lines, "panel": panel, "marks": _marks(result["trades"], share)}
+    if strategy.levels:
+        data["levels"] = [
+            {"name": n, "value": float(settings[n])} for n in strategy.levels
+        ]
+    return data
 
 
 def _line(name, precision, colour, days, values):

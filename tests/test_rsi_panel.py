@@ -1,16 +1,20 @@
-"""Day 15: LEVELS, the levels in the data, and a dip idea drawn from one file (C15.1-C15.3)."""
+"""Day 15: LEVELS, the levels in the data, a dip idea drawn from one file, and the levels drawn (C15.1-C15.4)."""
 
 import json
 import pathlib
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
-from app import ideas, prices
+from app import figure, ideas, prices
+from app.figure import PANEL_TOP
 from app.points import points
 from app.strategy import load
 from app.tester import run
 from tests.test_chart import NAME, TODAY, _get
 from tests.test_figure import _serve
+from tests.test_pairs_rule import AAA_CLOSES, prices_of
+from tests.test_panel import PAIRS, SVG, panels
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BBRSI = ROOT / "strategies" / "bbrsi.py"
@@ -168,4 +172,70 @@ class LevelsTest(unittest.TestCase):
         ]
         self.assertTrue(
             statuses == [200, 200], f"the drawing and the data answer {statuses}"
+        )
+
+    def test_the_limits_in_the_small_drawing(self):
+        invented = prices.invent(5000, "dip")
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = load(bbrsi_copy(tmp))
+            result = run(copy, invented, copy.settings).to_dict()
+            root = ET.fromstring(
+                figure.framed(invented, copy, copy.settings, result, "S01", "final")
+            )
+            found = panels(root)
+            self.assertEqual(len(found), 1)
+            limits = [e for e in found[0].iter() if e.get("class") == "limit"]
+            self.assertTrue(limits, "no drawing has a limit")
+            self.assertEqual(len(limits), 2)
+            for limit in limits:
+                self.assertEqual(limit.tag, f"{SVG}line")
+                self.assertEqual(float(limit.get("x1")), 0.0)
+                self.assertEqual(float(limit.get("x2")), len(result["days"]) - 1)
+                self.assertEqual(limit.get("y1"), limit.get("y2"))
+                self.assertEqual(limit.get("stroke"), "darkgray")
+                self.assertTrue(limit.get("stroke-dasharray"))
+            texts = [e for e in root.iter() if e.get("class") == "level"]
+            self.assertEqual(len(texts), 2)
+            top = [e for e in texts if e.get("y") == str(PANEL_TOP)]
+            self.assertEqual(len(top), 1)
+            high = float(top[0].text)
+            low = float(next(e for e in texts if e is not top[0]).text)
+            # the value at a limit's y1, as the panel places it between the high and the low
+            values = [high - float(e.get("y1")) / 400 * (high - low) for e in limits]
+            self.assertAlmostEqual(values[0], 30, delta=0.01)
+            self.assertAlmostEqual(values[1], 70, delta=0.01)
+            legend = [
+                e.text
+                for e in root.iter()
+                if e.get("class") == "legend" and e.text is not None
+            ]
+            self.assertFalse(
+                any(t in ("rsi_buy", "rsi_sell", "limit") for t in legend),
+                "no key in the legend",
+            )
+            settings = {**copy.settings, "rsi_sell": 95}
+            result = run(copy, invented, settings).to_dict()
+            root = ET.fromstring(
+                figure.framed(invented, copy, settings, result, "S01", "final")
+            )
+            upper = [
+                e
+                for e in root.iter()
+                if e.get("class") == "level" and e.get("y") == str(PANEL_TOP)
+            ]
+            self.assertEqual(len(upper), 1)
+            self.assertEqual(
+                upper[0].text, "95.0000", "the upper level text is not the limit of 95"
+            )
+        pairs = load(PAIRS)
+        hand = prices_of(["AAA", "BBB"], [[a, 100.00] for a in AAA_CLOSES])
+        settings = {"days": 3, "wide": 1.0}
+        result = run(pairs, hand, settings).to_dict()
+        root = ET.fromstring(
+            figure.framed(hand, pairs, settings, result, "AAA", "final")
+        )
+        self.assertEqual(len(panels(root)), 1)
+        self.assertFalse(
+            [e for e in root.iter() if e.get("class") == "limit"],
+            "a drawing with no level has a limit",
         )

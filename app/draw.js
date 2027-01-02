@@ -44,6 +44,11 @@
     );
     chart.timeScale().fitContent();
 
+    // the names of each part's lines sit at its top left, and the levels are price lines on the panel's first line
+    const names = [nameLines(chart, data.lines, 0)];
+    if (data.panel.length) names.push(nameLines(chart, data.panel, 1));
+    const levels = levelLines(series[data.lines.length], data.levels || []);
+
     const readingOf = reader(data);
     const points = data.lines[0].points;
     const lastDay = points[points.length - 1].time;
@@ -56,6 +61,8 @@
       size: [box.clientWidth, box.clientHeight],
       window: [window.innerWidth, window.innerHeight],
       lines: series.map(described),
+      names,
+      levels,
     });
 
     // a trade shown from a link stays on screen until the pointer moves over the chart
@@ -118,6 +125,35 @@
         showTrade(Number(match[1]));
       });
     });
+  }
+
+  // a pane's line names, each in its line's colour, by the library's text watermark at its top left
+  function nameLines(chart, lines, pane) {
+    const texts = lines.map((line) => ({ text: line.name, color: line.color, fontSize: 12 }));
+    LightweightCharts.createTextWatermark(chart.panes()[pane], {
+      horzAlign: "left",
+      vertAlign: "top",
+      lines: texts,
+    });
+    return texts.map((t) => t.text);
+  }
+
+  // each level is a dashed price line on the panel's first line; the library gives back what it drew
+  function levelLines(series, levels) {
+    levels.forEach((level) => {
+      series.createPriceLine({
+        price: level.value,
+        title: level.name,
+        color: "darkgray",
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+      });
+    });
+    if (!levels.length) return [];
+    return series.priceLines().map((line) => ({
+      title: line.options().title,
+      price: line.options().price,
+    }));
   }
 
   function addLine(chart, line, pane) {

@@ -532,5 +532,95 @@
   "rule_about_people": false,
   "quote": "BBRSI's chart shows the RSI with its two limits under the price",
   "text": "BBRSI's chart shows the RSI with its two limits under the price"
+ },
+ {
+  "id": "N02",
+  "short": "The check for a cheat tests every day that opens a trade",
+  "section": "Refusing a cheat",
+  "owner_day": 16,
+  "rule_about_people": false,
+  "quote": "it now also tests every day that opens a trade",
+  "text": "it now also tests every day that opens a trade"
+ },
+ {
+  "id": "N03",
+  "short": "The final test runs the check, and a refusal uses the opening",
+  "section": "Refusing a cheat",
+  "owner_day": 16,
+  "rule_about_people": false,
+  "quote": "The final test runs the same check on the newer prices, and a refusal there uses up the idea's one opening of them.",
+  "text": "The final test runs the same check on the newer prices, and a refusal there uses up the idea's one opening of them."
+ },
+ {
+  "id": "N04",
+  "short": "The nine currencies, all of them, priced per 10,000 units",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "nine major currencies, all of them: the US dollar, Japanese yen, British pound, Swiss franc, Australian, Canadian and New Zealand dollar, Swedish krona and Norwegian krone. Each is treated as a share whose price is the euros paid for 10,000 units of it, so that two decimals are enough.",
+  "text": "nine major currencies, all of them: the US dollar, Japanese yen, British pound, Swiss franc, Australian, Canadian and New Zealand dollar, Swedish krona and Norwegian krone. Each is treated as a share whose price is the euros paid for 10,000 units of it, so that two decimals are enough."
+ },
+ {
+  "id": "N05",
+  "short": "The European Central Bank's rates, and its closing days",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "the daily reference rates of the European Central Bank: free, no account, the bank named as the source. It gives them for information and advises against trading on them; nothing is traded here. It publishes none on its closing days, so Good Friday to Easter Monday is not a gap.",
+  "text": "the daily reference rates of the European Central Bank: free, no account, the bank named as the source. It gives them for information and advises against trading on them; nothing is traded here. It publishes none on its closing days, so Good Friday to Easter Monday is not a gap."
+ },
+ {
+  "id": "N06",
+  "short": "The currencies' older and newer prices",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "older is 2016 to 2020, newer is 1 January 2021 to 31 December 2026. With the shares' dates, nine currencies would give too few trades: on 25 invented random sets BBRSI made about 25 trades from November 2024 and about 66 from January 2021, where 30 are needed.",
+  "text": "older is 2016 to 2020, newer is 1 January 2021 to 31 December 2026. With the shares' dates, nine currencies would give too few trades: on 25 invented random sets BBRSI made about 25 trades from November 2024 and about 66 from January 2021, where 30 are needed."
+ },
+ {
+  "id": "N07",
+  "short": "The currencies' cost",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "0.05% of each order, assumed, as currencies cost less to trade than shares.",
+  "text": "0.05% of each order, assumed, as currencies cost less to trade than shares."
+ },
+ {
+  "id": "N08",
+  "short": "The currencies' own limit for luck",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "currencies are other prices than the shares', so they have their own count: 5% for the first idea that opens their newer prices, half for the next.",
+  "text": "currencies are other prices than the shares', so they have their own count: 5% for the first idea that opens their newer prices, half for the next."
+ },
+ {
+  "id": "N09",
+  "short": "The planted ideas on nine invented currencies",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "the planted ideas are run on nine invented currencies with these dates and this cost, and must get the right answers.",
+  "text": "the planted ideas are run on nine invented currencies with these dates and this cost, and must get the right answers."
+ },
+ {
+  "id": "N10",
+  "short": "Nine currencies are fewer than nine tests",
+  "section": "What can go wrong",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "Nine currencies move together, so they are fewer than nine separate tests | Accepted, and said beside the verdict",
+  "text": "Nine currencies move together, so they are fewer than nine separate tests | Accepted, and said beside the verdict"
+ },
+ {
+  "id": "N11",
+  "short": "No pairs idea on currencies yet",
+  "section": "Currencies first, shares after",
+  "owner_day": 17,
+  "rule_about_people": false,
+  "quote": "no pairs idea on currencies until interest is counted.",
+  "text": "no pairs idea on currencies until interest is counted."
  }
 ]

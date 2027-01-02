@@ -171,9 +171,8 @@ BBRSI gets its first real test on currencies, where nothing has to be picked:
   markets tried at 5% each, the chance that at least one worthless idea passes is nearly 10%.
 - **Before the real test:** the planted ideas are run on nine invented currencies with these dates and
   this cost, and must get the right answers. The pass mark was only tried on twenty shares.
-- **Also before the real test:** the maintainer settles the two gaps in the check for a cheat (H10.4
-  and H10.5, under "Refusing a cheat" below). Day 16's spec puts both to them before any criterion that
-  opens newer prices, and takes up what #222 lists for that Day.
+- **Also before the real test:** Day 16 closes the two gaps in the check for a cheat ("Refusing a cheat"
+  below). Day 17 builds the currencies and takes up what #222 lists for them.
 
 **Pairs idea, in Phase 5: the same shares as ten pairs.** When the gap between the two of a pair is
 unusually wide, buy the cheap one and sell the dear one for the same amount. Unusually wide means
@@ -188,7 +187,7 @@ real runs (H11.3, H12.2) need the twenty shares, which are not downloaded, so th
 rule has drawn the shares. On currencies, a pairs idea waits until interest is counted; whether the trend
 idea is tried there after BBRSI is the maintainer's to decide. Each
 market has its own count, so their limit for luck follows from how many ideas have opened the same
-market's newer prices by then (the code still keeps one count for all; Day 16 changes that). The 2.5% and 1.25% in
+market's newer prices by then (the code still keeps one count for all; Day 17 changes that). The 2.5% and 1.25% in
 those two hand-offs counted BBRSI's test on the twenty shares as the first, and no longer hold: that
 test is on currencies now. BBRSI still has its final test before the real pairs idea is proposed, as
 decided below, though no longer for the 5% that H11.6 gives as the reason.
@@ -197,10 +196,10 @@ decided below, though no longer for the 5% that H11.6 gives as the reason.
 or before that day changes too, the idea used the future and is refused. A locked idea is stored
 with a fingerprint of its text and settings; if the fingerprint differs, it is refused.
 
-Two gaps are known, and both are the maintainer's to settle before BBRSI's final test. The check tries
-only a few days, so a cheat that acts rarely can pass it (H10.4). And it runs on the older prices
-only, so a cheat that shows only on the newer ones is not refused (H10.5). Once a final test has opened the newer
-prices, closing the second gap comes too late for that idea.
+Two gaps were known, and the maintainer settled both on 2 Jan 2027; Day 16 closes them, before BBRSI's final
+test. The check tried only a few days, so a cheat that acts rarely could pass it (H10.4): it now also tests
+every day that opens a trade. And it ran on the older prices only (H10.5). The final test runs the same check on the newer prices,
+and a refusal there uses up the idea's one opening of them.
 
 **Older and newer prices.** Older: 2016 to 31 October 2024. Newer: 1 November 2024 to
 31 December 2026 (so the download comes after that day), opened once for each locked idea.
@@ -356,9 +355,13 @@ pairs idea is proposed. No commitment changes.
 
 Decided by the maintainer on 2 Jan 2027: after Day 14 comes Phase 7, before any real share. Day 15 puts the RSI
 under the price in BBRSI's charts, since it changes the strategy file and so has to come before BBRSI is
-locked; Day 16 is the currencies.
+locked; Day 16 is the currencies (Day 17 since the same day: see below).
 BBRSI's first final test is on currencies ("Currencies first, shares after" above). The twenty shares
 stay in the code for the invented prices and the tests, and are not downloaded.
+
+Decided by the maintainer on 2 Jan 2027, when Day 16's spec was written: one Day cannot hold both, so Day 16 closes
+the two gaps in the check for a cheat and Day 17 is the currencies. Whether the trend idea is tried on currencies
+they decide after BBRSI's verdict there.
 
 ## Day-by-day specs
 
@@ -373,4 +376,4 @@ chart, Phase 5's last Day.
 3. Phase 2: Days 7-9. **Stop and evaluate.**
 4. Phase 5: Days 10-13. **Stop and evaluate.**
 5. Phase 5: Day 14.
-6. Phase 7: Day 15, and Day 16 once its spec is written. **Stop and evaluate.**
+6. Phase 7: Days 15-17. **Stop and evaluate.**

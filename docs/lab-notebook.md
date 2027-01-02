@@ -306,6 +306,33 @@
   BBRSI's RSI is wanted under the price (H14.6). Its days were cut off until #219.
 - **Not run:** the real pairs and trend ideas on real prices (H11.3, H12.2, the maintainer's).
 
+### Day 15 — The RSI under the price (closed 2 Jan 2027)
+
+- **PRs:** 7 against 5 expected: the spec change #221, Tracks A #224, B #225, C #226 and D #227,
+  the maintainer's answer to the question in #228 (#229), and the close.
+- **Criteria:** 11 of 11 ticked: 8 `new`, each seen red on `main` before its code, and 3 `hold`
+  (C15.8, C15.9, C15.10); 18 breaks recorded (`specs/breaks/day-15.json`). Track A re-recorded two of
+  Day 13's breaks, Track C retired one of Day 14's and Track D re-recorded the chart-dates short
+  spec's two (D15.31).
+- **Defects:** 31. auditor 12, track-reviewer 14, Track D 1, self 1, review 2, driver reviewer 1.
+  Causes: process 18, spec 13. Escapes: 0.
+  Catchable earlier: 4 of 31 (D15.16 found by review, catchable by track-reviewer; D15.26 found by track-reviewer, catchable by auditor; D15.28 found by Track D, catchable by track-reviewer; D15.31 found by driver reviewer, catchable by track-reviewer); off the found: list in catchable: D15.23, D15.29.
+- **Escapes per day:** 0: all 31 are `made: Day 15`
+- **Cost:** the `dashboard-data` branch has no rows for Day 15 at the close (`publish-counts.py`:
+  no session of this project on the closing machine); the dashboard holds the figure once counted.
+- **Finding:** a strategy file now says which of its settings are limits (`LEVELS`), and both
+  charts draw them in the RSI's own part, under the price, with each part's lines named at its
+  left. BBRSI's decisions are unchanged (C15.8). 14 of the 31 defects were found by the
+  track-reviewer, 6 of them on a brief, before any code.
+- **Departures:** Track B ran its breaks before the diff review and ran them again after it
+  (D15.23); the main session stashed the tree while the implementer was editing it (D15.29); Track
+  D left the chart-dates short spec's two `broken:` lines on the old report (D15.31). The browser
+  tests skip on the closing machine, which has no browser: they were seen red and broken on a
+  headless shell fetched into `/tmp` (H15.3), and pass in CI.
+- **Looked at:** a BBRSI chart and a pairs chart of invented prices, by the maintainer on 2 Jan
+  2027 (H15.1, #229): the two parts can be told apart on both.
+- **Not run:** the real pairs and trend ideas on real prices (H11.3, H12.2, the maintainer's).
+
 ## What is being measured
 
 | Question | Evidence it will be judged on |

@@ -1,16 +1,20 @@
-"""Day 15: LEVELS, the levels in the data, and a dip idea drawn from one file (C15.1-C15.3)."""
+"""Day 15: LEVELS, the levels in the data, a dip idea drawn from one file, and the levels drawn (C15.1-C15.4)."""
 
 import json
 import pathlib
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
-from app import ideas, prices
+from app import figure, ideas, prices
+from app.figure import PANEL_TOP
 from app.points import points
 from app.strategy import load
 from app.tester import run
 from tests.test_chart import NAME, TODAY, _get
 from tests.test_figure import _serve
+from tests.test_pairs_rule import AAA_CLOSES, prices_of
+from tests.test_panel import PAIRS, SVG, panels
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BBRSI = ROOT / "strategies" / "bbrsi.py"
@@ -169,3 +173,66 @@ class LevelsTest(unittest.TestCase):
         self.assertTrue(
             statuses == [200, 200], f"the drawing and the data answer {statuses}"
         )
+
+    def test_the_limits_in_the_small_drawing(self):
+        invented = prices.invent(5000, "dip")
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = load(bbrsi_copy(tmp))
+            root, count = _small_drawing(invented, copy, copy.settings)
+            panel = panels(root)
+            self.assertEqual(len(panel), 1)
+            limits = [e for e in panel[0] if e.get("class") == "limit"]
+            self.assertTrue(limits, "no drawing has a limit")
+            self.assertEqual(len(limits), 2)
+            for limit in limits:
+                self.assertEqual(limit.tag, f"{SVG}line")
+                self.assertEqual(float(limit.get("x1")), 0.0)
+                self.assertEqual(float(limit.get("x2")), count - 1)
+                self.assertEqual(limit.get("y1"), limit.get("y2"))
+                self.assertEqual(limit.get("stroke"), "darkgray")
+                self.assertTrue(limit.get("stroke-dasharray"))
+                self.assertEqual(limit.get("vector-effect"), "non-scaling-stroke")
+            # the limits come before the RSI, so the RSI is drawn over them
+            kinds = [e.get("class") for e in panel[0]]
+            self.assertLess(kinds.index("limit"), kinds.index("rsi"))
+            values, _ = _limit_values(self, root)
+            self.assertAlmostEqual(values[0], 30, delta=0.01)
+            self.assertAlmostEqual(values[1], 70, delta=0.01)
+            legend = [e.text for e in root.iter() if e.get("class") == "legend"]
+            for name in ("rsi_buy", "rsi_sell", "limit"):
+                self.assertNotIn(name, legend, "a level has a key in the legend")
+            settings = {**copy.settings, "rsi_sell": 95}
+            root, _ = _small_drawing(invented, copy, settings)
+            values, upper = _limit_values(self, root)
+            # the upper limit is placed at the test's 95 before its text is read
+            self.assertAlmostEqual(values[1], 95, delta=0.01)
+            self.assertEqual(upper, "95.0000", "the upper level text is not 95")
+        pairs = load(PAIRS)
+        hand = prices_of(["AAA", "BBB"], [[a, 100.00] for a in AAA_CLOSES])
+        root, _ = _small_drawing(hand, pairs, {"days": 3, "wide": 1.0}, "AAA")
+        self.assertEqual(len(panels(root)), 1)
+        self.assertFalse(
+            [e for e in root.iter() if e.get("class") == "limit"],
+            "a drawing with no level has a limit",
+        )
+
+
+def _small_drawing(prices_, strategy, settings, share="S01"):
+    """The parsed small drawing of one share of a run with these settings, and its count of days."""
+    result = run(strategy, prices_, settings).to_dict()
+    text = figure.framed(prices_, strategy, settings, result, share, "final")
+    return ET.fromstring(text), len(result["days"])
+
+
+def _limit_values(test, root):
+    """The value at each limit's height, read between the two level texts, and the upper text."""
+    texts = [e for e in root.iter() if e.get("class") == "level"]
+    test.assertEqual(len(texts), 2)
+    top = [e for e in texts if e.get("y") == str(PANEL_TOP)]
+    test.assertEqual(len(top), 1)
+    high = float(top[0].text)
+    low = float(next(e for e in texts if e is not top[0]).text)
+    limits = [e for e in root.iter() if e.get("class") == "limit"]
+    # 400 is the panel's height in its own units, the high at 0 and the low at 400
+    values = [high - float(e.get("y1")) / 400 * (high - low) for e in limits]
+    return values, top[0].text

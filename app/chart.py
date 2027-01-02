@@ -1,4 +1,4 @@
-"""Draws one share of a test as SVG: its closes, the strategy's CHART lines, its PANEL lines and the trades' marks.
+"""Draws one share of a test as SVG: its closes, the strategy's CHART lines, its PANEL lines, the levels of its LEVELS as dashed lines and the trades' marks.
 
 The drawing is text built here, with no script in it and no address but the one every SVG names.
 """
@@ -65,15 +65,20 @@ def _lines(prices, strategy, settings, result, share, names):
 
 
 def panel(prices, strategy, settings, result, share):
-    """The lines of the strategy's PANEL for one share as SVG strings, the trades' marks on the first of them, and the high and low they are placed between."""
+    """The levels of the strategy's LEVELS as dashed lines, the lines of its PANEL for one share as SVG strings, the trades' marks on the first of them, and the high and low they are placed between."""
     days, _, lines = _lines(prices, strategy, settings, result, share, strategy.panel)
+    # the levels are the test's settings, as the run read them, not the strategy's own
+    levels = [float(settings[name]) for name in strategy.levels]
     values = np.concatenate(
-        [np.empty(0)] + [line[~np.isnan(line)] for _, line in lines]
+        [np.empty(0), np.array(levels, dtype=float)]
+        + [line[~np.isnan(line)] for _, line in lines]
     )
     # a panel with no value has nothing to place between: it is flat
     high, low = (values.max(), values.min()) if values.size else (0.0, 0.0)
     colour = colours(strategy)
-    parts = [_polyline(name, line, high, low, colour[name]) for name, line in lines]
+    # the levels come first, so the strategy's lines are drawn over them
+    parts = [_limit(value, len(days), high, low) for value in levels]
+    parts += [_polyline(name, line, high, low, colour[name]) for name, line in lines]
     if lines:
         parts += _marks(result["trades"], share, days, high, low, lines[0][1])
     return parts, high, low
@@ -95,6 +100,15 @@ def _polyline(name, line, high, low, colour):
     return (
         f'<polyline class="{html.escape(name)}" fill="none" stroke="{colour}" '
         f'vector-effect="non-scaling-stroke" points="{points}"/>\n'
+    )
+
+
+def _limit(value, count, high, low):
+    # a level of the test's settings from the first day to the last, dashed, so it is not read as one of the strategy's lines
+    y = _place(value, high, low)
+    return (
+        f'<line class="limit" x1="0.00" y1="{y}" x2="{count - 1:.2f}" y2="{y}" stroke="{OTHER_COLOUR}" '
+        f'stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>\n'
     )
 
 

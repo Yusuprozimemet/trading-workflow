@@ -241,7 +241,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
       address gets 404.
       Test: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit`
       Plan: P12 "stay on this computer"
-      Evidence: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit` (#209), seen red first on `main`'s code with `tests.test_chart_page`.
+      Evidence: `InteractiveChartTest.test_the_page_and_its_header` and `InteractiveChartTest.test_the_credit` (#209), seen red first on `main`'s code with the other new tests of its file, in #209's one seen-red run.
       broken: the page's header lets images come from anywhere → AssertionError: False is not true : the page's policy is not the spec's
       broken: the credit's link sends the page's address → AssertionError: '<a href="https://www.tradingview.com/" rel="noreferrer">https://www.tradingview.com/</a>' not found in 'TradingView Lightweight Charts™<br>Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" rel="external">https://www.tradingview.com/</a>' : the credit does not link the address
 - [x] C14.8 **new** — With `--prices`, the page of an idea with two tries and no verdict holds a
@@ -534,3 +534,4 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
 - **Defect** D14.68 — found: self · at: Track A build · cause: environment · made: Day 14 · catchable: self · the implementer's environment had no ruff, so `tests/test_vendor.py` came back with one line `ruff format --check` refused; the main session installed ruff and formatted the file. (#206 named it D14.35.)
 - **Defect** D14.69 — found: close · at: close · cause: process · made: Day 14 · catchable: self · Track A's three Defect lines (#206, D14.33 to D14.35) never reached the Notes, and Track B gave its own three the same IDs; the close found them by comparing each track PR's Defect lines with the Notes and added them as D14.66 to D14.68.
 - **Defect** D14.70 — found: driver reviewer · at: Track E PR · cause: process · made: Day 14 · catchable: track-reviewer · #210's `Oversized:` line said 457 changed lines, with the self-check's "counted from the diff" ticked; the diff has 457 added and 2 removed, 459, as CI's "Diff stays reviewable" printed.
+- **Defect** D14.71 — found: CI · at: close · cause: process · made: Day 14 · catchable: self · the close's Evidence line of C14.7 named the module `tests.test_chart_page` in backticks; the replay reads each as a test and failed "not defined"; the text-only rehearsal does not look up names. Now the line names the tests only.

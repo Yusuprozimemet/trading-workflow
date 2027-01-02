@@ -1,6 +1,7 @@
 """Reads a strategy file. The check is a guard, not a sandbox: it looks at the text and refuses a file before it runs."""
 
 import ast
+import math
 import pathlib
 from collections.abc import Callable
 from typing import NamedTuple
@@ -19,6 +20,7 @@ class Strategy(NamedTuple):
     short: Callable | None = None
     cover: Callable | None = None
     panel: list = []  # noqa: RUF012 (a NamedTuple field's default, never mutated; the spec's [])
+    levels: list = []  # noqa: RUF012 (a NamedTuple field's default, never mutated; the spec's [])
 
 
 def load(path):
@@ -47,6 +49,7 @@ def load(path):
     panel = namespace.get("PANEL", [])
     if not isinstance(panel, list) or not all(isinstance(name, str) for name in panel):
         raise ValueError(f"{name}: PANEL must be a list of names")
+    levels = _levels(name, namespace, panel)
     return Strategy(
         name,
         namespace["SETTINGS"],
@@ -57,7 +60,30 @@ def load(path):
         namespace["short"] if "short" in defined else None,
         namespace["cover"] if "cover" in defined else None,
         panel,
+        levels,
     )
+
+
+def _levels(name, namespace, panel):
+    # a level is a setting's value drawn as a line, so it must name a setting that is a finite number
+    levels = namespace.get("LEVELS", [])
+    if not isinstance(levels, list) or not all(
+        isinstance(item, str) for item in levels
+    ):
+        raise ValueError(f"{name}: LEVELS must be a list of names")
+    if levels and not panel:
+        raise ValueError(f"{name}: LEVELS needs a PANEL")
+    for item in levels:
+        if item not in namespace["SETTINGS"]:
+            raise ValueError(f"{name}: LEVELS names {item}, which is no setting")
+        value = namespace["SETTINGS"][item]
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
+            raise ValueError(f"{name}: LEVELS names {item}, which is no number")
+    return levels
 
 
 def _faults(tree):

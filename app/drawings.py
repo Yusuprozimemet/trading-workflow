@@ -43,15 +43,15 @@ def _charts(name, card, tests):
 def _read(home, folder, card, share, file, last, test):
     """The prices cut to the test's last day, the strategy and the record's result of one share's test.
 
-    A strategy with a PANEL is drawn on all the card's shares, in the card's order, so a share of a
-    pair is drawn with its partner; None if the folder lacks any of them. The drawing and the chart's
-    data both read it, so each rule stands once.
+    A pairs card is drawn on all the card's shares, in the card's order, so a share of a pair is drawn
+    with its partner; any other kind on the one share. None if the folder lacks any of them. The drawing
+    and the chart's data both read it, so each rule stands once.
     """
     loaded = prices.load(folder)
     if share not in loaded:
         return None
     drawn = strategy.load(card["strategy"])
-    shares = list(card["shares"]) if drawn.panel else [share]
+    shares = list(card["shares"]) if card["kind"] == "pairs" else [share]
     if any(s not in loaded for s in shares):
         return None
     days = loaded[share][0]

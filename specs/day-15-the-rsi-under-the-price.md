@@ -34,6 +34,8 @@ Until Track D no strategy file names `LEVELS`; Tracks A and B change nothing a r
 adds the names of the lines. Their tests use a copy of `strategies/bbrsi.py`, in a temporary folder, with the two lines below added.
 New tests live in `tests/test_rsi_panel.py`, the browser's in `tests/test_rsi_browser.py`.
 
+Each copy is made by first removing any `PANEL` and `LEVELS` line; the copy with no `PANEL` has neither.
+
 **Earlier tests Track D edits**, each only where it takes BBRSI for a strategy with no panel:
 `FigureTest.test_the_legend` and `test_the_server_sends_the_frame`;
 `DrawingTest.test_no_text_is_cut_off` and `test_the_two_bands_differ`;
@@ -46,8 +48,10 @@ with no `PANEL`, beside BBRSI's own. `DipDrawingTest` passes unedited.
 **Earlier breaks.** These recorded breaks change, and the track named settles each in its own PR:
 - Track A re-records `day-13.json`'s "a PANEL strategy's drawing loads only the share drawn" and "a
   strategy with no PANEL loads all the card's shares", whose finds in `app/drawings.py` it rewrites;
-- Track C re-records or retires `day-14.json`'s "the panel drawn in the price's pane", whose report changes;
-- Track D retires `day-09.json`'s "a legend without the strategy's lines", whose report gains `rsi`.
+- Track C retires `day-14.json`'s "the panel drawn in the price's pane", whose report changes, and would again in Track D.
+
+`day-09.json`'s "a legend without the strategy's lines" stays as recorded: its test draws the copy with no
+`PANEL`. The two breaks of `chart-dates.json` report BBRSI's page once it is read first; CI replays a Day's breaks only.
 
 ## The drawing, exactly
 
@@ -159,7 +163,7 @@ Tick each box in the closing PR once its evidence is in it; under a box left unt
 
 ## Verify
 ```bash
-python -m unittest tests.test_rsi_panel tests.test_rsi_browser tests.test_browser tests.test_chart_dates
+python -m unittest tests.test_rsi_panel tests.test_rsi_browser tests.test_browser tests.test_chart_dates tests.test_steady_chart
 python -m unittest tests.test_strategy tests.test_bbrsi tests.test_panel tests.test_figure tests.test_reading tests.test_points tests.test_chart_data tests.test_chart_page
 ```
 
@@ -188,3 +192,6 @@ python -m unittest tests.test_strategy tests.test_bbrsi tests.test_panel tests.t
 - **Defect** D15.7 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · `levels` of a page without them was said two ways; fixed before the spec's PR.
 - **Defect** D15.8 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · Track C held the browser, seven test edits and the breaks, likely over 400 lines; it is two tracks now; fixed before the spec's PR.
 - **Defect** D15.9 — found: auditor · at: audit · cause: spec · made: Day 15 · catchable: auditor · a dip card on the pairs file stops being drawn, which was not said; fixed before the spec's PR.
+- **Defect** D15.10 — found: auditor · at: recheck · cause: spec · made: Day 15 · catchable: auditor · a recorded break was to be retired that stays true under C15.10; fixed before the spec's PR.
+- **Defect** D15.11 — found: auditor · at: recheck · cause: spec · made: Day 15 · catchable: auditor · the tests' copies of BBRSI were defined from a file the last track changes; fixed before the spec's PR.
+- **Defect** D15.12 — found: auditor · at: recheck · cause: spec · made: Day 15 · catchable: auditor · a break was to be re-recorded in one track whose report the next track changes again; fixed before the spec's PR.

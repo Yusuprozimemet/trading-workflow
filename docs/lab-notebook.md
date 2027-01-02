@@ -302,7 +302,8 @@
 - **Departures:** Track A's three Defect lines reached the Notes only at the close, renumbered
   D14.66 to D14.68 (D14.69); CI's replay refused a module named as a test on the close's first
   push (D14.71); the closing PR miscounted its kept relabel tags (D14.72).
-- **Not looked at:** the interactive chart (H14.2): nobody said they zoomed, dragged or pressed a trade.
+- **Looked at:** the interactive chart (H14.2), by the maintainer on 2 Jan 2027: "looks good", and
+  BBRSI's RSI is wanted under the price (H14.6). Its days were cut off until #219.
 - **Not run:** the real pairs and trend ideas on real prices (H11.3, H12.2, the maintainer's).
 
 ## What is being measured

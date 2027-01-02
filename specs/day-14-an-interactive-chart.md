@@ -511,11 +511,15 @@ python -m unittest tests.test_page tests.test_chart tests.test_buttons tests.tes
   `674c2e6`, before the Day's tracks, and `tests/test_figure.py` changed by the one assertion C14.8
   replaces. Verify's two commands on the closing branch: `Ran 81 tests ... OK (skipped=1)`, the
   browser test skipped on a machine with none; CI ran it on #210.
-- **H14.2, the maintainer's look: Not looked at.** No comment on #206 to #210 says that anyone
-  opened a chart, zoomed, dragged or pressed a trade. What no test sees stays unseen: zoom, drag,
-  the reading under the pointer, a click in the list, every day in view at first, and that a press
-  on the last trade of a long list keeps the chart in the window (`showTrade` scrolls `reading`
-  only; the chart follows because it stands just below it, the driver's reviewer on #210).
+- **H14.2, the maintainer's look: looked at on 2 Jan 2027, "looks good".** They had a dip idea and
+  a pairs idea on invented prices, served on their computer with #219 in, and a list of what to try:
+  the click, the days, zoom, drag, the pointer, trades in the list, the last one too. They answered
+  for the whole and named no step, so no single one is recorded as tried. The days under the chart
+  were cut off until #219, found while this look was prepared; its Defect lines are in
+  `specs/changes/chart-dates.md`.
+- **Hand-off** H14.6 → a short spec after this close, before the real BBRSI is locked: the
+  maintainer asked at the look why BBRSI's chart has no RSI, and wants it under the price. It
+  changes `strategies/bbrsi.py`, so the fingerprint of any idea locked on it.
 - **Phase 5's blind relabel** (H14.3), Days 10 to 14, 219 Defect lines, by the defect-rater:
   stage agreed on 186, cause on 165, made on 216. Five causes change to `implementation` in their
   Day's Notes, a code or test fault found in a diff, as Day 9's close did: D10.29, D10.37, D11.32,

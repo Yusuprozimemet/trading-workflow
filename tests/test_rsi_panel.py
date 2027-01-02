@@ -60,33 +60,41 @@ class LevelsTest(unittest.TestCase):
             path = bbrsi_copy(tmp)
             self.assertTrue(hasattr(load(path), "levels"), "a Strategy has no levels")
             plain = path.read_bytes().decode("utf8")
+            levels = 'LEVELS = ["rsi_buy", "rsi_sell"]'
+            # each case: its label, the file's text, the refusal's sentence
             cases = [
                 (
-                    plain.replace(
-                        'LEVELS = ["rsi_buy", "rsi_sell"]', 'LEVELS = "rsi_buy"'
-                    ),
+                    'LEVELS = "rsi_buy"',
+                    plain.replace(levels, 'LEVELS = "rsi_buy"'),
                     "<file>: LEVELS must be a list of names",
                 ),
                 (
-                    plain.replace(
-                        'LEVELS = ["rsi_buy", "rsi_sell"]', 'LEVELS = ["rsi_low"]'
-                    ),
+                    "LEVELS = [30]",
+                    plain.replace(levels, "LEVELS = [30]"),
+                    "<file>: LEVELS must be a list of names",
+                ),
+                (
+                    'LEVELS = ["rsi_low"]',
+                    plain.replace(levels, 'LEVELS = ["rsi_low"]'),
                     "<file>: LEVELS names rsi_low, which is no setting",
                 ),
                 (
+                    "LEVELS with no PANEL",
                     bbrsi_copy(tmp, panel=False).read_bytes().decode("utf8")
-                    + 'LEVELS = ["rsi_buy", "rsi_sell"]\n',
+                    + levels
+                    + "\n",
                     "<file>: LEVELS needs a PANEL",
                 ),
             ]
             for source in ['"30"', "[30]", "None", "True", 'float("inf")']:
                 line = '"rsi_buy": ' + source + ","
                 text = bbrsi_copy(tmp, settings_line=line).read_bytes().decode("utf8")
-                cases.append((text, "<file>: LEVELS names rsi_buy, which is no number"))
-            for text, want in cases:
-                with self.subTest(want=want):
+                want = "<file>: LEVELS names rsi_buy, which is no number"
+                cases.append((f"rsi_buy {source}", text, want))
+            for label, text, want in cases:
+                with self.subTest(case=label):
                     path.write_bytes(text.encode("utf8"))
-                    with self.assertRaises(ValueError) as caught:
+                    with self.assertRaises(ValueError, msg=label) as caught:
                         load(path)
                     self.assertEqual(
                         str(caught.exception).replace(str(path), "<file>"), want
